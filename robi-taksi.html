@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Robi Taksi · İstanbul Bilgi Turu</title>
+<meta name="description" content="Robi'nin taksisiyle İstanbul'u gez: yolcuları Galata Kulesi'ne, Ayasofya'ya, Kız Kulesi'ne götür; yolda bilgi sorularını cevapla, trafik kurallarına uy.">
+<meta name="theme-color" content="#f59e0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--egt-z:1;--sari:#facc15;--ileri:#16a34a;--geri:#dc2626;--sol:#facc15;--sag:#2563eb;--baslat:#f97316}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;font-family:Nunito,system-ui,sans-serif;font-variant-numeric:lining-nums;color:#1e293b;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#sahne{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;zoom:var(--egt-z)}
+#ui > *{pointer-events:auto}
+.gizli{display:none!important}
+
+/* üst: yalnız gösterim */
+#ust{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;justify-content:space-between}
+.rozet{background:rgba(255,255,255,.93);border-radius:16px;padding:8px 13px;font-weight:900;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
+#gorev{max-width:52vw;white-space:normal;line-height:1.2}
+#gorev small{display:block;font-size:13px;color:#64748b;font-weight:800}
+#puanlar{display:flex;gap:6px}
+#pullar{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none;background:rgba(15,23,42,.45);padding:5px 8px;border-radius:14px}
+#pullar span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.25);filter:grayscale(1) opacity(.45);transition:.4s}
+#pullar span.var{background:#fde68a;filter:none;transform:scale(1.08)}
+#hiz{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 56px);background:rgba(15,23,42,.75);color:#fff;border-radius:50%;width:74px;height:74px;display:grid;place-items:center;text-align:center;font-weight:900;font-size:24px;line-height:1;pointer-events:none;border:3px solid #fff}
+#hiz small{font-size:11px;display:block}
+#hiz.asim{border-color:#f87171;color:#fecaca}
+
+/* sol köşe bilgi/geri bildirim kartı (ortada kalmaz) */
+#bilgiKart{position:absolute;left:10px;top:150px;width:min(330px,44vw);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-weight:800;font-size:16px;line-height:1.35;border-left:7px solid var(--sari)}
+#bilgiKart b.bas{display:block;font-size:19px;font-weight:900;margin-bottom:3px}
+#bilgiKart .kapat{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;cursor:pointer;padding:4px}
+#bilgiKart .dinle{margin-top:6px;border:0;background:#fef3c7;border-radius:10px;padding:5px 10px;font:800 14px Nunito,sans-serif;cursor:pointer}
+#uyari{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(15,23,42,.85);color:#fff;padding:12px 20px;border-radius:18px;font-weight:900;font-size:22px;pointer-events:none;text-align:center;transition:opacity .3s}
+
+/* alt kontrol (çocuk boyu her zaman altta) */
+#alt{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;pointer-events:none}
+#alt > div{pointer-events:auto;display:flex;gap:10px;align-items:flex-end}
+.yon{width:92px;height:84px;border-radius:22px;border:0;font:900 15px Nunito,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 6px 0 rgba(0,0,0,.25);cursor:pointer;touch-action:none}
+.yon i{font-style:normal;font-size:30px}
+.yon:active,.yon.bas{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.yon.ileri{background:var(--ileri)}.yon.geri{background:var(--geri)}.yon.sol{background:var(--sol);color:#422006}.yon.sag{background:var(--sag)}
+#sagKume{flex-direction:column!important;gap:8px!important}
+#orta{flex-direction:column;gap:8px!important;align-items:center!important}
+.eylem{border:0;border-radius:18px;padding:12px 16px;font:900 17px Nunito,sans-serif;background:#fff;color:#1e293b;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer;white-space:nowrap}
+.eylem.turuncu{background:var(--baslat);color:#fff}
+.eylem.kucuk{padding:8px 12px;font-size:14px;opacity:.92}
+#ortaSira{display:flex;gap:8px}
+
+/* paneller (soru, menü, modallar) — alta hizalı */
+.ort{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.45);padding:0 10px max(10px,env(safe-area-inset-bottom))}
+.ort.merkez{align-items:center}
+body.cocuk-boyu .ort{align-items:flex-end!important}
+.kart{background:#fff;border-radius:26px;padding:18px 20px;width:min(620px,96vw);max-height:78vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+body.cocuk-alcak .kart{max-height:50vh}
+.kart h2{margin:0 0 6px;font-weight:900;font-size:24px}
+.kart p{margin:4px 0 10px;font-weight:700;color:#475569;font-size:17px;line-height:1.4}
+
+#soruPanel .kart{border-top:8px solid var(--sari)}
+#soruMetin{font-weight:900;font-size:23px;line-height:1.3;color:#0f172a;margin:4px 0 12px;display:flex;gap:10px;align-items:center}
+#soruEmoji{font-size:44px}
+#siklar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sik{border:3px solid #e2e8f0;background:#f8fafc;border-radius:18px;padding:14px 12px;font:900 20px Nunito,sans-serif;color:#0f172a;cursor:pointer;min-height:62px}
+.sik.buyuk{font-size:30px;min-height:110px}
+.sik.dogru{background:#dcfce7;border-color:#16a34a}.sik.yanlis{background:#fee2e2;border-color:#dc2626}
+.soruUst{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#92400e}
+.soruUst button{border:0;background:#fef3c7;border-radius:12px;padding:6px 12px;font:900 16px Nunito,sans-serif;cursor:pointer}
+
+#menu .kart{text-align:center}
+.logo{font-size:30px;font-weight:900;line-height:1.1;margin:2px 0}
+.logo span{background:var(--sari);padding:0 8px;border-radius:10px}
+.menuDugmeler{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.menuDugmeler .eylem{font-size:19px;padding:16px}
+.soluk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.soluk button{border:0;background:#f1f5f9;border-radius:12px;padding:8px 11px;font:800 14px Nunito,sans-serif;color:#475569;cursor:pointer}
+.uclu{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.uclu button{border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:7px 10px;font:800 14px Nunito,sans-serif;cursor:pointer}
+.uclu button.sec{background:#1e293b;color:#fff;border-color:#1e293b}
+.sinifGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.adimlar{text-align:left;font-weight:800;font-size:17px;line-height:1.5;padding-left:4px}
+.adimlar div{margin:6px 0}
+#qrKutu{display:flex;justify-content:center;margin:10px 0}
+.kopyaKutu{display:flex;gap:6px}.kopyaKutu input{flex:1;font:700 14px Nunito,sans-serif;padding:8px;border:2px solid #e2e8f0;border-radius:10px}
+
+#bitisKonfeti{position:absolute;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="sahne"></canvas>
+<div id="ui">
+  <div id="ust" class="gizli">
+    <div class="rozet" id="gorev">🚕 Hazırlanıyor…</div>
+    <div id="puanlar"><div class="rozet" id="yildiz">⭐ 0</div><div class="rozet" id="kazanc">💰 0 ₺</div></div>
+  </div>
+  <div id="pullar" class="gizli"></div>
+  <div id="hiz" class="gizli">0<small>km/sa</small></div>
+  <div id="bilgiKart" class="gizli"></div>
+  <div id="uyari" style="opacity:0"></div>
+
+  <div id="alt" class="gizli">
+    <div id="solKume">
+      <button class="yon sol" data-yon="sol"><i>◀</i>SOL</button>
+      <button class="yon sag" data-yon="sag"><i>▶</i>SAĞ</button>
+    </div>
+    <div id="orta">
+      <div id="ortaSira">
+        <button class="eylem turuncu" id="binBtn">🚕 Taksiye Bin</button>
+        <button class="eylem" id="kornaBtn">📯</button>
+      </div>
+      <div id="ortaSira2" style="display:flex;gap:6px">
+        <button class="eylem kucuk" id="menuBtn">☰ Menü</button>
+        <button class="eylem kucuk" id="siteBtn">🏠 Siteye Dön</button>
+      </div>
+    </div>
+    <div id="sagKume">
+      <button class="yon ileri" data-yon="ileri"><i>▲</i>İLERİ<br><small style="font-size:11px">(yukarı)</small></button>
+      <button class="yon geri" data-yon="geri"><i>▼</i>GERİ<br><small style="font-size:11px">(aşağı)</small></button>
+    </div>
+  </div>
+
+  <div id="soruPanel" class="ort gizli"><div class="kart">
+    <div class="soruUst"><span id="soruBaslik">🙋 Yolcu soruyor</span><button id="soruDinle">🔊 Dinle</button></div>
+    <div id="soruMetin"><span id="soruEmoji"></span><span id="soruYazi"></span></div>
+    <div id="siklar"></div>
+  </div></div>
+
+  <div id="menu" class="ort gizli"><div class="kart">
+    <div style="font-size:52px;line-height:1">🚕🌉</div>
+    <div class="logo">Robi Taksi<br><span>İstanbul Bilgi Turu</span></div>
+    <p id="menuAlt">Yolcuları İstanbul'un güzel yerlerine götür, yolda bilgi sorularını cevapla.</p>
+    <div class="menuDugmeler">
+      <button class="eylem turuncu" id="gorevBasla">▶ Görev Modu</button>
+      <button class="eylem" id="serbestBasla" style="background:#dbeafe">🗺️ Serbest Mod</button>
+    </div>
+    <div class="menuDugmeler" style="grid-template-columns:1fr">
+      <button class="eylem gizli" id="devamBtn" style="background:#dcfce7">⏵ Devam Et</button>
+      <button class="eylem" id="menuSite">🏠 Siteye Dön</button>
+    </div>
+    <div class="soluk">
+      <button id="yardimBtn">❓ Yardım</button><button id="sinifBtn">🎓 Sınıf: <b id="sinifYazi">-</b></button><button id="qrBtn">📲 QR ile paylaş</button>
+      <button id="sesBtn">🔊 Ses: Açık</button><button id="panelBtn">👩‍🏫 Öğretmen Paneli</button>
+    </div>
+    <div style="margin-top:10px;font-weight:800;color:#64748b;font-size:14px">🧒 Çocuk boyu</div>
+    <div class="uclu" id="cocukSec"><button data-c="0">Kapalı</button><button data-c="1">Açık</button><button data-c="2">Çok alçak</button></div>
+  </div></div>
+
+  <div id="modal" class="ort merkez gizli"><div class="kart" id="modalIc"></div></div>
+  <canvas id="bitisKonfeti" class="gizli"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== ZGIRIS — ZİRVE zorunlu öğrenci girişi + öğretmen paneli (oyun_girisleri) ===== */
+(function(){
+  var AYAR = window.ZGIRIS_AYAR || {projectId:'shaped-totem-481514-c5', apiKey:'', koleksiyon:'oyun_girisleri', pin:'2026'};
+  var TABAN = 'https://firestore.googleapis.com/v1/projects/'+AYAR.projectId+'/databases/(default)/documents';
+  var KEY = AYAR.apiKey ? ('key='+encodeURIComponent(AYAR.apiKey)) : '';
+  function url(yol, ek){ var q=[ek,KEY].filter(Boolean).join('&'); return TABAN+yol+(q?('?'+q):''); }
+  var LS = { get:function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}, set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}} };
+  var durum = { oyun:'', renk:'#7c3aed', docAdi:null, zam:null, ogrenci:null };
+
+  function cihaz(){
+    var ua = navigator.userAgent||'', w=Math.max(screen.width,screen.height), h=Math.min(screen.width,screen.height);
+    var dpr = window.devicePixelRatio||1, dok = ('ontouchstart' in window)||navigator.maxTouchPoints>0;
+    var os = /iPhone/.test(ua)?'iPhone':(/iPad/.test(ua)||(/Macintosh/.test(ua)&&dok))?'iPad':/Android/.test(ua)?'Android':/CrOS/.test(ua)?'Chromebook':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Diğer';
+    var pw = w*dpr;
+    var tur;
+    if (dok && ((w>=1700 && dpr<=1.3) || pw>=3000) && os!=='iPad' && os!=='iPhone' && os!=='Android') tur='Akıllı Tahta';
+    else if (dok && w>=1700 && os==='Android') tur='Akıllı Tahta';
+    else if (os==='iPhone' || (os==='Android' && h<600)) tur='Telefon';
+    else if (os==='iPad' || os==='Android') tur='Tablet';
+    else tur='Bilgisayar';
+    var tar = /Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome|CriOS/.test(ua)?'Chrome':/Firefox|FxiOS/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Diğer';
+    return {os:os, tur:tur, tarayici:tar, ekran:screen.width+'x'+screen.height};
+  }
+
+  function alanlar(o){ var f={}; Object.keys(o).forEach(function(k){ var v=o[k]; f[k]= (v instanceof Date)?{timestampValue:v.toISOString()}:{stringValue:String(v)}; }); return {fields:f}; }
+  function oku(d){ var o={}, f=(d&&d.fields)||{}; Object.keys(f).forEach(function(k){ var v=f[k]; o[k]= v.stringValue!==undefined?v.stringValue: v.timestampValue?new Date(v.timestampValue): v.integerValue!==undefined?+v.integerValue:null; }); o._ad=d&&d.name; return o; }
+
+  function kaydet(kayit){
+    return fetch(url('/'+AYAR.koleksiyon), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(alanlar(kayit))})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){ durum.docAdi=j.name; return j; });
+  }
+  function bekleyeneEkle(kayit){ var b=LS.get('zirve_giris_bekleyen')||[]; var k={}; Object.keys(kayit).forEach(function(x){k[x]=kayit[x] instanceof Date?kayit[x].toISOString():kayit[x];}); b.push(k); LS.set('zirve_giris_bekleyen', b.slice(-50)); }
+  function bekleyenleriGonder(){
+    var b=LS.get('zirve_giris_bekleyen')||[]; if(!b.length||!navigator.onLine) return;
+    LS.set('zirve_giris_bekleyen', []);
+    b.forEach(function(k){ var o={}; Object.keys(k).forEach(function(x){ o[x]=(x==='giris'||x==='son')?new Date(k[x]):k[x]; });
+      fetch(url('/'+AYAR.koleksiyon),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(alanlar(o))}).catch(function(){bekleyeneEkle(o);}); });
+  }
+  function sonGoruldu(){
+    if(!durum.docAdi || document.hidden) return;
+    fetch('https://firestore.googleapis.com/v1/'+durum.docAdi+'?updateMask.fieldPaths=son'+(KEY?('&'+KEY):''), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(alanlar({son:new Date()}))}).catch(function(){});
+  }
+  function listele(){
+    var q={structuredQuery:{from:[{collectionId:AYAR.koleksiyon}], orderBy:[{field:{fieldPath:'giris'},direction:'DESCENDING'}], limit:800}};
+    return fetch(url(':runQuery'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(a){ return a.filter(function(x){return x.document;}).map(function(x){return oku(x.document);}); });
+  }
+
+  /* ---------- görünüm ---------- */
+  var css = document.createElement('style');
+  css.textContent = '.zg-ort{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2e1065,#0b0620 70%);font-family:Nunito,system-ui,sans-serif;font-variant-numeric:lining-nums;zoom:var(--egt-z,1)}'+
+  'body.cocuk-boyu .zg-ort{align-items:flex-end;padding-bottom:2vh}'+
+  '.zg-kart{background:#fff;color:#1e1b4b;border-radius:26px;padding:24px 26px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.45);max-height:92vh;overflow:auto}'+
+  'body.cocuk-alcak .zg-kart{max-height:50vh}'+
+  '.zg-kart h2{margin:0 0 4px;font-weight:900;font-size:24px;color:var(--zg)}.zg-kart p{margin:0 0 14px;color:#5b5675;font-weight:700}'+
+  '.zg-kart label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}.zg-kart input,.zg-kart select{width:100%;box-sizing:border-box;font:800 19px Nunito,system-ui,sans-serif;padding:11px 13px;border:2.5px solid #ddd6fe;border-radius:14px;outline:none}'+
+  '.zg-kart input:focus,.zg-kart select:focus{border-color:var(--zg)}.zg-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
+  '.zg-btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:var(--zg);color:#fff;font:900 19px Nunito,system-ui,sans-serif;cursor:pointer}'+
+  '.zg-btn.ikinci{background:#ede9fe;color:#4c1d95}.zg-hata{color:#dc2626;font-weight:800;min-height:20px;margin-top:8px}'+
+  '.zg-panel{position:fixed;inset:0;z-index:9600;background:#f5f3ff;overflow:auto;font-family:Nunito,system-ui,sans-serif;color:#1e1b4b;zoom:var(--egt-z,1)}'+
+  '.zg-panel header{position:sticky;top:0;background:var(--zg);color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.zg-panel header b{font-size:20px;flex:1}'+
+  '.zg-panel header button{border:0;border-radius:12px;padding:9px 13px;font:800 15px Nunito,sans-serif;cursor:pointer;background:#fff;color:#4c1d95}'+
+  '.zg-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:14px}.zg-ozet div{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}.zg-ozet b{display:block;font-size:26px;color:var(--zg)}'+
+  '.zg-filt{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px}.zg-filt input,.zg-filt select{font:700 15px Nunito,sans-serif;padding:8px 10px;border:2px solid #ddd6fe;border-radius:10px}'+
+  '.zg-tab{width:calc(100% - 28px);margin:0 14px 30px;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px}.zg-tab th,.zg-tab td{padding:8px 10px;border-bottom:1px solid #ede9fe;text-align:left}.zg-tab th{background:#ede9fe}'+
+  '.zg-on{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:5px}';
+  document.head.appendChild(css);
+
+  function el(h){ var d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild; }
+  function durdur(e){ e.stopPropagation(); }
+  function mesgul(v){ if(window.EGT) window.EGT.mesgul=v; }
+  var HARF=/^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû' -]{2,}$/;
+  function buyukBas(s){ return s.trim().split(/\s+/).map(function(k){return k.charAt(0).toLocaleUpperCase('tr-TR')+k.slice(1).toLocaleLowerCase('tr-TR');}).join(' '); }
+
+  function baslat(o){
+    o=o||{}; durum.oyun=o.oyun||document.title; durum.renk=o.renk||'#7c3aed';
+    document.documentElement.style.setProperty('--zg', durum.renk);
+    bekleyenleriGonder(); mesgul(true);
+    return new Promise(function(coz){
+      var kayitli = LS.get('zirve_ogrenci');
+      function bitir(og){
+        durum.ogrenci=og; LS.set('zirve_ogrenci', og); mesgul(false);
+        var c=cihaz(), simdi=new Date();
+        var kayit={ad:og.ad,soyad:og.soyad,sinif:og.sinif,sube:og.sube,oyun:durum.oyun,cihaz:c.tur,os:c.os,tarayici:c.tarayici,ekran:c.ekran,giris:simdi,son:simdi};
+        kaydet(kayit).catch(function(){ bekleyeneEkle(kayit); });
+        clearInterval(durum.zam); durum.zam=setInterval(sonGoruldu, 120000);
+        coz(og);
+      }
+      function formGoster(){
+        var siniflar=['Anaokulu','1','2','3','4','5','6','7','8','9','10','11','12','Öğretmen'];
+        var d=el('<div class="zg-ort"><div class="zg-kart"><h2>👋 Hoş geldin!</h2><p>'+durum.oyun+' — oynamak için bilgilerini yaz.</p>'+
+          '<label>Adın</label><input id="zgAd" autocomplete="off" maxlength="30">'+
+          '<label>Soyadın</label><input id="zgSoyad" autocomplete="off" maxlength="30">'+
+          '<div class="zg-iki"><div><label>Sınıfın</label><select id="zgSinif"><option value="">Seç</option>'+siniflar.map(function(s){return '<option value="'+s+'">'+(s==='Anaokulu'||s==='Öğretmen'?s:s+'. sınıf')+'</option>';}).join('')+'</select></div>'+
+          '<div><label>Şuben</label><select id="zgSube"><option value="">Seç</option>'+'ABCDEFGH'.split('').map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></div></div>'+
+          '<div class="zg-hata" id="zgHata"></div><button class="zg-btn" id="zgTamam">Oyuna Gir ▶</button>'+
+          '<button class="zg-btn ikinci" id="zgSite">🏠 Siteye Dön</button></div></div>');
+        ['keydown','keyup','keypress'].forEach(function(t){d.addEventListener(t,durdur);});
+        document.body.appendChild(d);
+        d.querySelector('#zgSite').onclick=function(){ if(window.siteyeDon) window.siteyeDon(); };
+        d.querySelector('#zgTamam').onclick=function(){
+          var ad=d.querySelector('#zgAd').value.trim(), soy=d.querySelector('#zgSoyad').value.trim(), sn=d.querySelector('#zgSinif').value, sb=d.querySelector('#zgSube').value, h=d.querySelector('#zgHata');
+          if(!HARF.test(ad)) return h.textContent='Adını yaz (en az 2 harf).';
+          if(!HARF.test(soy)) return h.textContent='Soyadını yaz (en az 2 harf).';
+          if(!sn) return h.textContent='Sınıfını seç.'; if(!sb) return h.textContent='Şubeni seç.';
+          d.remove(); bitir({ad:buyukBas(ad), soyad:soy.toLocaleUpperCase('tr-TR'), sinif:sn, sube:sb});
+        };
+      }
+      if(kayitli && kayitli.ad){
+        var d=el('<div class="zg-ort"><div class="zg-kart"><h2>Tekrar hoş geldin!</h2><p style="font-size:20px;color:#1e1b4b">'+kayitli.ad+' '+kayitli.soyad+' · '+(kayitli.sinif==='Anaokulu'||kayitli.sinif==='Öğretmen'?kayitli.sinif:kayitli.sinif+'. sınıf')+' '+kayitli.sube+'</p>'+
+          '<button class="zg-btn" id="zgEvet">✅ Evet, benim</button><button class="zg-btn ikinci" id="zgHayir">🙋 Ben değilim</button><button class="zg-btn ikinci" id="zgSite2">🏠 Siteye Dön</button></div></div>');
+        ['keydown','keyup','keypress'].forEach(function(t){d.addEventListener(t,durdur);});
+        document.body.appendChild(d);
+        d.querySelector('#zgEvet').onclick=function(){ d.remove(); bitir(kayitli); };
+        d.querySelector('#zgHayir').onclick=function(){ d.remove(); formGoster(); };
+        d.querySelector('#zgSite2').onclick=function(){ if(window.siteyeDon) window.siteyeDon(); };
+      } else formGoster();
+    });
+  }
+
+  function panelAc(){
+    mesgul(true);
+    if(LS.get('zirve_ogretmen_ok')!==true){
+      var s=prompt('👩‍🏫 Öğretmen Paneli şifresi:');
+      if(s!==AYAR.pin){ mesgul(false); if(s!==null) alert('Şifre yanlış.'); return; }
+      LS.set('zirve_ogretmen_ok', true);
+    }
+    var p=el('<div class="zg-panel"><header><b>👩‍🏫 Öğretmen Paneli · Oyun Girişleri</b><button id="zgK">📋 Kopyala</button><button id="zgY">🔄 Yenile</button><button id="zgU">🔒 Şifreyi unut</button><button id="zgX">✖ Kapat</button></header>'+
+      '<div class="zg-ozet" id="zgOz"></div><div class="zg-filt"><input id="zgAra" placeholder="🔎 Ad ara"><select id="zgFO"><option value="">Tüm oyunlar</option></select><select id="zgFS"><option value="">Tüm sınıflar</option></select><select id="zgFC"><option value="">Tüm cihazlar</option></select></div>'+
+      '<table class="zg-tab"><thead><tr><th>Öğrenci</th><th>Sınıf</th><th>Oyun</th><th>Cihaz</th><th>Giriş</th><th>Son görülme</th></tr></thead><tbody id="zgTb"><tr><td colspan="6">Yükleniyor…</td></tr></tbody></table></div>');
+    ['keydown','keyup','keypress'].forEach(function(t){p.addEventListener(t,durdur);});
+    document.body.appendChild(p);
+    var veri=[], gorunen=[];
+    function tarih(d){ return d? d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-'; }
+    function ciz(){
+      var a=p.querySelector('#zgAra').value.toLocaleLowerCase('tr-TR'), fo=p.querySelector('#zgFO').value, fs=p.querySelector('#zgFS').value, fc=p.querySelector('#zgFC').value, simdi=Date.now();
+      gorunen=veri.filter(function(v){ return (!a||((v.ad||'')+' '+(v.soyad||'')).toLocaleLowerCase('tr-TR').indexOf(a)>=0)&&(!fo||v.oyun===fo)&&(!fs||v.sinif===fs)&&(!fc||v.cihaz===fc); });
+      p.querySelector('#zgTb').innerHTML = gorunen.map(function(v){ var on=v.son&&(simdi-v.son)<300000; return '<tr><td>'+(on?'<span class="zg-on"></span>':'')+(v.ad||'')+' '+(v.soyad||'')+'</td><td>'+(v.sinif||'')+'-'+(v.sube||'')+'</td><td>'+(v.oyun||'')+'</td><td>'+(v.cihaz||'')+' · '+(v.os||'')+' · '+(v.tarayici||'')+'</td><td>'+tarih(v.giris)+'</td><td>'+tarih(v.son)+'</td></tr>'; }).join('') || '<tr><td colspan="6">Kayıt yok.</td></tr>';
+    }
+    function ozet(){
+      var simdi=Date.now(), bugun=new Date(); bugun.setHours(0,0,0,0);
+      var farkli={}, cih={}; var on=0, bg=0;
+      veri.forEach(function(v){ farkli[(v.ad||'')+'|'+(v.soyad||'')+'|'+(v.sinif||'')]=1; cih[v.cihaz]=(cih[v.cihaz]||0)+1; if(v.son&&simdi-v.son<300000) on++; if(v.giris&&v.giris>=bugun) bg++; });
+      var ik={'Telefon':'📱','Tablet':'📲','Bilgisayar':'💻','Akıllı Tahta':'🖥️'};
+      p.querySelector('#zgOz').innerHTML='<div>Toplam giriş<b>'+veri.length+'</b></div><div>Farklı öğrenci<b>'+Object.keys(farkli).length+'</b></div><div>Şu an oyunda<b>'+on+'</b></div><div>Bugün<b>'+bg+'</b></div>'+Object.keys(cih).map(function(k){return '<div>'+(ik[k]||'❔')+' '+k+'<b>'+cih[k]+'</b></div>';}).join('');
+      function doldur(id, alan){ var s=p.querySelector(id), m={}; veri.forEach(function(v){ if(v[alan]) m[v[alan]]=1; }); var ilk=s.options[0].outerHTML; s.innerHTML=ilk+Object.keys(m).sort().map(function(k){return '<option>'+k+'</option>';}).join(''); }
+      doldur('#zgFO','oyun'); doldur('#zgFS','sinif'); doldur('#zgFC','cihaz');
+    }
+    function yukle(){ listele().then(function(v){ veri=v; ozet(); ciz(); }).catch(function(e){ p.querySelector('#zgTb').innerHTML='<tr><td colspan="6">Bağlantı kurulamadı ('+e.message+').</td></tr>'; }); }
+    ['#zgAra','#zgFO','#zgFS','#zgFC'].forEach(function(s){ p.querySelector(s).addEventListener('input',ciz); });
+    p.querySelector('#zgY').onclick=yukle;
+    p.querySelector('#zgX').onclick=function(){ p.remove(); mesgul(false); };
+    p.querySelector('#zgU').onclick=function(){ LS.set('zirve_ogretmen_ok', false); p.remove(); mesgul(false); };
+    p.querySelector('#zgK').onclick=function(){
+      var t=['Ad\tSoyad\tSınıf\tŞube\tOyun\tCihaz\tİşletim\tTarayıcı\tGiriş\tSon'].concat(gorunen.map(function(v){return [v.ad,v.soyad,v.sinif,v.sube,v.oyun,v.cihaz,v.os,v.tarayici,tarih(v.giris),tarih(v.son)].join('\t');})).join('\n');
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Kopyalandı — Excel\'e yapıştırabilirsiniz.');}).catch(function(){ prompt('Kopyalayın:', t); });
+    };
+    yukle();
+  }
+
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) sonGoruldu(); });
+  window.addEventListener('online', bekleyenleriGonder);
+  window.ZGIRIS = { baslat:baslat, panelAc:panelAc, cihaz:cihaz, ayar:AYAR, get ogrenci(){ return durum.ogrenci; } };
+})();
+
+</script>
+<script>
+var ICERIK = {"yerler": [{"id": "karakoy", "ad": "Karaköy İskelesi", "emoji": "🚢", "anaokulu": "Karaköy'den vapurlar denize açılır.", "ilkokul": "Karaköy İskelesi, Galata Köprüsü'nün yanındadır. Buradan vapura binip Kadıköy'e gidebiliriz.", "ortaokul": "Karaköy, Haliç'in Boğaz'a açıldığı yerde, Galata Köprüsü'nün Beyoğlu ucundadır. Şehir Hatları vapurları buradan Kadıköy gibi Anadolu yakasındaki iskelelere yolcu taşır.", "kaynak": "Wikipedia - Karaköy Pier (en.wikipedia.org/wiki/Karaköy_Pier); Şehir Hatları Kadıköy-Karaköy hattı"}, {"id": "galata", "ad": "Galata Kulesi", "emoji": "🗼", "anaokulu": "Galata Kulesi taştan yapılmış, çok yüksek bir kuledir.", "ilkokul": "Galata Kulesi, Beyoğlu'nda yuvarlak, taştan bir kuledir. Tepesinden İstanbul'u dört bir yandan görebiliriz.", "ortaokul": "Galata Kulesi 1348 yılında Cenevizliler tarafından tamamlandı ve yaklaşık 63 metre (62,59 m) yüksekliktedir. Bugün müze ve seyir terası olarak ziyaret edilir.", "kaynak": "Wikipedia - Galata Tower (en.wikipedia.org/wiki/Galata_Tower); TDV İslâm Ansiklopedisi - Galata Kulesi"}, {"id": "kiz", "ad": "Kız Kulesi", "emoji": "🏝️", "anaokulu": "Kız Kulesi denizde, küçük bir adanın üstünde durur.", "ilkokul": "Kız Kulesi, Üsküdar kıyısına yakın küçük bir kayalığın üstündedir. Uzun yıllar gemilere yol gösteren bir deniz feneri oldu.", "ortaokul": "Kız Kulesi, İstanbul Boğazı'nın güney girişinde, Üsküdar kıyısından yaklaşık 200 metre açıktaki bir adacıktadır. Restorasyondan sonra Mayıs 2023'te yeniden ziyarete açıldı.", "kaynak": "Wikipedia - Maiden's Tower (en.wikipedia.org/wiki/Kiz_Kulesi); kizkulesi.gov.tr"}, {"id": "ayasofya", "ad": "Ayasofya-i Kebir Câmi-i Şerîfi (Ayasofya)", "emoji": "🕌", "anaokulu": "Ayasofya'nın kocaman, yuvarlak bir kubbesi vardır.", "ilkokul": "Ayasofya, İstanbul'un en eski ve en ünlü yapılarından biridir. Büyük kubbesiyle dünyaca tanınır ve bugün camidir.", "ortaokul": "Ayasofya, 537 yılında Bizans İmparatoru Jüstinyen döneminde tamamlandı. 1453'te İstanbul'un fethiyle Fatih Sultan Mehmed tarafından camiye çevrildi, 1935'te müze olarak açıldı ve 2020'de yeniden cami olarak ibadete açıldı.", "kaynak": "Wikipedia - Hagia Sophia (en.wikipedia.org/wiki/Hagia_Sophia)"}, {"id": "sultanahmet", "ad": "Sultanahmet Camii", "emoji": "🕌", "anaokulu": "Sultanahmet Camii'nin altı minaresi vardır.", "ilkokul": "Sultanahmet Camii'nin altı minaresi vardır. İçindeki mavi çiniler yüzünden 'Mavi Cami' diye de bilinir.", "ortaokul": "Sultanahmet Camii, Sultan I. Ahmed adına 1609-1617 yılları arasında Mimar Sedefkâr Mehmed Ağa tarafından yapıldı. İçi 20 binden fazla İznik çinisiyle süslüdür.", "kaynak": "Wikipedia - Sultan Ahmed Mosque (en.wikipedia.org/wiki/Sultan_Ahmet_Camii); TDV İslâm Ansiklopedisi - Sultan Ahmed Camii ve Külliyesi"}, {"id": "topkapi", "ad": "Topkapı Sarayı", "emoji": "🏰", "anaokulu": "Topkapı Sarayı'nda eskiden padişahlar yaşardı.", "ilkokul": "Topkapı Sarayı'nı Fatih Sultan Mehmed yaptırdı. Osmanlı padişahları yüzyıllarca burada yaşadı, bugün ise müzedir.", "ortaokul": "Topkapı Sarayı'nın yapımına 1459'da Fatih Sultan Mehmed döneminde başlandı ve saray 19. yüzyılın ortasına kadar padişahların başlıca yaşam yeri oldu. 1924'te müzeye dönüştürüldü.", "kaynak": "Wikipedia - Topkapı Palace (en.wikipedia.org/wiki/Topkapı_Palace)"}, {"id": "dolmabahce", "ad": "Dolmabahçe Sarayı", "emoji": "🏛️", "anaokulu": "Dolmabahçe Sarayı deniz kıyısında, bembeyaz bir saraydır.", "ilkokul": "Dolmabahçe Sarayı, Boğaz kıyısında Sultan Abdülmecid'in yaptırdığı büyük bir saraydır. Atatürk hayatının son günlerini burada geçirdi.", "ortaokul": "Dolmabahçe Sarayı'nı Sultan Abdülmecid, Balyan ailesinden mimarlara yaptırdı; saray 1856'da kullanılmaya başlandı. Atatürk 10 Kasım 1938'de saat 09.05'te bu sarayda hayata gözlerini yumdu.", "kaynak": "Wikipedia - Dolmabahçe Palace (en.wikipedia.org/wiki/Dolmabahçe_Palace)"}, {"id": "kapalicarsi", "ad": "Kapalıçarşı", "emoji": "🛍️", "anaokulu": "Kapalıçarşı'nın üstü kapalıdır, içinde çok dükkân vardır.", "ilkokul": "Kapalıçarşı, dünyanın en eski ve en büyük kapalı çarşılarından biridir. Yağmur yağsa bile içinde rahatça alışveriş yapılır.", "ortaokul": "Kapalıçarşı'nın ilk bölümü olan Bedesten'i Fatih Sultan Mehmed yaptırdı; Bedesten 1460-1461 kışında tamamlandı. Bugün çarşıda 61 kapalı sokak ve binlerce dükkân vardır.", "kaynak": "Wikipedia - Grand Bazaar, Istanbul (en.wikipedia.org/wiki/Grand_Bazaar,_Istanbul)"}, {"id": "kopru", "ad": "15 Temmuz Şehitler Köprüsü (Boğaziçi Köprüsü)", "emoji": "🌉", "anaokulu": "Bu köprü Avrupa ile Asya'yı birbirine bağlar.", "ilkokul": "15 Temmuz Şehitler Köprüsü, İstanbul Boğazı üzerine yapılan ilk köprüdür. Avrupa ile Asya kıtalarını birbirine bağlar.", "ortaokul": "Köprü 30 Ekim 1973'te açıldı; toplam uzunluğu 1560 metre, iki kulesi arasındaki açıklık 1074 metredir. Eski adı Boğaziçi Köprüsü'dür ve 2016'da 15 Temmuz Şehitler Köprüsü adını aldı.", "kaynak": "Wikipedia - Bosphorus Bridge (en.wikipedia.org/wiki/Bosporus_Bridge); Britannica - Bosporus I Bridge"}], "sorular": {"A": [{"s": "Trafik ışığı kırmızı yandı. Ne yaparız?", "e": "🚦", "c": ["✋ Dururuz", "🏃 Koşarız"], "d": 0, "aciklama": "Kırmızı ışık 'dur' demektir.", "yer": null, "konu": "trafik"}, {"s": "Arabalar hangi ışıkta yola devam eder?", "e": "🚦", "c": ["🟢 Yeşil", "🔴 Kırmızı"], "d": 0, "aciklama": "Yeşil ışık 'geç' demektir.", "yer": null, "konu": "trafik"}, {"s": "Sarı ışık bize ne söyler?", "e": "🚦", "c": ["⚠️ Dikkat et", "🎉 Hadi koş"], "d": 0, "aciklama": "Sarı ışık 'dikkat, hazırlan' demektir.", "yer": null, "konu": "trafik"}, {"s": "Yolun karşısına nereden geçeriz?", "e": "🚸", "c": ["🦓 Yaya geçidinden", "🚗 Araba arasından"], "d": 0, "aciklama": "Yaya geçidi yayalar için yapılmıştır.", "yer": null, "konu": "trafik"}, {"s": "Arabaya binince ilk ne takarız?", "e": "🚗", "c": ["🔒 Emniyet kemeri", "🎩 Şapka"], "d": 0, "aciklama": "Emniyet kemeri bizi korur.", "yer": null, "konu": "trafik"}, {"s": "Yolda yürürken kimin elini tutarız?", "e": "🚶", "c": ["🤝 Büyüğümüzün", "🎈 Balonun"], "d": 0, "aciklama": "Büyüğümüzün elini tutmak bizi güvende tutar.", "yer": null, "konu": "trafik"}, {"s": "Topumuz yola kaçtı. Ne yaparız?", "e": "⚽", "c": ["🙋 Büyüğe söyleriz", "🏃 Peşinden koşarız"], "d": 0, "aciklama": "Yola koşmak tehlikelidir, bir büyüğe haber veririz.", "yer": null, "konu": "trafik"}, {"s": "Bisiklete binerken başımıza ne takarız?", "e": "🚲", "c": ["⛑️ Kask", "👑 Taç"], "d": 0, "aciklama": "Kask başımızı korur.", "yer": null, "konu": "trafik"}, {"s": "Taksiden hangi kapıdan ineriz?", "e": "🚕", "c": ["🚶 Kaldırım tarafı", "🚗 Yol tarafı"], "d": 0, "aciklama": "Kaldırım tarafı daha güvenlidir.", "yer": null, "konu": "trafik"}, {"s": "Hangisi daha yüksek?", "e": "🗼", "c": ["🗼 Kule", "🏠 Küçük ev"], "d": 0, "aciklama": "Galata Kulesi küçük bir evden çok daha yüksektir.", "yer": "galata", "konu": "istanbul"}, {"s": "Denizde ne yüzer?", "e": "🌊", "c": ["🚢 Gemi", "🚗 Araba"], "d": 0, "aciklama": "Gemiler denizde yüzer.", "yer": "karakoy", "konu": "istanbul"}, {"s": "Vapur nerede gider?", "e": "⛴️", "c": ["🌊 Denizde", "🛣️ Yolda"], "d": 0, "aciklama": "Vapur denizde gider.", "yer": "karakoy", "konu": "istanbul"}, {"s": "Martı nerede uçar?", "e": "🐦", "c": ["☁️ Gökyüzünde", "🐟 Su altında"], "d": 0, "aciklama": "Martılar gökyüzünde uçar.", "yer": null, "konu": "genel"}, {"s": "Köprü ne işe yarar?", "e": "🌉", "c": ["🌉 Karşıya geçmeye", "🛏️ Uyumaya"], "d": 0, "aciklama": "Köprüden karşı tarafa geçeriz.", "yer": "kopru", "konu": "istanbul"}, {"s": "Kız Kulesi nerede durur?", "e": "🏝️", "c": ["🌊 Denizde", "🌳 Ormanda"], "d": 0, "aciklama": "Kız Kulesi denizdeki küçük bir adadadır.", "yer": "kiz", "konu": "istanbul"}, {"s": "İstanbul'daki taksilerin rengi ne?", "e": "🚕", "c": ["🟡 Sarı", "🟣 Mor"], "d": 0, "aciklama": "İstanbul'da taksilerin çoğu sarıdır.", "yer": null, "konu": "genel"}, {"s": "Hangisinde daha çok elma var?", "e": "🍎", "c": ["🍎🍎🍎 Üç elma", "🍎 Bir elma"], "d": 0, "aciklama": "Üç, birden çoktur.", "yer": null, "konu": "genel"}, {"s": "Kaç taksi var? 🚕🚕", "e": "🚕", "c": ["2️⃣ İki", "5️⃣ Beş"], "d": 0, "aciklama": "İki taksi var.", "yer": null, "konu": "genel"}, {"s": "Hangisi daha büyük?", "e": "🚌", "c": ["🚌 Otobüs", "🚲 Bisiklet"], "d": 0, "aciklama": "Otobüs bisikletten büyüktür.", "yer": null, "konu": "genel"}, {"s": "Hangisinde daha az balık var?", "e": "🐟", "c": ["🐟 Bir balık", "🐟🐟🐟 Üç balık"], "d": 0, "aciklama": "Bir, üçten azdır.", "yer": null, "konu": "genel"}], "12": [{"s": "Beyoğlu'ndaki yuvarlak, taştan, yüksek kule hangisidir?", "e": "🗼", "c": ["Galata Kulesi", "Kız Kulesi", "Topkapı Sarayı"], "d": 0, "aciklama": "Galata Kulesi Beyoğlu'nda, taştan yapılmış yuvarlak bir kuledir.", "yer": "galata", "konu": "istanbul"}, {"s": "Denizin içinde, küçük bir adada duran kule hangisidir?", "e": "🏝️", "c": ["Kız Kulesi", "Galata Kulesi", "Kapalıçarşı"], "d": 0, "aciklama": "Kız Kulesi Üsküdar açığındaki küçük bir adacıktadır.", "yer": "kiz", "konu": "istanbul"}, {"s": "Sultanahmet Camii'nin kaç minaresi vardır?", "e": "🕌", "c": ["6", "2", "4"], "d": 0, "aciklama": "Sultanahmet Camii'nin altı minaresi vardır.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Sultanahmet Camii hangi adla da bilinir?", "e": "🕌", "c": ["Mavi Cami", "Kırmızı Cami", "Beyaz Cami"], "d": 0, "aciklama": "İçindeki mavi çiniler yüzünden 'Mavi Cami' denir.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Boğaz'daki 15 Temmuz Şehitler Köprüsü hangi iki kıtayı bağlar?", "e": "🌉", "c": ["Avrupa ve Asya", "Afrika ve Asya", "Avrupa ve Amerika"], "d": 0, "aciklama": "Köprü, İstanbul'un Avrupa ve Asya yakalarını bağlar.", "yer": "kopru", "konu": "istanbul"}, {"s": "Karaköy İskelesi'nden hangi taşıta bineriz?", "e": "⛴️", "c": ["Vapur", "Uçak", "Tren"], "d": 0, "aciklama": "İskelelerden vapurlar kalkar.", "yer": "karakoy", "konu": "istanbul"}, {"s": "Kapalıçarşı'nın özelliği nedir?", "e": "🛍️", "c": ["Üstü kapalı bir çarşıdır", "Denizin altındadır", "Bir kuledir"], "d": 0, "aciklama": "Kapalıçarşı'nın üstü kapalıdır, içinde çok dükkân vardır.", "yer": "kapalicarsi", "konu": "istanbul"}, {"s": "Topkapı nedir?", "e": "🏰", "c": ["Bir saray", "Bir köprü", "Bir iskele"], "d": 0, "aciklama": "Topkapı, padişahların yaşadığı bir saraydır.", "yer": "topkapi", "konu": "istanbul"}, {"s": "Atatürk hangi sarayda hayata gözlerini yumdu?", "e": "🏛️", "c": ["Dolmabahçe Sarayı", "Topkapı Sarayı", "Kapalıçarşı"], "d": 0, "aciklama": "Atatürk 10 Kasım 1938'de Dolmabahçe Sarayı'nda vefat etti.", "yer": "dolmabahce", "konu": "istanbul"}, {"s": "Ayasofya'nın en dikkat çeken bölümü hangisidir?", "e": "🕌", "c": ["Büyük kubbesi", "Uzun köprüsü", "Deniz feneri"], "d": 0, "aciklama": "Ayasofya büyük kubbesiyle ünlüdür.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "Karşıya geçmeden önce nasıl bakarız?", "e": "👀", "c": ["Sola, sağa, sonra yine sola", "Hiç bakmadan", "Yalnızca yukarı"], "d": 0, "aciklama": "Önce sola, sonra sağa, sonra yine sola bakarız.", "yer": null, "konu": "trafik"}, {"s": "Kaldırım kimler içindir?", "e": "🚶", "c": ["Yayalar", "Otomobiller", "Kamyonlar"], "d": 0, "aciklama": "Kaldırımda yayalar yürür.", "yer": null, "konu": "trafik"}, {"s": "Araçta çocukların en güvenli yeri neresidir?", "e": "🚗", "c": ["Arka koltuk", "Ön koltuk", "Bagaj"], "d": 0, "aciklama": "Çocuklar için en güvenli yer arka koltuktur.", "yer": null, "konu": "trafik"}, {"s": "Trafik ışığında sarı ne demektir?", "e": "🚦", "c": ["Dikkat, hazırlan", "Hemen geç", "Işık bozuk"], "d": 0, "aciklama": "Sarı ışık dikkatli olmamızı söyler.", "yer": null, "konu": "trafik"}, {"s": "Taksiden inerken hangi kapıyı kullanırız?", "e": "🚕", "c": ["Kaldırım tarafındaki kapıyı", "Yol tarafındaki kapıyı", "Bagaj kapağını"], "d": 0, "aciklama": "Kaldırım tarafından inmek bizi araçlardan korur.", "yer": null, "konu": "trafik"}, {"s": "Bisiklete binerken başımızı ne korur?", "e": "🚲", "c": ["Kask", "Şapka", "Gözlük"], "d": 0, "aciklama": "Kask düşünce başımızı korur.", "yer": null, "konu": "trafik"}, {"s": "Otobüsü nerede bekleriz?", "e": "🚏", "c": ["Kaldırımda, durakta", "Yolun ortasında", "Otobüsün önünde"], "d": 0, "aciklama": "Otobüsü durakta, kaldırımda bekleriz.", "yer": null, "konu": "trafik"}, {"s": "Durakta 3 taksi vardı, 2 taksi daha geldi. Kaç taksi oldu?", "e": "🚕", "c": ["5", "4", "6"], "d": 0, "aciklama": "3 + 2 = 5", "yer": null, "konu": "genel"}, {"s": "İskelede 10 martı vardı, 4'ü uçtu. Kaç martı kaldı?", "e": "🐦", "c": ["6", "5", "7"], "d": 0, "aciklama": "10 - 4 = 6", "yer": null, "konu": "genel"}, {"s": "Bir taksinin 4 tekerleği var. 2 taksinin kaç tekerleği vardır?", "e": "🚕", "c": ["8", "6", "4"], "d": 0, "aciklama": "4 + 4 = 8", "yer": null, "konu": "genel"}, {"s": "Bir haftada kaç gün vardır?", "e": "📅", "c": ["7", "5", "10"], "d": 0, "aciklama": "Bir hafta 7 gündür.", "yer": null, "konu": "genel"}, {"s": "'Gemi' kelimesi kaç heceden oluşur?", "e": "🚢", "c": ["2", "1", "3"], "d": 0, "aciklama": "Ge-mi: iki hece.", "yer": null, "konu": "genel"}, {"s": "Hangisi suda yaşar?", "e": "🌊", "c": ["Balık", "Kedi", "Serçe"], "d": 0, "aciklama": "Balıklar suda yaşar.", "yer": null, "konu": "genel"}, {"s": "Güneş hangi yönden doğar?", "e": "🌅", "c": ["Doğu", "Batı", "Kuzey"], "d": 0, "aciklama": "Güneş doğudan doğar, batıdan batar.", "yer": null, "konu": "genel"}], "34": [{"s": "Galata Kulesi hangi ilçededir?", "e": "🗼", "c": ["Beyoğlu", "Üsküdar", "Fatih", "Kadıköy"], "d": 0, "aciklama": "Galata Kulesi Beyoğlu ilçesindedir.", "yer": "galata", "konu": "istanbul"}, {"s": "Kız Kulesi hangi ilçenin kıyısına yakındır?", "e": "🏝️", "c": ["Üsküdar", "Beyoğlu", "Fatih", "Sarıyer"], "d": 0, "aciklama": "Kız Kulesi Üsküdar kıyısına yaklaşık 200 metre uzaklıktadır.", "yer": "kiz", "konu": "istanbul"}, {"s": "Kız Kulesi uzun yıllar ne olarak kullanılmıştır?", "e": "💡", "c": ["Deniz feneri", "Okul", "Pazar yeri", "Tren istasyonu"], "d": 0, "aciklama": "Kız Kulesi gemilere yol gösteren bir deniz feneri olarak kullanıldı.", "yer": "kiz", "konu": "istanbul"}, {"s": "Topkapı Sarayı'nın yapımı hangi padişah döneminde başladı?", "e": "🏰", "c": ["Fatih Sultan Mehmed", "Sultan Abdülmecid", "I. Ahmed", "Kanuni Sultan Süleyman"], "d": 0, "aciklama": "Topkapı Sarayı'nın yapımına 1459'da Fatih Sultan Mehmed döneminde başlandı; sonraki padişahlar sarayı genişletti.", "yer": "topkapi", "konu": "istanbul"}, {"s": "Dolmabahçe Sarayı'nı hangi padişah yaptırdı?", "e": "🏛️", "c": ["Sultan Abdülmecid", "Fatih Sultan Mehmed", "Yavuz Sultan Selim", "Osman Gazi"], "d": 0, "aciklama": "Dolmabahçe Sarayı'nı Sultan Abdülmecid yaptırdı.", "yer": "dolmabahce", "konu": "istanbul"}, {"s": "Atatürk hangi tarihte Dolmabahçe Sarayı'nda hayata gözlerini yumdu?", "e": "🇹🇷", "c": ["10 Kasım 1938", "29 Ekim 1923", "19 Mayıs 1919", "23 Nisan 1920"], "d": 0, "aciklama": "Atatürk 10 Kasım 1938'de Dolmabahçe Sarayı'nda vefat etti.", "yer": "dolmabahce", "konu": "istanbul"}, {"s": "Sultanahmet Camii'ne neden 'Mavi Cami' denir?", "e": "🕌", "c": ["İçindeki mavi çiniler yüzünden", "Denizin içinde olduğu için", "Mavi taşlardan yapıldığı için", "Kapısı mavi olduğu için"], "d": 0, "aciklama": "İçi mavi tonlu İznik çinileriyle süslüdür.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Karaköy İskelesi hangi köprünün yanındadır?", "e": "⛴️", "c": ["Galata Köprüsü", "15 Temmuz Şehitler Köprüsü", "Fatih Sultan Mehmet Köprüsü", "Osmangazi Köprüsü"], "d": 0, "aciklama": "Karaköy, Galata Köprüsü'nün Beyoğlu ucundadır.", "yer": "karakoy", "konu": "istanbul"}, {"s": "15 Temmuz Şehitler Köprüsü'nün eski adı nedir?", "e": "🌉", "c": ["Boğaziçi Köprüsü", "Galata Köprüsü", "Unkapanı Köprüsü", "Haliç Köprüsü"], "d": 0, "aciklama": "Köprünün eski adı Boğaziçi Köprüsü'dür; 2016'da adı değişti.", "yer": "kopru", "konu": "istanbul"}, {"s": "Ayasofya 1453'te İstanbul'un fethiyle hangi padişah tarafından camiye çevrildi?", "e": "🕌", "c": ["Fatih Sultan Mehmed", "Sultan Abdülmecid", "I. Ahmed", "Osman Gazi"], "d": 0, "aciklama": "Fatih Sultan Mehmed, 1453'te Ayasofya'yı camiye çevirdi.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "Dünyanın en eski ve en büyük kapalı çarşılarından biri hangisidir?", "e": "🛍️", "c": ["Kapalıçarşı", "Galata Kulesi", "Kız Kulesi", "Dolmabahçe Sarayı"], "d": 0, "aciklama": "Kapalıçarşı dünyanın en eski ve en büyük kapalı çarşılarındandır.", "yer": "kapalicarsi", "konu": "istanbul"}, {"s": "'DUR' trafik levhasının şekli nasıldır?", "e": "🛑", "c": ["Sekizgen", "Üçgen", "Daire", "Kare"], "d": 0, "aciklama": "DUR levhası kırmızı renkli bir sekizgendir.", "yer": null, "konu": "trafik"}, {"s": "Yakında yaya geçidi yoksa karşıya geçmek için en güvenli yer neresidir?", "e": "🚸", "c": ["Alt geçit ya da üst geçit", "Virajın hemen arkası", "Park etmiş iki aracın arası", "Yolun ortası"], "d": 0, "aciklama": "Alt ve üst geçitler yayaları araç trafiğinden ayırır.", "yer": null, "konu": "trafik"}, {"s": "Kaldırımı olmayan bir yolda nasıl yürümeliyiz?", "e": "🚶", "c": ["Yolun en solundan, karşıdan gelen araçları görerek", "Yolun ortasından", "Yolun sağından, araçlara arkamızı dönerek", "Zikzak çizerek"], "d": 0, "aciklama": "Kaldırım yoksa yolun solundan, araçları görerek yürürüz.", "yer": null, "konu": "trafik"}, {"s": "Acil bir durumda hangi numarayı ararız?", "e": "☎️", "c": ["112", "100", "300", "123"], "d": 0, "aciklama": "Türkiye'de acil çağrı numarası 112'dir.", "yer": null, "konu": "trafik"}, {"s": "Toplu taşıma aracına binerken hangisi doğru davranıştır?", "e": "🚇", "c": ["Önce inenlere yol vermek", "Kapının önünde durmak", "Yüksek sesle müzik dinlemek", "İtişerek binmek"], "d": 0, "aciklama": "Önce inenler iner, sonra biz bineriz.", "yer": null, "konu": "trafik"}, {"s": "Emniyet kemerini ne zaman takarız?", "e": "🔒", "c": ["Araç hareket etmeden önce", "Yalnızca uzun yolda", "Sadece ön koltukta", "Hiç takmayız"], "d": 0, "aciklama": "Kemer, araç hareket etmeden önce, her yolculukta takılır.", "yer": null, "konu": "trafik"}, {"s": "Akşam karanlığında sürücülerin bizi görmesi için ne giymeliyiz?", "e": "✨", "c": ["Açık renkli ya da ışık yansıtan giysi", "Koyu renkli giysi", "Siyah şapka", "Fark etmez"], "d": 0, "aciklama": "Açık renkli ve ışık yansıtan giysiler karanlıkta daha kolay görülür.", "yer": null, "konu": "trafik"}, {"s": "Taksimiz 1 saatte 40 km gidiyor. 3 saatte kaç km gider?", "e": "🚕", "c": ["120", "43", "80", "160"], "d": 0, "aciklama": "40 x 3 = 120 km", "yer": null, "konu": "genel"}, {"s": "Taksi yolculuğu 85 TL tuttu. 100 TL verdik. Kaç TL para üstü alırız?", "e": "💵", "c": ["15 TL", "25 TL", "5 TL", "185 TL"], "d": 0, "aciklama": "100 - 85 = 15 TL", "yer": null, "konu": "genel"}, {"s": "'Vapur' kelimesinin çoğulu hangisidir?", "e": "⛴️", "c": ["Vapurlar", "Vapurler", "Vapurcu", "Vapurlu"], "d": 0, "aciklama": "Son hecesindeki ünlü kalın olan kelimeler '-lar' eki alır (va-pur → vapurlar).", "yer": null, "konu": "genel"}, {"s": "Bir günde kaç saat vardır?", "e": "🕐", "c": ["24", "12", "60", "7"], "d": 0, "aciklama": "Bir gün 24 saattir.", "yer": null, "konu": "genel"}, {"s": "Hangisi sıvı hâldedir?", "e": "💧", "c": ["Deniz suyu", "Taş", "Buz", "Tahta"], "d": 0, "aciklama": "Deniz suyu sıvıdır; buz ise katı hâldeki sudur.", "yer": null, "konu": "genel"}, {"s": "Yaşadığımız gezegenin adı nedir?", "e": "🌍", "c": ["Dünya", "Mars", "Venüs", "Jüpiter"], "d": 0, "aciklama": "Biz Dünya gezegeninde yaşıyoruz.", "yer": null, "konu": "genel"}], "56": [{"s": "Galata Kulesi hangi yıl Cenevizliler tarafından tamamlanmıştır?", "e": "🗼", "c": ["1348", "1453", "1923", "1071"], "d": 0, "aciklama": "Galata Kulesi 1348'de tamamlandı.", "yer": "galata", "konu": "istanbul"}, {"s": "Ayasofya hangi Bizans imparatoru döneminde yapılmıştır?", "e": "🕌", "c": ["Jüstinyen", "Konstantin", "Aleksios Komnenos", "Herakleios"], "d": 0, "aciklama": "Ayasofya 537'de İmparator Jüstinyen döneminde tamamlandı.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "Ayasofya 1453'te hangi padişah tarafından camiye çevrildi?", "e": "🕌", "c": ["Fatih Sultan Mehmed", "Kanuni Sultan Süleyman", "II. Abdülhamid", "Yavuz Sultan Selim"], "d": 0, "aciklama": "İstanbul'un fethinden sonra Fatih Sultan Mehmed Ayasofya'yı camiye çevirdi.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "Sultanahmet Camii'nin mimarı kimdir?", "e": "📐", "c": ["Sedefkâr Mehmed Ağa", "Mimar Sinan", "Mimar Kemaleddin", "Garabet Balyan"], "d": 0, "aciklama": "Mimarı, Mimar Sinan'ın öğrencisi Sedefkâr Mehmed Ağa'dır.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Sultanahmet Camii hangi padişah adına yapılmıştır?", "e": "🕌", "c": ["I. Ahmed", "II. Mahmud", "Fatih Sultan Mehmed", "Sultan Abdülmecid"], "d": 0, "aciklama": "Cami, Sultan I. Ahmed adına yapıldı ve adını ondan aldı.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Topkapı Sarayı hangi yıl müzeye dönüştürüldü?", "e": "🏰", "c": ["1924", "1453", "1856", "2020"], "d": 0, "aciklama": "Topkapı Sarayı 1924'te müze oldu.", "yer": "topkapi", "konu": "istanbul"}, {"s": "Dünyanın en büyük kristal avizelerinden biri hangi sarayın Tören Salonu'ndadır?", "e": "💎", "c": ["Dolmabahçe Sarayı", "Topkapı Sarayı", "Beylerbeyi Sarayı", "Çırağan Sarayı"], "d": 0, "aciklama": "Dolmabahçe'nin Tören Salonu'ndaki avize 750 lambalı ve yaklaşık 4,5 tondur.", "yer": "dolmabahce", "konu": "istanbul"}, {"s": "15 Temmuz Şehitler Köprüsü hangi yıl açılmıştır?", "e": "🌉", "c": ["1973", "1923", "1988", "2016"], "d": 0, "aciklama": "Köprü 30 Ekim 1973'te açıldı.", "yer": "kopru", "konu": "istanbul"}, {"s": "Kapalıçarşı'nın ilk yapılan, en eski bölümünün adı nedir?", "e": "🛍️", "c": ["Bedesten", "Kervansaray", "Medrese", "Kale"], "d": 0, "aciklama": "Çarşının çekirdeği, Fatih Sultan Mehmed'in yaptırdığı Bedesten'dir.", "yer": "kapalicarsi", "konu": "istanbul"}, {"s": "Kız Kulesi nerededir?", "e": "🏝️", "c": ["İstanbul Boğazı'nın güney girişinde", "Çanakkale Boğazı'nda", "Karadeniz'in ortasında", "Haliç'in en ucunda"], "d": 0, "aciklama": "Kız Kulesi, Boğaz'ın güney girişinde, Üsküdar açığındadır.", "yer": "kiz", "konu": "istanbul"}, {"s": "Üçgen şeklindeki trafik levhaları genellikle neyi bildirir?", "e": "⚠️", "c": ["Tehlike uyarısı", "Park yeri", "Yön bilgisi", "Benzin istasyonu"], "d": 0, "aciklama": "Üçgen levhalar ilerideki bir tehlikeye karşı uyarır.", "yer": null, "konu": "trafik"}, {"s": "Kırmızı kenarlı, daire şeklindeki levhalar genellikle ne bildirir?", "e": "⭕", "c": ["Yasak ya da kısıtlama", "Tehlike uyarısı", "Turistik yer", "Hastane yönü"], "d": 0, "aciklama": "Kırmızı kenarlı yuvarlak levhalar yasaklama levhalarıdır.", "yer": null, "konu": "trafik"}, {"s": "Trafik polisi ile trafik ışığı farklı şeyler gösterirse kime uyarız?", "e": "👮", "c": ["Trafik polisine", "Trafik ışığına", "Diğer sürücülere", "İstediğimize"], "d": 0, "aciklama": "Trafik polisinin işaretleri ışıklardan önce gelir.", "yer": null, "konu": "trafik"}, {"s": "Sirenini çalan bir ambulans gelirken sürücüler ne yapmalıdır?", "e": "🚑", "c": ["Sağa yanaşıp yol vermeli", "Hızlanıp önünden gitmeli", "Yolun ortasında durmalı", "Korna çalmalı"], "d": 0, "aciklama": "Ambulansa sağa yanaşarak yol verilir.", "yer": null, "konu": "trafik"}, {"s": "Yağmurlu havada araçların durma mesafesi nasıl değişir?", "e": "🌧️", "c": ["Uzar", "Kısalır", "Değişmez", "Sıfır olur"], "d": 0, "aciklama": "Islak yolda tutunma azalır, araç daha geç durur.", "yer": null, "konu": "trafik"}, {"s": "Emniyet kemerinin en önemli görevi nedir?", "e": "🔒", "c": ["Ani frende yolcunun öne fırlamasını önlemek", "Aracı hızlandırmak", "Yakıt tasarrufu sağlamak", "Koltuğu ısıtmak"], "d": 0, "aciklama": "Kemer, ani durmada yolcuyu koltukta tutar.", "yer": null, "konu": "trafik"}, {"s": "Otobüste ayakta giderken neden tutamaklara tutunmalıyız?", "e": "🚌", "c": ["Ani frende düşmemek için", "Daha hızlı inmek için", "Şoföre yardım etmek için", "Kart okutmak için"], "d": 0, "aciklama": "Tutunmak ani fren ve dönüşlerde düşmemizi önler.", "yer": null, "konu": "trafik"}, {"s": "Taksimiz 60 km/sa hızla 2 saatte kaç km gider?", "e": "🚕", "c": ["120", "62", "30", "180"], "d": 0, "aciklama": "Yol = hız x zaman = 60 x 2 = 120 km", "yer": null, "konu": "genel"}, {"s": "Örnek bir taksimetre açılışta 50 TL, her km için 20 TL ekliyor. 4 km'lik yolculuk kaç TL tutar?", "e": "🧾", "c": ["130 TL", "120 TL", "80 TL", "200 TL"], "d": 0, "aciklama": "50 + (4 x 20) = 130 TL", "yer": null, "konu": "genel"}, {"s": "Vapur 09.15'te kalkıyor ve yolculuk 25 dakika sürüyor. Vapur saat kaçta varır?", "e": "⛴️", "c": ["09.40", "09.35", "09.50", "10.15"], "d": 0, "aciklama": "09.15 + 25 dakika = 09.40", "yer": "karakoy", "konu": "genel"}, {"s": "1 kilometre kaç metredir?", "e": "📏", "c": ["1000", "100", "10", "10 000"], "d": 0, "aciklama": "1 km = 1000 m", "yer": null, "konu": "genel"}, {"s": "'Martılar iskelede uçuşuyor.' cümlesinin yüklemi hangisidir?", "e": "🐦", "c": ["uçuşuyor", "Martılar", "iskelede", "martı"], "d": 0, "aciklama": "Yüklem, cümlede işi bildiren ögedir: 'uçuşuyor'.", "yer": null, "konu": "genel"}, {"s": "Hangisi yenilenebilir enerji kaynağıdır?", "e": "☀️", "c": ["Güneş", "Kömür", "Petrol", "Doğal gaz"], "d": 0, "aciklama": "Güneş enerjisi tükenmeyen, yenilenebilir bir kaynaktır.", "yer": null, "konu": "genel"}, {"s": "Deniz seviyesinde saf su kaç °C'de kaynar?", "e": "🌡️", "c": ["100", "0", "50", "212"], "d": 0, "aciklama": "Saf su deniz seviyesinde 100 °C'de kaynar.", "yer": null, "konu": "genel"}], "78": [{"s": "Galata Kulesi'nin yüksekliği yaklaşık kaç metredir?", "e": "🗼", "c": ["63", "33", "120", "165"], "d": 0, "aciklama": "Galata Kulesi yaklaşık 63 metredir (62,59 m).", "yer": "galata", "konu": "istanbul"}, {"s": "Evliya Çelebi'nin anlattığına göre Galata Kulesi'nden kanatlarla Üsküdar'a uçtuğu söylenen kişi kimdir?", "e": "🪽", "c": ["Hezarfen Ahmed Çelebi", "Lagari Hasan Çelebi", "Piri Reis", "Kâtip Çelebi"], "d": 0, "aciklama": "Bu hikâye Evliya Çelebi'ye dayanır; gerçekten olup olmadığı kesin değildir.", "yer": "galata", "konu": "istanbul"}, {"s": "Ayasofya hangi yıl tamamlanmıştır?", "e": "🕌", "c": ["537", "1453", "1617", "1348"], "d": 0, "aciklama": "Ayasofya 27 Aralık 537'de açıldı.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "1935'te müze olarak açılan Ayasofya, hangi yıl yeniden cami olarak ibadete açıldı?", "e": "🕌", "c": ["2020", "1453", "1934", "2016"], "d": 0, "aciklama": "Ayasofya 2020'de yeniden cami olarak ibadete açıldı.", "yer": "ayasofya", "konu": "istanbul"}, {"s": "Sultanahmet Camii hangi yıllar arasında yapılmıştır?", "e": "🕌", "c": ["1609-1617", "1459-1465", "1843-1856", "1550-1557"], "d": 0, "aciklama": "Cami 1609-1617 yılları arasında yapıldı.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Sultanahmet Camii'nin içinde yaklaşık kaç İznik çinisi vardır?", "e": "🔷", "c": ["20 binden fazla", "Yaklaşık 500", "Yaklaşık 2 bin", "1 milyondan fazla"], "d": 0, "aciklama": "Camide 50'den fazla lale deseninde, 20 binden fazla İznik çinisi vardır.", "yer": "sultanahmet", "konu": "istanbul"}, {"s": "Osmanlı sarayının Topkapı'dan Dolmabahçe'ye taşınması hangi yüzyılda oldu?", "e": "🏛️", "c": ["19. yüzyıl", "15. yüzyıl", "17. yüzyıl", "20. yüzyıl"], "d": 0, "aciklama": "Saray halkı 1856'da Dolmabahçe'ye taşındı; bu 19. yüzyıldır.", "yer": "dolmabahce", "konu": "istanbul"}, {"s": "15 Temmuz Şehitler Köprüsü'nün iki kulesi arasındaki açıklık yaklaşık kaç metredir?", "e": "🌉", "c": ["1074", "1560", "165", "537"], "d": 0, "aciklama": "Kuleler arası açıklık 1074 m, köprünün toplam uzunluğu 1560 m'dir.", "yer": "kopru", "konu": "istanbul"}, {"s": "Kapalıçarşı'da yaklaşık kaç kapalı sokak vardır?", "e": "🛍️", "c": ["61", "6", "610", "16"], "d": 0, "aciklama": "Kapalıçarşı'da 61 kapalı sokak vardır.", "yer": "kapalicarsi", "konu": "istanbul"}, {"s": "Karaköy İskelesi Haliç'in hangi yakasındadır?", "e": "⛴️", "c": ["Beyoğlu (Galata) tarafında", "Fatih (Eminönü) tarafında", "Üsküdar'da", "Kadıköy'de"], "d": 0, "aciklama": "Karaköy, Galata Köprüsü'nün Beyoğlu ucundadır.", "yer": "karakoy", "konu": "istanbul"}, {"s": "1721'deki yangından sonra yeniden yapılan Kız Kulesi hangi amaçla kullanıldı?", "e": "💡", "c": ["Deniz feneri", "Saray", "Çarşı", "Okul"], "d": 0, "aciklama": "1721'deki yangından sonra Sadrazam Damat İbrahim Paşa'nın emriyle yeniden yapılan kule deniz feneri olarak kullanıldı.", "yer": "kiz", "konu": "istanbul"}, {"s": "Bir aracın hızı iki katına çıkarsa fren mesafesi yaklaşık ne olur?", "e": "🛑", "c": ["Yaklaşık 4 katına çıkar", "Yarıya iner", "Değişmez", "Yaklaşık 2 katına çıkar"], "d": 0, "aciklama": "Hareket enerjisi hızın karesiyle arttığı için fren mesafesi de yaklaşık hızın karesiyle artar.", "yer": null, "konu": "trafik"}, {"s": "72 km/sa hızla giden bir sürücünün tepki süresi 1 saniyedir. Frene basana kadar araç kaç metre yol alır?", "e": "⏱️", "c": ["20 m", "72 m", "7,2 m", "1 m"], "d": 0, "aciklama": "72 km/sa = 20 m/s; 1 saniyede 20 m gidilir.", "yer": null, "konu": "trafik"}, {"s": "Durma mesafesi hangi iki mesafenin toplamıdır?", "e": "📏", "c": ["Tepki mesafesi + fren mesafesi", "Hız + zaman", "Park mesafesi + takip mesafesi", "Lastik çapı + fren mesafesi"], "d": 0, "aciklama": "Sürücü fark edip frene basana kadar gidilen yol ile frenleme yolu toplanır.", "yer": null, "konu": "trafik"}, {"s": "Islak ya da buzlu yolda fren mesafesi neden uzar?", "e": "🧊", "c": ["Lastik ile yol arasındaki sürtünme azalır", "Aracın kütlesi artar", "Motor güçsüzleşir", "Yer çekimi azalır"], "d": 0, "aciklama": "Sürtünme azalınca araç daha uzun yolda durur.", "yer": null, "konu": "trafik"}, {"s": "Ani frende emniyet kemeri takmayan yolcunun öne doğru gitmesini hangi ilke açıklar?", "e": "🔒", "c": ["Eylemsizlik", "Kaldırma kuvveti", "Işığın kırılması", "Sesin yansıması"], "d": 0, "aciklama": "Araç durunca yolcu hareketine devam etmek ister; kemer onu tutar.", "yer": null, "konu": "trafik"}, {"s": "Öndeki araçla güvenli takip mesafesi bırakmak neden önemlidir?", "e": "🚗", "c": ["Ani durumda güvenle durabilmek için", "Yakıt harcamak için", "Daha hızlı gitmek için", "Kornayı duyurmak için"], "d": 0, "aciklama": "Yeterli mesafe, tepki ve fren için yol bırakır.", "yer": null, "konu": "trafik"}, {"s": "Telefona bakarak karşıya geçmek neden tehlikelidir?", "e": "📱", "c": ["Dikkat dağılır, gelen aracı fark etmek gecikir", "Telefonun şarjı biter", "Yaya geçidi silinir", "Işıklar söner"], "d": 0, "aciklama": "Dikkat dağınıklığı tehlikeyi geç fark etmemize yol açar.", "yer": null, "konu": "trafik"}, {"s": "Taksimiz 90 km/sa sabit hızla 30 dakikada kaç km yol alır?", "e": "🚕", "c": ["45", "90", "30", "60"], "d": 0, "aciklama": "30 dakika = 0,5 saat; 90 x 0,5 = 45 km", "yer": null, "konu": "genel"}, {"s": "Taksimiz 120 km'lik yolu 1,5 saatte aldı. Ortalama hızı kaç km/sa'tir?", "e": "🚕", "c": ["80", "60", "180", "100"], "d": 0, "aciklama": "Hız = yol / zaman = 120 / 1,5 = 80 km/sa", "yer": null, "konu": "genel"}, {"s": "Taksimiz 15 km'lik yolu 60 km/sa hızla gidiyor. Yolculuk kaç dakika sürer?", "e": "⏱️", "c": ["15", "4", "25", "60"], "d": 0, "aciklama": "Zaman = 15 / 60 = 0,25 saat = 15 dakika", "yer": null, "konu": "genel"}, {"s": "Bir tekne, Üsküdar kıyısı ile Kız Kulesi arasındaki yaklaşık 200 metreyi 5 m/s hızla gidiyor. Kaç saniye sürer?", "e": "🚤", "c": ["40", "20", "100", "1000"], "d": 0, "aciklama": "Zaman = 200 / 5 = 40 saniye", "yer": "kiz", "konu": "genel"}, {"s": "20 m/s hız kaç km/sa'e eşittir?", "e": "🔢", "c": ["72", "20", "36", "200"], "d": 0, "aciklama": "20 x 3,6 = 72 km/sa", "yer": null, "konu": "genel"}, {"s": "'Vapur iskeleye yanaştı, yolcular indi.' cümlesi yapısına göre nasıl bir cümledir?", "e": "⛴️", "c": ["Sıralı cümle", "Basit cümle", "Soru cümlesi", "Devrik cümle"], "d": 0, "aciklama": "Virgülle ayrılmış iki yargı içerdiği için sıralı cümledir.", "yer": "karakoy", "konu": "genel"}]}};
+</script>
+<script>
+/* ================= Robi Taksi · İstanbul Bilgi Turu — Barış Öğretmen ================= */
+(function(){
+'use strict';
+var OYUN_ADI = 'Robi Taksi · İstanbul Bilgi Turu';
+var SURUM = 1;
+var $ = function(s){ return document.querySelector(s); };
+var LS = { get:function(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }, set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function secRastgele(a){ return a[Math.floor(Math.random()*a.length)]; }
+function karistir(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function sinirla(v,a,b){ return v<a?a:v>b?b:v; }
+
+/* ---------------- Siteye Dön ---------------- */
+var ZIRVE_SITE_URL = window.ZIRVE_SITE_URL || 'https://baris-ogretmen.github.io/site-1/';
+window.siteyeDon = function(){
+  try{ kaydetIlerleme(); }catch(e){}
+  try{ if(window.top!==window.self){ window.parent.postMessage({tip:'zirve-siteye-don', oyun:OYUN_ADI},'*'); try{ window.top.location.href=ZIRVE_SITE_URL; }catch(e){} return; } }catch(e){}
+  try{ if(window.opener && !window.opener.closed){ window.opener.focus(); window.close(); return; } }catch(e){}
+  if(document.referrer && document.referrer.indexOf('baris-ogretmen.github.io')>=0 && history.length>1){ history.back(); return; }
+  location.href = ZIRVE_SITE_URL;
+};
+
+/* ---------------- Ayarlar ---------------- */
+var cihaz = window.ZGIRIS ? ZGIRIS.cihaz() : {tur:'Bilgisayar'};
+var tahta = cihaz.tur==='Akıllı Tahta';
+if(tahta) document.documentElement.style.setProperty('--egt-z', (screen.width*(window.devicePixelRatio||1)>=3000 && screen.width>=2500)?'1.6':'1.35');
+var sesAcik = LS.get('istanbul_taksi_ses', true);
+function cocukModu(){
+  var q = new URLSearchParams(location.search).get('cocuk');
+  if(q==='0'||q==='1'||q==='2') return q;
+  var v = localStorage.getItem('zirve_cocuk_boyu');
+  if(v==='0'||v==='1'||v==='2') return v;
+  return tahta?'1':'0';
+}
+function cocukUygula(){
+  var m=cocukModu();
+  document.body.classList.toggle('cocuk-boyu', m!=='0');
+  document.body.classList.toggle('cocuk-alcak', m==='2');
+  document.querySelectorAll('#cocukSec button').forEach(function(b){ b.classList.toggle('sec', b.dataset.c===m); });
+}
+var EK_CSS = document.createElement('style');
+EK_CSS.textContent = 'body.cocuk-boyu #bilgiKart{top:auto;bottom:205px}body.cocuk-alcak .ort .kart{max-height:50vh}';
+document.head.appendChild(EK_CSS);
+
+/* Sınıf → soru seviyesi */
+function sinifAl(){ var s=localStorage.getItem('zirve_oyun_sinif'); if(s) { try{ s=JSON.parse(s); }catch(e){} } if(!s && window.ZGIRIS && ZGIRIS.ogrenci) s=ZGIRIS.ogrenci.sinif; return s||'3'; }
+function seviye(){ var s=String(sinifAl()); if(s==='Anaokulu'||s==='0') return 'A'; var n=parseInt(s,10); if(n<=2) return '12'; if(n<=4) return '34'; if(n<=6) return '56'; return '78'; }
+function sinifYaz(){ var s=String(sinifAl()); $('#sinifYazi').textContent = (s==='Anaokulu'||s==='Öğretmen')?s:(s+'. sınıf'); }
+function anaokulu(){ return seviye()==='A'; }
+
+/* ---------------- Ses ---------------- */
+var AC=null, motor=null, motorG=null, motorF=null, denizG=null;
+function sesBaslat(){
+  if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+  try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  var ana = AC.createGain(); ana.gain.value = 1; ana.connect(AC.destination); AC.ana = ana;
+  motor = AC.createOscillator(); motor.type='sawtooth'; motor.frequency.value=45;
+  motorF = AC.createBiquadFilter(); motorF.type='lowpass'; motorF.frequency.value=380;
+  motorG = AC.createGain(); motorG.gain.value=0;
+  motor.connect(motorF); motorF.connect(motorG); motorG.connect(ana); motor.start();
+  var n = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate), d=n.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  var ns = AC.createBufferSource(); ns.buffer=n; ns.loop=true;
+  var nf = AC.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=320;
+  denizG = AC.createGain(); denizG.gain.value=0.025;
+  ns.connect(nf); nf.connect(denizG); denizG.connect(ana); ns.start();
+  AC.ana.gain.value = sesAcik?1:0;
+}
+function ton(f, sure, tip, hacim, gecikme, bitisF){
+  if(!AC||!sesAcik) return; var t=AC.currentTime+(gecikme||0);
+  var o=AC.createOscillator(), g=AC.createGain(); o.type=tip||'sine'; o.frequency.setValueAtTime(f,t);
+  if(bitisF) o.frequency.exponentialRampToValueAtTime(bitisF, t+sure);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(hacim||0.15,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+sure);
+  o.connect(g); g.connect(AC.ana); o.start(t); o.stop(t+sure+0.05);
+}
+var SES = {
+  korna:function(){ ton(392,0.45,'square',0.07); ton(494,0.45,'square',0.06); },
+  ding:function(){ ton(880,0.18,'sine',0.18); ton(1320,0.3,'sine',0.16,0.12); },
+  hata:function(){ ton(330,0.25,'triangle',0.15); ton(262,0.35,'triangle',0.13,0.18); },
+  tik:function(){ ton(160,0.12,'square',0.08); },
+  marti:function(){ ton(rnd(1500,1900),0.35,'triangle',0.035,0,rnd(900,1200)); ton(rnd(1500,1800),0.25,'triangle',0.03,0.38,1000); },
+  fanfar:function(){ [523,659,784,1046].forEach(function(f,i){ ton(f,0.35,'triangle',0.13,i*0.13); }); },
+  kapi:function(){ ton(220,0.08,'square',0.08); ton(180,0.1,'square',0.07,0.09); }
+};
+var trSes=null;
+function sesleriBul(){ try{ var v=speechSynthesis.getVoices(); trSes = v.filter(function(x){ return /^tr/i.test(x.lang); })[0]||null; }catch(e){} }
+if('speechSynthesis' in window){ sesleriBul(); speechSynthesis.onvoiceschanged=sesleriBul; }
+function soyle(m, zorla){
+  if(!sesAcik && !zorla) return; if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(m.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'')); u.lang='tr-TR'; if(trSes) u.voice=trSes; u.rate=anaokulu()?0.9:1; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ---------------- Three.js sahne ---------------- */
+var tuval = $('#sahne');
+var renderer = new THREE.WebGLRenderer({canvas:tuval, antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+var scene = new THREE.Scene();
+var GUNDUZ = new THREE.Color('#8fd0f7');
+scene.background = GUNDUZ.clone();
+scene.fog = new THREE.Fog(GUNDUZ.clone(), 160, 520);
+var camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.5, 1400);
+camera.position.set(60,30,-90);
+var hemi = new THREE.HemisphereLight(0xdbeafe, 0x6b7a4f, 0.75); scene.add(hemi);
+var gunes = new THREE.DirectionalLight(0xfff1d6, 1.0);
+gunes.castShadow = true; var ms = (cihaz.tur==='Telefon')?1024:2048; gunes.shadow.mapSize.set(ms,ms);
+var sc = gunes.shadow.camera; sc.left=-70; sc.right=70; sc.top=70; sc.bottom=-70; sc.near=1; sc.far=400; gunes.shadow.bias=-0.0006;
+scene.add(gunes); scene.add(gunes.target);
+
+function mat(renk, ek){ var o={color:renk, roughness:0.85, metalness:0}; if(ek) for(var k in ek) o[k]=ek[k]; return new THREE.MeshStandardMaterial(o); }
+function kutu(w,h,d,m,x,y,z,golge){ var me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); me.position.set(x||0,y||0,z||0); if(golge!==false){ me.castShadow=true; me.receiveShadow=true; } return me; }
+function silindir(rt,rb,h,m,seg){ var me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16),m); me.castShadow=true; me.receiveShadow=true; return me; }
+function kubbe(r,m){ var me=new THREE.Mesh(new THREE.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2),m); me.castShadow=true; return me; }
+
+/* ---------------- Harita ---------------- */
+var SINIR = {x0:-280, x1:400, z0:-480, z1:330};
+function suMu(x,z){
+  if(x>150 && x<262) return true;              // Boğaz
+  if(z>-25 && z<25 && x<150) return true;      // Haliç
+  return false;
+}
+function kopruMu(x,z){
+  if(Math.abs(x)<7 && z>-32 && z<32) return true;               // Galata Köprüsü
+  if(Math.abs(z+420)<7.5 && x>128 && x<285) return true;          // Boğaziçi (15 Temmuz Şehitler) Köprüsü
+  return false;
+}
+var YOLLAR = [
+  [-200,-40,138,-40],[138,-40,138,-420],[0,-40,0,-200],[0,-40,0,40],[-200,-160,138,-160],[-120,-40,-120,-300],[-200,-300,138,-300],[-200,-40,-200,-300],
+  [138,-420,290,-420],[290,-430,290,220],[290,-40,380,-40],[290,120,380,120],
+  [0,40,0,300],[-250,40,140,40],[140,40,140,300],[-250,140,140,140],[-250,230,140,230],[-120,40,-120,300],[-250,40,-250,300],[-250,300,140,300]
+];
+function yolUzaklik(x,z){
+  var en=1e9;
+  for(var i=0;i<YOLLAR.length;i++){ var s=YOLLAR[i], ax=s[0],az=s[1],bx=s[2],bz=s[3];
+    var dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz, t=L?sinirla(((x-ax)*dx+(z-az)*dz)/L,0,1):0; var px=ax+dx*t-x, pz=az+dz*t-z; var d=Math.sqrt(px*px+pz*pz); if(d<en) en=d; }
+  return en;
+}
+
+/* Yerler (görev durakları) */
+var YERLER = {
+  karakoy:     {ad:'Karaköy İskelesi', emoji:'⛴️', m:[60,-14],  z:[60,-40],   r:18},
+  galata:      {ad:'Galata Kulesi', emoji:'🗼', m:[26,-100], z:[0,-100],   r:16},
+  dolmabahce:  {ad:'Dolmabahçe Sarayı', emoji:'🏛️', m:[96,-250], z:[138,-250], r:42},
+  kopru:       {ad:'15 Temmuz Şehitler Köprüsü', emoji:'🌉', m:[206,-420], z:[138,-398], r:12},
+  kiz:         {ad:'Kız Kulesi', emoji:'🏝️', m:[212,120], z:[290,120],  r:12},
+  ayasofya:    {ad:'Ayasofya', emoji:'🕌', m:[56,186],  z:[56,140],   r:28},
+  sultanahmet: {ad:'Sultanahmet Camii', emoji:'🕌', m:[56,268], z:[86,230],   r:24},
+  topkapi:     {ad:'Topkapı Sarayı', emoji:'👑', m:[92,90],  z:[140,90],   r:34},
+  kapalicarsi: {ad:'Kapalıçarşı', emoji:'🛍️', m:[-62,186], z:[-62,140],  r:34}
+};
+var YER_SIRA = ['karakoy','galata','dolmabahce','kopru','kiz','ayasofya','sultanahmet','topkapi','kapalicarsi'];
+(ICERIK.yerler||[]).forEach(function(y){ if(YERLER[y.id]){ var Y=YERLER[y.id]; Y.bilgi=y; if(y.emoji) Y.emoji=y.emoji; if(y.ad) Y.ad=y.ad; } });
+
+/* Kara parçaları */
+var karaMat = mat('#a8b48e'), kiyiMat = mat('#c9b48a'), yolMat = mat('#3f4450',{roughness:0.92}), kaldirimMat = mat('#cbd5e1');
+function kara(x0,x1,z0,z1){ var m=kutu(x1-x0,4,z1-z0,karaMat,(x0+x1)/2,-2,(z0+z1)/2,false); m.receiveShadow=true; scene.add(m); }
+kara(SINIR.x0-200,150,SINIR.z0-200,-25); kara(SINIR.x0-200,150,25,SINIR.z1+200); kara(262,SINIR.x1+250,SINIR.z0-200,SINIR.z1+200);
+/* Su */
+var suGeo = new THREE.PlaneGeometry(1200,1200,90,90); suGeo.rotateX(-Math.PI/2);
+var suMat = new THREE.MeshStandardMaterial({color:'#1d6fa3', roughness:0.25, metalness:0.15, transparent:true, opacity:0.93});
+var su = new THREE.Mesh(suGeo, suMat); su.position.set(100,-1.3,-80); su.receiveShadow=true; scene.add(su);
+var suTaban = suGeo.attributes.position.array.slice();
+
+/* Yol dokusu */
+function yolDokusu(){ var c=document.createElement('canvas'); c.width=64; c.height=256; var g=c.getContext('2d'); g.fillStyle='#454b57'; g.fillRect(0,0,64,256); for(var i=0;i<400;i++){ g.fillStyle='rgba(255,255,255,'+Math.random()*0.05+')'; g.fillRect(Math.random()*64,Math.random()*256,2,2);} g.fillStyle='#f8fafc'; g.fillRect(30,0,4,128); g.fillStyle='#e2e8f0'; g.fillRect(2,0,2,256); g.fillRect(60,0,2,256); var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.encoding=THREE.sRGBEncoding; return t; }
+var YOL_TEX = yolDokusu();
+YOLLAR.forEach(function(s){
+  var dx=s[2]-s[0], dz=s[3]-s[1], L=Math.sqrt(dx*dx+dz*dz)+12;
+  var tex=YOL_TEX.clone(); tex.needsUpdate=true; tex.repeat.set(1, L/24);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(12,L), new THREE.MeshStandardMaterial({map:tex, roughness:0.9}));
+  m.rotation.x=-Math.PI/2; m.rotation.z = -Math.atan2(dx,dz) + Math.PI; m.position.set((s[0]+s[2])/2, 0.03, (s[1]+s[3])/2); m.receiveShadow=true; scene.add(m);
+  // kaldırımlar
+  var k=new THREE.Mesh(new THREE.PlaneGeometry(17,L-2), kaldirimMat); k.rotation.copy(m.rotation); k.position.set(m.position.x,0.015,m.position.z); k.receiveShadow=true; scene.add(k);
+});
+/* Köprüler */
+var kopruMat = mat('#9ca3af');
+scene.add(kutu(14,1.2,58,kopruMat,0,-0.62,0));                         // Galata Köprüsü tabliyesi
+[-25,-12,0,12,25].forEach(function(z){ var a=silindir(0.9,0.9,4,kopruMat,10); a.position.set(-5,-2.5,z); scene.add(a); var b=a.clone(); b.position.x=5; scene.add(b); });
+for(var gk=-26;gk<=26;gk+=4){ scene.add(kutu(0.25,1,0.25,mat('#475569'),-6.8,0.5,gk)); scene.add(kutu(0.25,1,0.25,mat('#475569'),6.8,0.5,gk)); }
+scene.add(kutu(0.2,0.2,58,mat('#475569'),-6.8,1,0)); scene.add(kutu(0.2,0.2,58,mat('#475569'),6.8,1,0));
+
+/* ---------------- Binalar (instanced) ---------------- */
+var engeller = []; // {x0,x1,z0,z1}
+function engelEkle(x,z,w,d){ engeller.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2}); }
+function yerYakin(x,z,pay){ for(var k in YERLER){ var Y=YERLER[k]; var dx=x-Y.m[0], dz=z-Y.m[1]; if(dx*dx+dz*dz < (Y.r+pay)*(Y.r+pay)) return true; var ex=x-Y.z[0], ez=z-Y.z[1]; if(ex*ex+ez*ez<(14+pay)*(14+pay)) return true; } return false; }
+var binaVeri=[];
+(function(){
+  var renk=['#f4d8b0','#f7c59f','#e8a598','#f1e3c8','#cfe3d4','#d9c2e5','#f3b49f','#e6d3a3','#fde2c4','#c7d2fe','#fbcfe8','#e7e5e4'];
+  for(var x=SINIR.x0+8; x<SINIR.x1-8; x+=17){
+    for(var z=SINIR.z0+8; z<SINIR.z1-8; z+=17){
+      var cx=x+rnd(-2,2), cz=z+rnd(-2,2);
+      var w=rnd(8,13), d=rnd(8,13);
+      var r=Math.max(w,d)/2+1;
+      if(suMu(cx,cz)||suMu(cx+r+3,cz)||suMu(cx-r-3,cz)||suMu(cx,cz+r+3)||suMu(cx,cz-r-3)) continue;
+      if(yolUzaklik(cx,cz) < r+8.5) continue;
+      if(yerYakin(cx,cz,r+2)) continue;
+      if(Math.random()<0.12) continue;
+      var kuzey = cz<-25, asya = cx>262;
+      var h = kuzey? rnd(9,24): asya? rnd(7,14): rnd(7,15);
+      binaVeri.push({x:cx,z:cz,w:w,d:d,h:h,renk:secRastgele(renk),cati:Math.random()<0.6});
+      engelEkle(cx,cz,w,d);
+    }
+  }
+  var geo=new THREE.BoxGeometry(1,1,1); geo.translate(0,0.5,0);
+  var bm = new THREE.MeshStandardMaterial({roughness:0.9});
+  var im = new THREE.InstancedMesh(geo, bm, binaVeri.length); im.castShadow=true; im.receiveShadow=true;
+  var catiGeo = new THREE.ConeGeometry(0.75,1,4); catiGeo.rotateY(Math.PI/4); catiGeo.translate(0,0.5,0);
+  var catiSay = binaVeri.filter(function(b){return b.cati;}).length;
+  var cim = new THREE.InstancedMesh(catiGeo, mat('#b4532a'), catiSay); cim.castShadow=true;
+  var pencGeo = new THREE.PlaneGeometry(1,1);
+  var M=new THREE.Matrix4(), q=new THREE.Quaternion(), S=new THREE.Vector3(), P=new THREE.Vector3(), C=new THREE.Color(), ci=0;
+  binaVeri.forEach(function(b,i){
+    P.set(b.x,0,b.z); S.set(b.w,b.h,b.d); M.compose(P,q,S); im.setMatrixAt(i,M); C.set(b.renk); im.setColorAt(i,C);
+    if(b.cati){ P.set(b.x,b.h,b.z); S.set(b.w*1.02,rnd(2.5,4),b.d*1.02); M.compose(P,q,S); cim.setMatrixAt(ci++,M); }
+  });
+  scene.add(im); scene.add(cim);
+  // Pencereler (gece yanar)
+  var pSay=0, pv=[]; binaVeri.forEach(function(b){ var kat=Math.floor(b.h/3.2); for(var k=0;k<kat;k++){ for(var yuz=0;yuz<4;yuz++){ if(Math.random()<0.55) pv.push([b,k,yuz]); } } });
+  window.PENCERE_MAT = new THREE.MeshStandardMaterial({color:'#334155', emissive:'#fde68a', emissiveIntensity:0, roughness:0.4});
+  var pim = new THREE.InstancedMesh(pencGeo, PENCERE_MAT, pv.length);
+  var e=new THREE.Euler();
+  pv.forEach(function(v,i){ var b=v[0],k=v[1],yuz=v[2]; var yy=1.8+k*3.2; var ang=yuz*Math.PI/2; e.set(0,ang,0); q.setFromEuler(e);
+    var off = (yuz%2===0? b.d/2 : b.w/2)+0.05; var dx=Math.sin(ang)*off, dz=Math.cos(ang)*off; var kay=rnd(-0.3,0.3)*((yuz%2===0)?b.w:b.d);
+    P.set(b.x+dx+(yuz%2===0?kay:0), yy, b.z+dz+(yuz%2===1?kay:0)); S.set(1.4,1.6,1); M.compose(P,q,S); pim.setMatrixAt(i,M); });
+  scene.add(pim);
+  q.set(0,0,0,1);
+})();
+
+/* Ağaçlar (sahil yolları) */
+(function(){
+  var noktalar=[];
+  for(var x=-190;x<130;x+=14){ noktalar.push([x,-31]); }
+  for(var z=-60;z>-410;z-=16){ noktalar.push([146,z]); }
+  for(var x2=-240;x2<130;x2+=15){ noktalar.push([x2,31]); }
+  for(var z2=50;z2<300;z2+=15){ noktalar.push([148,z2]); }
+  for(var z3=-420;z3<210;z3+=18){ noktalar.push([272,z3]); }
+  noktalar = noktalar.filter(function(p){ return !kopruMu(p[0],p[1]) && Math.abs(p[0])>10 && !yerYakin(p[0],p[1],-6); });
+  var g1=new THREE.CylinderGeometry(0.3,0.4,3,6); g1.translate(0,1.5,0);
+  var g2=new THREE.SphereGeometry(2.4,8,6); g2.translate(0,4.4,0);
+  var t1=new THREE.InstancedMesh(g1, mat('#7c5a3a'), noktalar.length), t2=new THREE.InstancedMesh(g2, mat('#4d7c3a'), noktalar.length);
+  t1.castShadow=t2.castShadow=true;
+  var M=new THREE.Matrix4(); var C=new THREE.Color();
+  noktalar.forEach(function(p,i){ var s=rnd(0.85,1.25); M.makeScale(s,s,s); M.setPosition(p[0],0,p[1]); t1.setMatrixAt(i,M); t2.setMatrixAt(i,M); C.setHSL(rnd(0.24,0.32),0.45,rnd(0.3,0.42)); t2.setColorAt(i,C); });
+  scene.add(t1); scene.add(t2);
+})();
+
+/* Sokak lambaları */
+var LAMBA_MAT = new THREE.MeshStandardMaterial({color:'#fef3c7', emissive:'#fde68a', emissiveIntensity:0.1});
+(function(){
+  var n=[]; YOLLAR.forEach(function(s){ var dx=s[2]-s[0], dz=s[3]-s[1], L=Math.sqrt(dx*dx+dz*dz); var nx=-dz/L, nz=dx/L; for(var t=20;t<L-10;t+=36){ var x=s[0]+dx*t/L+nx*7.5, z=s[1]+dz*t/L+nz*7.5; if(!suMu(x,z) && !kopruMu(x,z)) n.push([x,z]); } });
+  var g1=new THREE.CylinderGeometry(0.12,0.15,6,6); g1.translate(0,3,0); var g2=new THREE.SphereGeometry(0.45,8,6); g2.translate(0,6.2,0);
+  var a=new THREE.InstancedMesh(g1, mat('#334155'), n.length), b=new THREE.InstancedMesh(g2, LAMBA_MAT, n.length);
+  var M=new THREE.Matrix4(); n.forEach(function(p,i){ M.makeTranslation(p[0],0,p[1]); a.setMatrixAt(i,M); b.setMatrixAt(i,M); engelEkle(p[0],p[1],0.5,0.5); });
+  scene.add(a); scene.add(b);
+})();
+
+/* ---------------- Simgesel yapılar (sade, birebir değil) ---------------- */
+var tasMat=mat('#d6cbb5'), griKub=mat('#7b8794',{roughness:0.6,metalness:0.2}), kursunMat=mat('#64748b',{roughness:0.5,metalness:0.3}), beyaz=mat('#f8fafc'), pembeMat=mat('#e7b9a2');
+var GECE_ISIK = []; // gece aydınlatılan malzemeler
+function geceIsik(m){ m.emissive = new THREE.Color('#ffd89a'); m.emissiveIntensity=0; GECE_ISIK.push(m); return m; }
+function minare(x,z,h,m){ var g=new THREE.Group(); var s=silindir(0.9,1.1,h,m,10); s.position.y=h/2; g.add(s); var b=silindir(1.6,1.6,0.6,m,12); b.position.y=h*0.72; g.add(b); var b2=b.clone(); b2.position.y=h*0.52; g.add(b2); var k=new THREE.Mesh(new THREE.ConeGeometry(1,5,10), kursunMat); k.position.y=h+2.5; k.castShadow=true; g.add(k); g.position.set(x,0,z); return g; }
+
+function etiket(metin, emoji){
+  var c=document.createElement('canvas'); c.width=640; c.height=150; var g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,0.94)'; var r=40; g.beginPath(); g.moveTo(r,8); g.arcTo(632,8,632,142,r); g.arcTo(632,142,8,142,r); g.arcTo(8,142,8,8,r); g.arcTo(8,8,632,8,r); g.fill();
+  g.fillStyle='#0f172a'; g.font='900 58px Nunito, system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  var t=emoji+' '+metin; var s=58; while(g.measureText(t).width>600 && s>30){ s-=2; g.font='900 '+s+'px Nunito, system-ui, sans-serif'; }
+  g.fillText(t,320,78);
+  var tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=8;
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthWrite:false})); sp.scale.set(26,6.1,1); return sp;
+}
+function yerEtiketi(id, y){ var Y=YERLER[id]; var e=etiket(Y.ad, Y.emoji); e.position.set(Y.m[0], y, Y.m[1]); scene.add(e); Y.etiket=e; }
+
+// Galata Kulesi
+(function(){ var Y=YERLER.galata, g=new THREE.Group(); var gm=geceIsik(mat('#cbbd9f'));
+  var g1=silindir(7.5,8.2,34,gm,24); g1.position.y=17; g.add(g1);
+  var bal=silindir(8.8,8.8,1,mat('#94a3b8'),24); bal.position.y=34.5; g.add(bal);
+  var ust=silindir(7,7,5,mat('#e7dcc6'),24); ust.position.y=37.5; g.add(ust);
+  for(var i=0;i<12;i++){ var a=i/12*Math.PI*2; var p=kutu(1.4,2.6,0.3,mat('#1e293b'),Math.sin(a)*7.05,37.5,Math.cos(a)*7.05,false); p.rotation.y=a; g.add(p); }
+  var kon=new THREE.Mesh(new THREE.ConeGeometry(7.6,13,24), kursunMat); kon.position.y=46.5; kon.castShadow=true; g.add(kon);
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); engelEkle(Y.m[0],Y.m[1],16,16); yerEtiketi('galata',62); })();
+// Kız Kulesi
+(function(){ var Y=YERLER.kiz, g=new THREE.Group();
+  var ada=silindir(11,12,3,mat('#a8a29e'),20); ada.position.y=-0.8; g.add(ada);
+  var b=kutu(12,5,9,geceIsik(mat('#f5f5f4')),-1,2.5,1); g.add(b); g.add(kutu(12.4,0.6,9.4,kursunMat,-1,5.2,1));
+  var k=silindir(2.6,2.8,16,geceIsik(mat('#f5f5f4')),12); k.position.set(3,8,-2); g.add(k);
+  var kk=silindir(2.2,2.2,3,mat('#e7e5e4'),12); kk.position.set(3,17.5,-2); g.add(kk);
+  var ko=new THREE.Mesh(new THREE.ConeGeometry(2.6,5,12), kursunMat); ko.position.set(3,21.5,-2); g.add(ko);
+  var bayrak=kutu(1.8,1.1,0.08,mat('#e11d48'),4,25,-2,false); g.add(bayrak); g.add(kutu(0.1,3,0.1,mat('#cbd5e1'),3.1,24,-2,false));
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); yerEtiketi('kiz',32); })();
+// Ayasofya
+(function(){ var Y=YERLER.ayasofya, g=new THREE.Group(); var pm=geceIsik(mat('#e2a98f'));
+  g.add(kutu(34,14,30,pm,0,7,0)); g.add(kutu(22,8,40,pm,0,18,0)); g.add(kutu(40,8,20,pm,0,18,0));
+  var d=silindir(11,11,4,pm,24); d.position.y=24; g.add(d); var k=kubbe(11.4,griKub); k.position.y=26; g.add(k);
+  [-1,1].forEach(function(s){ var y=kubbe(8,griKub); y.position.set(0,22,s*14); y.scale.set(1,0.7,0.9); g.add(y); });
+  [[-18,-16],[18,-16],[-18,16],[18,16]].forEach(function(p){ g.add(minare(p[0],p[1],34,geceIsik(mat('#ede4d4')))); });
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); engelEkle(Y.m[0],Y.m[1],44,40); yerEtiketi('ayasofya',52); })();
+// Sultanahmet Camii
+(function(){ var Y=YERLER.sultanahmet, g=new THREE.Group(); var cm=geceIsik(mat('#d9d6ce'));
+  g.add(kutu(30,12,30,cm,0,6,0));
+  var k=kubbe(10.5,griKub); k.position.y=21; g.add(k); var d=silindir(10.3,10.5,9,cm,24); d.position.y=16.5; g.add(d);
+  [[0,12],[0,-12],[12,0],[-12,0]].forEach(function(p){ var y=kubbe(6.5,griKub); y.position.set(p[0],12,p[1]); g.add(y); });
+  [[-11,-11],[11,-11],[-11,11],[11,11]].forEach(function(p){ var y=kubbe(3.2,griKub); y.position.set(p[0],12,p[1]); g.add(y); });
+  [[-17,-17],[17,-17],[-17,17],[17,17],[-17,-36],[17,-36]].forEach(function(p,i){ g.add(minare(p[0],p[1], i<4?36:30, geceIsik(mat('#f1f0ea')))); });
+  g.add(kutu(34,6,18,cm,0,3,-27)); for(var i=-2;i<=2;i++){ var y=kubbe(2.6,griKub); y.position.set(i*6.5,6,-27); g.add(y); }
+  g.position.set(Y.m[0],0,Y.m[1]); g.rotation.y=Math.PI; scene.add(g); engelEkle(Y.m[0],Y.m[1]+9,40,52); yerEtiketi('sultanahmet',50); })();
+// Topkapı Sarayı
+(function(){ var Y=YERLER.topkapi, g=new THREE.Group(); var duvar=mat('#cdbf9f');
+  g.add(kutu(64,5,2,duvar,0,2.5,-36)); g.add(kutu(64,5,2,duvar,0,2.5,36)); g.add(kutu(2,5,72,duvar,-32,2.5,0)); g.add(kutu(2,5,72,duvar,32,2.5,0));
+  [[-32,0],[32,-12]].forEach(function(p){ var t=silindir(3,3,12,duvar,12); t.position.set(p[0],6,p[1]); g.add(t); var k=new THREE.Mesh(new THREE.ConeGeometry(3.4,6,12),kursunMat); k.position.set(p[0],15,p[1]); g.add(k); });
+  [[-12,-14,14,10],[10,-10,16,12],[-10,14,18,10],[14,16,12,12]].forEach(function(b){ g.add(kutu(b[2],6,b[3],geceIsik(mat('#f1e7d0')),b[0],3,b[1])); var c=new THREE.Mesh(new THREE.ConeGeometry(Math.max(b[2],b[3])*0.62,3.5,4), kursunMat); c.rotation.y=Math.PI/4; c.position.set(b[0],7.7,b[1]); c.scale.set(b[2]/Math.max(b[2],b[3]),1,b[3]/Math.max(b[2],b[3])); g.add(c); });
+  var ad=silindir(2.2,2.2,6,mat('#f1e7d0'),12); ad.position.set(0,8,-14); g.add(ad); var ak=new THREE.Mesh(new THREE.ConeGeometry(2.6,6,12),kursunMat); ak.position.set(0,14,-14); g.add(ak);
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); engelEkle(Y.m[0],Y.m[1],66,74); yerEtiketi('topkapi',26); })();
+// Dolmabahçe Sarayı
+(function(){ var Y=YERLER.dolmabahce, g=new THREE.Group(); var bm=geceIsik(mat('#f5f2ea'));
+  g.add(kutu(20,12,76,bm,0,6,0)); g.add(kutu(22,1.2,78,mat('#e7e1d2'),0,12.6,0)); g.add(kutu(24,16,18,bm,0,8,0));
+  var k=kubbe(7,kursunMat); k.position.y=16; g.add(k);
+  for(var i=-36;i<=36;i+=4){ var c=silindir(0.5,0.5,10,mat('#ffffff'),8); c.position.set(10.6,5,i); g.add(c); }
+  var s=kutu(4,20,4,bm,22,10,-44); g.add(s); var sk=new THREE.Mesh(new THREE.ConeGeometry(3,4,4),kursunMat); sk.rotation.y=Math.PI/4; sk.position.set(22,22,-44); g.add(sk);
+  var yuz=new THREE.Mesh(new THREE.CircleGeometry(1.3,20), mat('#fef9c3')); yuz.position.set(24.05,16,-44); yuz.rotation.y=Math.PI/2; g.add(yuz);
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); engelEkle(Y.m[0],Y.m[1],24,80); engelEkle(Y.m[0]+22,Y.m[1]-44,5,5); yerEtiketi('dolmabahce',28); })();
+// Kapalıçarşı
+(function(){ var Y=YERLER.kapalicarsi, g=new THREE.Group(); var cm=geceIsik(mat('#d7c3a1'));
+  g.add(kutu(64,7,52,cm,0,3.5,0));
+  for(var x=-28;x<=28;x+=8) for(var z=-22;z<=22;z+=8){ var k=kubbe(2.7,kursunMat); k.position.set(x,7,z); g.add(k); }
+  [[0,-26],[-32,0]].forEach(function(p){ var kp=kutu(8,9,3,mat('#b9a37f'),p[0],4.5,p[1]); if(p[0]!==0){ kp.rotation.y=Math.PI/2; } g.add(kp); });
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); engelEkle(Y.m[0],Y.m[1],66,54); yerEtiketi('kapalicarsi',20); })();
+// Karaköy İskelesi
+(function(){ var Y=YERLER.karakoy, g=new THREE.Group();
+  g.add(kutu(34,1,14,mat('#9a8a73'),0,-0.5,0)); g.add(kutu(22,6,8,geceIsik(mat('#e5d6b8')),0,3,-1)); var c=kutu(23,0.8,9,mat('#7f1d1d'),0,6.4,-1); g.add(c);
+  g.position.set(Y.m[0],0,Y.m[1]); scene.add(g); yerEtiketi('karakoy',14); })();
+// 15 Temmuz Şehitler Köprüsü (asma köprü)
+(function(){ var Y=YERLER.kopru; var km=mat('#b91c1c',{roughness:0.6});
+  scene.add(kutu(150,1.2,13,mat('#94a3b8'),206,-0.6,-420));
+  [160,252].forEach(function(x){ [-6.8,6.8].forEach(function(dz){ var a=kutu(2.2,62,2.2,mat('#cbd5e1'),x,29,-420+dz); scene.add(a); }); scene.add(kutu(2,2,15,mat('#cbd5e1'),x,58,-420)); scene.add(kutu(2,2,15,mat('#cbd5e1'),x,30,-420)); });
+  [-6.8,6.8].forEach(function(dz){
+    var pts=[]; for(var i=0;i<=40;i++){ var x=130+i*(285-130)/40; var y; if(x<160) y=lerp(4,60,(x-130)/30); else if(x>252) y=lerp(60,4,(x-252)/33); else { var t=(x-206)/46; y=12+48*t*t; } pts.push(new THREE.Vector3(x,y,-420+dz)); }
+    var tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,0.35,6,false), km); scene.add(tube);
+    for(var x=164;x<250;x+=6){ var t=(x-206)/46, y=12+48*t*t; var h=kutu(0.12,y-0.6,0.12,mat('#e2e8f0'),x,y/2+0.3,-420+dz,false); scene.add(h); }
+    scene.add(kutu(150,0.3,0.3,mat('#475569'),206,1,-420+dz));
+  });
+  var e=etiket(Y.ad,Y.emoji); e.position.set(206,70,-420); e.scale.set(34,8,1); scene.add(e); Y.etiket=e; })();
+
+/* Trafik ışıkları */
+var ISIKLAR = [];
+[[0,-40],[0,-160],[0,40],[0,140],[0,230],[-120,140],[138,-160]].forEach(function(p,i){
+  var L={x:p[0],z:p[1],faz:i*3.1,hafiza:{}}; var g=new THREE.Group();
+  [[7.5,7.5,'ns'],[-7.5,-7.5,'ns'],[7.5,-7.5,'ew'],[-7.5,7.5,'ew']].forEach(function(k){
+    var direk=silindir(0.15,0.15,5,mat('#1f2937'),6); direk.position.set(k[0],2.5,k[1]); g.add(direk);
+    var kafa=kutu(0.8,2.2,0.8,mat('#111827'),k[0],5.4,k[1]); g.add(kafa);
+    ['k','s','y'].forEach(function(r,j){ var m=new THREE.MeshStandardMaterial({color:'#222', emissive:'#000'}); var b=new THREE.Mesh(new THREE.SphereGeometry(0.28,10,8), m); b.position.set(k[0]+(k[2]==='ns'?0:0.42*Math.sign(-k[0])), 6.15-j*0.72, k[1]+(k[2]==='ns'?0.42*Math.sign(-k[1]):0)); g.add(b); (L[k[2]+r]=L[k[2]+r]||[]).push(m); });
+    engelEkle(p[0]+k[0],p[1]+k[1],0.6,0.6);
+  });
+  // yaya geçidi çizgileri
+  var zm=mat('#f8fafc'); [[0,-10.5,true],[0,10.5,true],[-10.5,0,false],[10.5,0,false]].forEach(function(z){ for(var s=-4.5;s<=4.5;s+=1.8){ var c=new THREE.Mesh(new THREE.PlaneGeometry(z[2]?0.9:2.6, z[2]?2.6:0.9), zm); c.rotation.x=-Math.PI/2; c.position.set(z[0]+(z[2]?s:0),0.05,z[1]+(z[2]?0:s)); g.add(c); } });
+  g.position.set(p[0],0,p[1]); scene.add(g); ISIKLAR.push(L);
+});
+var ISIK_DONGU=22;
+function isikDurum(L, eksen, t){ var u=((t+L.faz)%ISIK_DONGU+ISIK_DONGU)%ISIK_DONGU; var ns = u<9?'y':u<11?'s':'k'; var ew = u<11?'k':u<20?'y':'s'; if(u>=20) ew='s'; return eksen==='ns'?ns:ew; }
+var RENK={k:'#ef4444',s:'#f59e0b',y:'#22c55e'};
+function isiklariGuncelle(t){ ISIKLAR.forEach(function(L){ ['ns','ew'].forEach(function(ek){ var d=isikDurum(L,ek,t); ['k','s','y'].forEach(function(r){ L[ek+r].forEach(function(m){ if(r===d){ m.color.set(RENK[r]); m.emissive.set(RENK[r]); m.emissiveIntensity=1.6; } else { m.color.set('#262626'); m.emissive.set('#000'); } }); }); }); }); }
+
+/* ---------------- Araçlar ---------------- */
+function yaziDokusu(yazi,arka,on){ var c=document.createElement('canvas'); c.width=256; c.height=64; var g=c.getContext('2d'); g.fillStyle=arka; g.fillRect(0,0,256,64); g.fillStyle=on; g.font='900 44px Nunito, system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(yazi,128,34); var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
+function arabaYap(renk, taksi){
+  var g=new THREE.Group(), govde=new THREE.Group(); g.add(govde);
+  var bm=mat(renk,{roughness:0.35,metalness:0.25});
+  govde.add(kutu(2.3,0.9,4.6,bm,0,0.9,0));
+  var kabin=kutu(2.05,0.85,2.5,bm,0,1.75,-0.25); govde.add(kabin);
+  var cam=mat('#1e3a5f',{roughness:0.1,metalness:0.6});
+  govde.add(kutu(1.9,0.65,0.05,cam,0,1.78,1.02,false)); govde.add(kutu(1.9,0.6,0.05,cam,0,1.78,-1.52,false));
+  govde.add(kutu(0.05,0.6,2.2,cam,1.04,1.78,-0.25,false)); govde.add(kutu(0.05,0.6,2.2,cam,-1.04,1.78,-0.25,false));
+  var far=new THREE.MeshStandardMaterial({color:'#fffbe6',emissive:'#fff2b3',emissiveIntensity:0.6});
+  govde.add(kutu(0.5,0.25,0.05,far,0.75,1.0,2.31,false)); govde.add(kutu(0.5,0.25,0.05,far,-0.75,1.0,2.31,false));
+  var stop=new THREE.MeshStandardMaterial({color:'#7f1d1d',emissive:'#ef4444',emissiveIntensity:0.4});
+  govde.add(kutu(0.5,0.22,0.05,stop,0.75,1.0,-2.31,false)); govde.add(kutu(0.5,0.22,0.05,stop,-0.75,1.0,-2.31,false));
+  g.userData.stop=stop; g.userData.far=far;
+  var tekerMat=mat('#111827'), jant=mat('#cbd5e1',{metalness:0.6,roughness:0.3}); g.userData.tekerler=[];
+  [[1.12,1.45],[-1.12,1.45],[1.12,-1.45],[-1.12,-1.45]].forEach(function(p){ var tg=new THREE.Group(); var t=silindir(0.48,0.48,0.38,tekerMat,14); t.rotation.z=Math.PI/2; tg.add(t); var j=silindir(0.25,0.25,0.4,jant,8); j.rotation.z=Math.PI/2; tg.add(j); tg.position.set(p[0],0.48,p[1]); g.add(tg); g.userData.tekerler.push(tg); });
+  if(taksi){
+    var tabela=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.38,0.5), [mat('#fff'),mat('#fff'),mat('#111'),mat('#111'),new THREE.MeshStandardMaterial({map:yaziDokusu('TAKSİ','#111827','#facc15'),emissive:'#facc15',emissiveIntensity:0.2,emissiveMap:yaziDokusu('TAKSİ','#111827','#facc15')}),new THREE.MeshStandardMaterial({map:yaziDokusu('TAKSİ','#111827','#facc15')})]);
+    tabela.position.set(0,2.38,-0.25); govde.add(tabela);
+    var serit=mat('#111827'); for(var i=-3;i<=3;i++){ govde.add(kutu(0.02,0.22,0.22,(i%2?serit:mat('#fefce8')),1.16,1.05,i*0.25+0.4,false)); govde.add(kutu(0.02,0.22,0.22,(i%2?serit:mat('#fefce8')),-1.16,1.05,i*0.25+0.4,false)); }
+  }
+  g.userData.govde=govde; return g;
+}
+
+/* Robi (kendi maskotumuz — sevimli robot) */
+function robiYap(){
+  var g=new THREE.Group(); var beyazR=mat('#f8fafc',{roughness:0.4}), turuncu=mat('#f97316',{roughness:0.5}), ekran=new THREE.MeshStandardMaterial({color:'#0f172a',roughness:0.2});
+  var govde=kutu(1.3,1.3,0.95,beyazR,0,1.5,0); g.add(govde); g.add(kutu(1.32,0.35,0.97,turuncu,0,1.0,0));
+  var bas=kutu(1.4,1.0,1.0,beyazR,0,2.75,0); g.add(bas);
+  var yz=kutu(1.1,0.68,0.05,ekran,0,2.75,0.51,false); g.add(yz);
+  var goz=new THREE.MeshStandardMaterial({color:'#67e8f9',emissive:'#22d3ee',emissiveIntensity:1.2});
+  var g1=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),goz); g1.position.set(-0.24,2.8,0.55); g.add(g1); var g2=g1.clone(); g2.position.x=0.24; g.add(g2);
+  var ag=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.04,6,12,Math.PI),goz); ag.rotation.z=Math.PI; ag.position.set(0,2.58,0.55); g.add(ag);
+  var an=silindir(0.04,0.04,0.5,turuncu,6); an.position.set(0,3.5,0); g.add(an); var top=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),turuncu); top.position.set(0,3.8,0); g.add(top);
+  var bacaklar=[]; [-0.33,0.33].forEach(function(x){ var b=kutu(0.36,0.85,0.4,mat('#94a3b8'),x,0.43,0); g.add(b); bacaklar.push(b); });
+  var kollar=[]; [-0.85,0.85].forEach(function(x){ var k=kutu(0.28,0.9,0.3,turuncu,x,1.55,0); g.add(k); kollar.push(k); });
+  g.userData={bacaklar:bacaklar,kollar:kollar,bas:bas}; return g;
+}
+function insanYap(renk){
+  var g=new THREE.Group(); var ten=mat(secRastgele(['#f1c7a3','#d9a57a','#a8714e','#f5d0b5']));
+  var v=silindir(0.42,0.5,1.4,mat(renk),10); v.position.y=1.25; g.add(v);
+  var b=new THREE.Mesh(new THREE.SphereGeometry(0.36,12,10),ten); b.position.y=2.25; b.castShadow=true; g.add(b);
+  var sac=new THREE.Mesh(new THREE.SphereGeometry(0.38,12,8,0,Math.PI*2,0,Math.PI/2),mat(secRastgele(['#3f2a1d','#111827','#7c4a24','#a3a3a3']))); sac.position.y=2.3; g.add(sac);
+  var bacaklar=[]; [-0.18,0.18].forEach(function(x){ var l=kutu(0.22,0.6,0.24,mat('#334155'),x,0.3,0); g.add(l); bacaklar.push(l); });
+  var kol=kutu(0.18,0.8,0.18,mat(renk),0.55,1.4,0); g.add(kol);
+  g.userData={bacaklar:bacaklar,kol:kol}; return g;
+}
+
+/* Oyuncu */
+var taksi = arabaYap('#facc15', true); scene.add(taksi);
+var robi = robiYap(); scene.add(robi);
+var surucu = robiYap(); surucu.scale.set(0.42,0.42,0.42); surucu.position.set(0.45,0.95,0.1); taksi.userData.govde.add(surucu);
+var farIsik = new THREE.SpotLight(0xfff4cc, 0, 70, 0.5, 0.5, 1.2); farIsik.position.set(0,1.2,2.2); taksi.add(farIsik); var farHedef=new THREE.Object3D(); farHedef.position.set(0,0,14); taksi.add(farHedef); farIsik.target=farHedef;
+var ARAC = {x:85, z:-46, yaw:Math.PI/2, vx:0, vz:0, hiz:0, teker:0, pitch:0, roll:0, yalpa:0};
+var YAYA = {x:76, z:-52, yaw:Math.PI/2, adim:0};
+var icinde = false;
+
+/* Trafik */
+var ROTALAR = [
+  [[-200,-40],[138,-40],[138,-160],[-200,-160]],
+  [[0,-40],[0,-200],[-120,-200],[-120,-40]],
+  [[-250,40],[140,40],[140,230],[-250,230]],
+  [[0,40],[0,300],[-120,300],[-120,40]],
+  [[-250,140],[140,140],[140,300],[-250,300]],
+  [[138,-160],[138,-420],[290,-420],[290,200],[290,-420],[138,-420]],
+  [[-200,-300],[138,-300],[138,-160],[-200,-160]]
+];
+var trafik=[];
+ROTALAR.forEach(function(r,ri){ var adet = ri===5?2:3; for(var i=0;i<adet;i++){ var renk=secRastgele(['#ef4444','#3b82f6','#f8fafc','#64748b','#10b981','#a855f7','#0ea5e9','#facc15','#1f2937']); var a=arabaYap(renk, renk==='#facc15'); scene.add(a);
+  trafik.push({m:a, rota:r, seg:Math.floor(i*r.length/adet), t:Math.random()*0.5, hiz:0, max:rnd(8,11), x:0,z:0,yaw:0}); } });
+function trafikKonum(T){ var r=T.rota, a=r[T.seg], b=r[(T.seg+1)%r.length]; var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.sqrt(dx*dx+dz*dz); var nx=-dz/L, nz=dx/L; // sağ şerit
+  return {x:a[0]+dx*T.t - nx*3, z:a[1]+dz*T.t - nz*3, yaw:Math.atan2(dx,dz), L:L}; }
+
+/* Yayalar */
+var yayalar=[];
+(function(){ var sayi=0;
+  YOLLAR.forEach(function(s,si){ if(si===8||si===3) return; var dx=s[2]-s[0], dz=s[3]-s[1], L=Math.sqrt(dx*dx+dz*dz); var nx=-dz/L, nz=dx/L;
+    for(var k=0;k<2;k++){ var taraf=Math.random()<0.5?1:-1; var t0=rnd(0.1,0.9); var p=insanYap(secRastgele(['#2563eb','#db2777','#16a34a','#ea580c','#7c3aed','#0891b2','#be123c'])); scene.add(p);
+      yayalar.push({m:p, s:s, nx:nx*taraf*7.2, nz:nz*taraf*7.2, t:t0, yon:Math.random()<0.5?1:-1, hiz:rnd(1.1,1.6)/L, L:L, tip:'yuru', zip:0}); sayi++; } });
+  // yaya geçidinden karşıya geçenler
+  ISIKLAR.forEach(function(L,i){ if(i%2) return; var p=insanYap(secRastgele(['#f59e0b','#22c55e','#e11d48'])); scene.add(p);
+    yayalar.push({m:p, tip:'gec', L:L, t:0, bekle:rnd(2,8), zip:0, odul:false}); });
+})();
+
+/* Martılar ve vapurlar */
+var martilar=[];
+for(var mi=0;mi<26;mi++){ var mg=new THREE.Group(); var mb=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),mat('#f8fafc')); mb.scale.set(1,0.8,2); mg.add(mb);
+  var kanatGeo=new THREE.BoxGeometry(1.6,0.06,0.5); kanatGeo.translate(0.8,0,0); var k1=new THREE.Mesh(kanatGeo,mat('#e5e7eb')); var k2=k1.clone(); k2.scale.x=-1; mg.add(k1); mg.add(k2);
+  var gaga=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.3,6),mat('#f59e0b')); gaga.rotation.x=Math.PI/2; gaga.position.z=0.8; mg.add(gaga);
+  var merkez = secRastgele([[60,0],[-60,0],[205,-150],[205,80],[205,-380],[120,0]]);
+  martilar.push({m:mg,k1:k1,k2:k2,cx:merkez[0],cz:merkez[1],r:rnd(12,40),a:rnd(0,6.28),h:rnd(10,22),w:rnd(0.25,0.5)*(Math.random()<0.5?1:-1)}); scene.add(mg); }
+function vapurYap(){ var g=new THREE.Group(); g.add(kutu(5,1.6,18,mat('#111827'),0,0.2,0)); g.add(kutu(5.2,1.2,18.4,mat('#f8fafc'),0,1.6,0)); g.add(kutu(4,2.2,12,geceIsik(mat('#f8fafc')),0,3.2,0));
+  var b=silindir(0.6,0.7,3,mat('#f8fafc'),10); b.position.set(0,5.5,0); g.add(b); var bu=silindir(0.62,0.62,0.8,mat('#111827'),10); bu.position.set(0,7.2,0); g.add(bu); return g; }
+var vapurlar=[{m:vapurYap(),x:205,z:-460,z0:-460,z1:320,eks:'z',hiz:4},{m:vapurYap(),x:228,z:200,z0:-460,z1:320,eks:'z',hiz:-3.5},{m:vapurYap(),x:-120,z:-6,x0:-260,x1:140,eks:'x',hiz:4.5}];
+vapurlar.forEach(function(v){ scene.add(v.m); });
+
+/* Hedef işaretçileri */
+var isaret = new THREE.Group();
+var isin = new THREE.Mesh(new THREE.CylinderGeometry(3,3,60,24,1,true), new THREE.MeshBasicMaterial({color:'#facc15',transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false})); isin.position.y=30; isaret.add(isin);
+var halka = new THREE.Mesh(new THREE.RingGeometry(5,6.2,40), new THREE.MeshBasicMaterial({color:'#facc15',transparent:true,opacity:0.85,side:THREE.DoubleSide})); halka.rotation.x=-Math.PI/2; halka.position.y=0.12; isaret.add(halka);
+scene.add(isaret); isaret.visible=false;
+var ok = new THREE.Mesh(new THREE.ConeGeometry(0.8,2.2,12), new THREE.MeshStandardMaterial({color:'#22c55e',emissive:'#16a34a',emissiveIntensity:0.6})); ok.geometry.rotateX(Math.PI/2); scene.add(ok); ok.visible=false;
+var yolcu = insanYap('#e11d48'); scene.add(yolcu); yolcu.visible=false;
+
+/* Fren izleri + egzoz */
+var izMat=new THREE.MeshBasicMaterial({color:'#111',transparent:true,opacity:0.35,depthWrite:false}); var izler=[], izSira=0;
+for(var ii=0;ii<220;ii++){ var im2=new THREE.Mesh(new THREE.PlaneGeometry(0.35,0.9),izMat); im2.rotation.x=-Math.PI/2; im2.visible=false; scene.add(im2); izler.push(im2); }
+function izBirak(x,z,yaw){ var m=izler[izSira++%izler.length]; m.position.set(x,0.06,z); m.rotation.z=-yaw; m.visible=true; }
+var dumanlar=[]; for(var di=0;di<30;di++){ var dm=new THREE.Mesh(new THREE.SphereGeometry(0.3,6,5), new THREE.MeshBasicMaterial({color:'#cbd5e1',transparent:true,opacity:0})); scene.add(dm); dumanlar.push({m:dm,omur:0}); }
+var dumanSira=0;
+
+/* ---------------- Oyun durumu ---------------- */
+var KAYIT = LS.get('istanbul_taksi_kayit', {yildiz:0, kazanc:0, pullar:[], yolculuk:0});
+function kaydetIlerleme(){ LS.set('istanbul_taksi_kayit', KAYIT); }
+var mod = null; // 'gorev' | 'serbest'
+var duraklat = true;
+var gorev = {durum:'yok', alis:null, hedef:null, soruSoruldu:false, soruZamani:0, mesafe:0};
+var sorulanlar = {};
+var sinematik = null;
+var zaman = 0, gunSaati = 0.3; // 0..1 (0.25 sabah)
+var uyariZam=0;
+
+function pullariCiz(){ $('#pullar').innerHTML = YER_SIRA.map(function(id){ return '<span class="'+(KAYIT.pullar.indexOf(id)>=0?'var':'')+'" title="'+YERLER[id].ad+'">'+YERLER[id].emoji+'</span>'; }).join(''); }
+function puanCiz(){ $('#yildiz').textContent='⭐ '+KAYIT.yildiz; $('#kazanc').textContent='💰 '+KAYIT.kazanc+' ₺'; }
+function uyari(m, sure){ var u=$('#uyari'); u.textContent=m; u.style.opacity=1; uyariZam=sure||2.4; }
+var bilgiZam=null;
+function bilgiGoster(bas, metin, renk, sesli, sure){
+  var k=$('#bilgiKart'); k.style.borderLeftColor=renk||'#facc15';
+  k.innerHTML='<button class="kapat" aria-label="Kapat">✖</button><b class="bas">'+bas+'</b><div>'+metin+'</div>'+(sesli?'<button class="dinle">🔊 Dinle</button>':'');
+  k.classList.remove('gizli');
+  k.querySelector('.kapat').onclick=function(){ k.classList.add('gizli'); };
+  var d=k.querySelector('.dinle'); if(d) d.onclick=function(){ soyle(bas+'. '+metin.replace(/<[^>]+>/g,''), true); };
+  clearTimeout(bilgiZam); bilgiZam=setTimeout(function(){ k.classList.add('gizli'); }, (sure||9)*1000);
+}
+function yerBilgisi(id){ var Y=YERLER[id], b=Y.bilgi||{}; var s=seviye(); return s==='A'?(b.anaokulu||b.ilkokul||''):(s==='12'||s==='34')?(b.ilkokul||b.anaokulu||''):(b.ortaokul||b.ilkokul||''); }
+function gorevYazi(){
+  var g=$('#gorev');
+  if(mod==='serbest'){ g.innerHTML='🗺️ Serbest Mod<small>İstediğin yere git · yerlere yaklaşınca bilgi kartı açılır</small>'; return; }
+  var px=icinde?ARAC.x:YAYA.x, pz=icinde?ARAC.z:YAYA.z;
+  if(!icinde && gorev.durum!=='yok'){ g.innerHTML='🚕 Önce taksiye bin<small>Taksinin yanına git, “Taksiye Bin”e bas</small>'; return; }
+  if(gorev.durum==='alis'){ var Y=YERLER[gorev.alis]; var d=Math.round(Math.hypot(Y.z[0]-px,Y.z[1]-pz)); g.innerHTML='🙋 Yolcu bekliyor: '+Y.emoji+' '+Y.ad+' · '+d+' m<small>Sarı ışığın içinde dur</small>'; }
+  else if(gorev.durum==='hedef'){ var H=YERLER[gorev.hedef]; var d2=Math.round(Math.hypot(H.z[0]-px,H.z[1]-pz)); g.innerHTML='📍 Hedef: '+H.emoji+' '+H.ad+' · '+d2+' m<small>Taksimetre: '+ucret()+' ₺</small>'; }
+  else g.innerHTML='🚕 Yeni yolcu aranıyor…';
+}
+function ucret(){ return Math.round(20 + gorev.mesafe*0.12); }
+function enYakinYer(x,z){ var en=null,ed=1e9; YER_SIRA.forEach(function(id){ var Y=YERLER[id], d=Math.hypot(Y.z[0]-x,Y.z[1]-z); if(d<ed){ed=d;en=id;} }); return en; }
+function yeniYolcu(){
+  var simdiki=enYakinYer(ARAC.x,ARAC.z);
+  var adaylar=YER_SIRA.filter(function(id){ return id!==simdiki; });
+  gorev.alis = secRastgele(adaylar); gorev.durum='alis'; gorev.soruSoruldu=false; gorev.mesafe=0;
+  var Y=YERLER[gorev.alis]; yolcu.position.set(Y.z[0]+ (Y.z[0]===138||Y.z[0]===140||Y.z[0]===290?-7.5:0), 0, Y.z[1]+(Y.z[0]===138||Y.z[0]===140||Y.z[0]===290?0:-7.5)); yolcu.visible=true;
+  isaret.position.set(Y.z[0],0,Y.z[1]); isaret.visible=true;
+  if(anaokulu()) soyle('Yeni yolcu! '+Y.ad+' önünde bekliyor. Yeşil ok yolu gösteriyor.');
+}
+function yolcuBindi(){
+  yolcu.visible=false; SES.kapi();
+  var bos = YER_SIRA.filter(function(id){ return id!==gorev.alis && KAYIT.pullar.indexOf(id)<0; });
+  if(!bos.length) bos=YER_SIRA.filter(function(id){ return id!==gorev.alis; });
+  gorev.hedef = secRastgele(bos); gorev.durum='hedef'; gorev.soruZamani=zaman+3;
+  var H=YERLER[gorev.hedef]; isaret.position.set(H.z[0],0,H.z[1]);
+  var m='Merhaba Robi! Beni '+H.ad+'\'ne götürür müsün?'; m=m.replace("Sarayı'ne","Sarayı'na").replace("Köprüsü'ne","Köprüsü'ne").replace("Kulesi'ne","Kulesi'ne").replace("Camii'ne","Camii'ne").replace("Ayasofya'ne","Ayasofya'ya").replace("İskelesi'ne","İskelesi'ne").replace("Kapalıçarşı'ne","Kapalıçarşı'ya");
+  bilgiGoster('🙋 Yolcu', m, '#22c55e', true, 6); if(anaokulu()) soyle(m);
+}
+function vardik(){
+  var id=gorev.hedef; var fiyat=ucret(); KAYIT.kazanc+=fiyat; KAYIT.yolculuk++; var yeni = KAYIT.pullar.indexOf(id)<0; if(yeni) KAYIT.pullar.push(id);
+  kaydetIlerleme(); puanCiz(); pullariCiz(); gorev.durum='yok'; isaret.visible=false;
+  ozelAn(id, '💰 +'+fiyat+' ₺'+(yeni?' · Yeni pul!':''));
+  setTimeout(function(){ if(KAYIT.pullar.length>=YER_SIRA.length && !LS.get('istanbul_taksi_rehber',false)){ LS.set('istanbul_taksi_rehber',true); rehberKutlama(); } }, 4600);
+}
+function ozelAn(id, alt){
+  var Y=YERLER[id]; SES.fanfar();
+  sinematik={id:id, t:0, sure:4.2};
+  bilgiGoster(Y.emoji+' '+Y.ad, yerBilgisi(id)+(alt?'<br><small style="color:#16a34a">'+alt+'</small>':''), '#facc15', true, 11);
+  if(anaokulu()) soyle(Y.ad+'. '+yerBilgisi(id));
+}
+
+/* ---------------- Sorular ---------------- */
+var SORULAR = ICERIK.sorular || {};
+function soruSec(yerId){
+  var s=seviye(), havuz=SORULAR[s]||[]; if(!havuz.length) return null;
+  sorulanlar[s]=sorulanlar[s]||{};
+  var aday=havuz.map(function(q,i){return i;}).filter(function(i){ return !sorulanlar[s][i]; });
+  if(!aday.length){ sorulanlar[s]={}; aday=havuz.map(function(q,i){return i;}); }
+  var yerli=aday.filter(function(i){ return havuz[i].yer===yerId; });
+  var i = (yerli.length && Math.random()<0.6)? secRastgele(yerli) : secRastgele(aday);
+  sorulanlar[s][i]=1; return havuz[i];
+}
+var aktifSoru=null;
+function soruSor(){
+  var q=soruSec(gorev.hedef); if(!q) return;
+  aktifSoru=q; window.EGT.soruAcik=true;
+  $('#soruBaslik').textContent = q.konu==='trafik'?'🚦 Trafik sorusu':'🙋 Yolcu soruyor';
+  $('#soruEmoji').textContent = q.e||''; $('#soruYazi').textContent=q.s;
+  var dogru=q.c[q.d||0]; var siklar=q.c.slice(0, anaokulu()?2:q.c.length);
+  if(siklar.indexOf(dogru)<0) siklar[siklar.length-1]=dogru;
+  siklar=karistir(siklar);
+  var kap=$('#siklar'); kap.innerHTML=''; kap.style.gridTemplateColumns = siklar.length===3?'1fr':'1fr 1fr';
+  siklar.forEach(function(c,i){ var b=document.createElement('button'); b.className='sik'+(anaokulu()?' buyuk':''); b.textContent=c; b.onclick=function(){ cevapla(b,c===dogru,dogru,q); }; kap.appendChild(b); });
+  $('#soruPanel').classList.remove('gizli');
+  if(anaokulu()) soyle(q.s+' '+siklar.join(' mi, ')+' mi?');
+}
+function cevapla(b, dogruMu, dogru, q){
+  document.querySelectorAll('#siklar .sik').forEach(function(x){ x.disabled=true; if(x.textContent===dogru) x.classList.add('dogru'); });
+  if(dogruMu){ SES.ding(); KAYIT.yildiz+=2; puanCiz(); kaydetIlerleme(); bilgiGoster('✅ Doğru! +2 ⭐ bahşiş', q.aciklama||'', '#16a34a', true, 7); if(anaokulu()) soyle('Aferin! '+(q.aciklama||'')); }
+  else { b.classList.add('yanlis'); SES.hata(); bilgiGoster('💡 Doğrusu: '+dogru, q.aciklama||'', '#f59e0b', true, 8); if(anaokulu()) soyle('Doğrusu: '+dogru+'. '+(q.aciklama||'')); }
+  setTimeout(function(){ $('#soruPanel').classList.add('gizli'); aktifSoru=null; window.EGT.soruAcik=false; }, 1300);
+}
+
+/* ---------------- Girdi ---------------- */
+var tus={ileri:0,geri:0,sol:0,sag:0};
+var YON_SOZ={ileri:'İleri',geri:'Geri',sol:'Sol',sag:'Sağ'}; var sonSoz={};
+function yonBas(y,v){ if(v && !tus[y]){ var t=performance.now(); if(!sonSoz[y]||t-sonSoz[y]>2200){ sonSoz[y]=t; if(sesAcik && !aktifSoru && 'speechSynthesis' in window && !speechSynthesis.speaking) soyle(YON_SOZ[y]); } } tus[y]=v; var b=document.querySelector('.yon[data-yon="'+y+'"]'); if(b) b.classList.toggle('bas',!!v); }
+document.querySelectorAll('.yon').forEach(function(b){ var y=b.dataset.yon;
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); sesBaslat(); try{b.setPointerCapture(e.pointerId);}catch(_){} yonBas(y,1); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){ b.addEventListener(t,function(){ yonBas(y,0); }); });
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+var KLAVYE={ArrowUp:'ileri',KeyW:'ileri',ArrowDown:'geri',KeyS:'geri',ArrowLeft:'sol',KeyA:'sol',ArrowRight:'sag',KeyD:'sag'};
+addEventListener('keydown',function(e){
+  if(window.EGT.mesgul) return;
+  if(KLAVYE[e.code]){ e.preventDefault(); if(!e.repeat) yonBas(KLAVYE[e.code],1); return; }
+  if(aktifSoru && /^Digit[1-4]$/.test(e.code)){ var bs=document.querySelectorAll('#siklar .sik'); var b=bs[+e.code.slice(5)-1]; if(b) b.click(); return; }
+  if(e.code==='KeyE'||e.code==='Enter'){ binIn(); }
+  if(e.code==='KeyH'){ korna(); }
+  if(e.code==='Escape'){ menuAc(); }
+});
+addEventListener('keyup',function(e){ if(KLAVYE[e.code]) yonBas(KLAVYE[e.code],0); });
+addEventListener('blur',function(){ ['ileri','geri','sol','sag'].forEach(function(y){ yonBas(y,0); }); });
+function korna(){ sesBaslat(); SES.korna(); yayalar.forEach(function(p){ var x=icinde?ARAC.x:YAYA.x, z=icinde?ARAC.z:YAYA.z; if(Math.hypot(p.m.position.x-x,p.m.position.z-z)<14) p.zip=0.5; }); }
+function binIn(){
+  sesBaslat();
+  if(!icinde){ if(Math.hypot(YAYA.x-ARAC.x,YAYA.z-ARAC.z)<6.5){ icinde=true; robi.visible=false; surucu.visible=true; SES.kapi(); if(mod==='gorev' && gorev.durum==='yok') setTimeout(yeniYolcu,900); } else uyari('Taksiye yaklaş 🚕'); }
+  else { var h=Math.hypot(ARAC.vx,ARAC.vz); if(h>1){ uyari('Önce dur ✋'); return; } if(gorev.durum==='hedef'){ uyari('Yolcu taksimizde, önce onu götürelim 🙋'); return; } icinde=false; YAYA.x=ARAC.x+Math.cos(ARAC.yaw)*2.6; YAYA.z=ARAC.z-Math.sin(ARAC.yaw)*2.6; YAYA.yaw=ARAC.yaw; robi.visible=true; surucu.visible=false; SES.kapi(); }
+}
+$('#binBtn').onclick=binIn; $('#kornaBtn').onclick=korna;
+$('#menuBtn').onclick=function(){ menuAc(); }; $('#siteBtn').onclick=function(){ siteyeDon(); }; $('#menuSite').onclick=function(){ siteyeDon(); };
+
+/* ---------------- Çarpışma ---------------- */
+function engelVar(x,z,r){
+  if(x<SINIR.x0||x>SINIR.x1||z<SINIR.z0||z>SINIR.z1) return 'sinir';
+  if(!kopruMu(x,z) && (suMu(x,z)||suMu(x+r*0.7,z)||suMu(x-r*0.7,z)||suMu(x,z+r*0.7)||suMu(x,z-r*0.7))) return 'su';
+  if(kopruMu(x,z)){ if(Math.abs(x)<9 && z>-32 && z<32 && Math.abs(x)>6.2) return 'korkuluk'; if(Math.abs(z+420)<9 && x>140 && x<275 && Math.abs(z+420)>6.3) return 'korkuluk'; }
+  for(var i=0;i<engeller.length;i++){ var e=engeller[i]; if(x+r>e.x0 && x-r<e.x1 && z+r>e.z0 && z-r<e.z1) return 'bina'; }
+  return null;
+}
+
+/* ---------------- Güncelleme ---------------- */
+var hizUyariSure=0, sonEngelSesi=0;
+function aracGuncelle(dt){
+  var A=ARAC; var fx=Math.sin(A.yaw), fz=Math.cos(A.yaw), lx=Math.cos(A.yaw), lz=-Math.sin(A.yaw);
+  var ileri=A.vx*fx+A.vz*fz, yan=A.vx*lx+A.vz*lz;
+  var gaz = (icinde && !aktifSoru && !sinematik)? (tus.ileri - tus.geri) : 0;
+  var don = (icinde && !aktifSoru)? (tus.sol - tus.sag) : 0;
+  var MAX=18.5;
+  var fren=false;
+  if(aktifSoru){ ileri*=Math.max(0,1-3*dt); fren=true; }
+  else if(gaz>0){ if(ileri<-0.5){ ileri+=16*dt; fren=true; } else ileri+= (7.5*(1-ileri/MAX))*dt; }
+  else if(gaz<0){ if(ileri>0.5){ ileri-=15*dt; fren=true; if(ileri>9) izBirak(A.x-fx*1.45,A.z-fz*1.45,A.yaw); } else ileri=Math.max(ileri-5*dt,-6); }
+  else { ileri*=Math.max(0,1-0.55*dt); if(Math.abs(ileri)<0.15) ileri=0; }
+  var donus = don * sinirla(Math.abs(ileri)/6,0,1) * (1.45 - 0.5*sinirla(Math.abs(ileri)/MAX,0,1)) * (ileri>=0?1:-1);
+  A.yaw += donus*dt;
+  yan *= Math.exp(-7*dt); yan += -don*Math.abs(ileri)*0.04*dt*10*(Math.abs(ileri)>13?1:0);
+  if(Math.abs(yan)>1.6){ izBirak(A.x-fx*1.45+lx*1.1,A.z-fz*1.45+lz*1.1,A.yaw); izBirak(A.x-fx*1.45-lx*1.1,A.z-fz*1.45-lz*1.1,A.yaw); }
+  fx=Math.sin(A.yaw); fz=Math.cos(A.yaw); lx=Math.cos(A.yaw); lz=-Math.sin(A.yaw);
+  A.vx=fx*ileri+lx*yan; A.vz=fz*ileri+lz*yan;
+  var nx=A.x+A.vx*dt, nz=A.z+A.vz*dt;
+  var e = engelVar(nx+fx*1.6,nz+fz*1.6,1.25) || engelVar(nx-fx*1.6,nz-fz*1.6,1.25);
+  // trafik araçları
+  if(!e) for(var i=0;i<trafik.length;i++){ var T=trafik[i]; if(Math.hypot(T.x-nx,T.z-nz)<4.2){ e='arac'; T.hiz=0; break; } }
+  // yayalar (zarar yok: araba durur, yaya geri çekilir)
+  if(!e) for(var j=0;j<yayalar.length;j++){ var p=yayalar[j].m.position; if(Math.hypot(p.x-(nx+fx*1.8),p.z-(nz+fz*1.8))<2.2 && Math.abs(ileri)>0.3){ e='yaya'; yayalar[j].zip=0.6; break; } }
+  if(e){
+    var sert=Math.abs(ileri);
+    A.vx*=-0.2; A.vz*=-0.2; if(e==='yaya'){ A.vx=0; A.vz=0; uyari('🚶 Yayalara yol verelim!',2.2); }
+    else if(sert>3 && zaman-sonEngelSesi>0.5){ SES.tik(); sonEngelSesi=zaman; A.yalpa=Math.min(1,sert/14); if(e==='su') uyari('🌊 Dikkat, deniz!'); }
+  } else { A.x=nx; A.z=nz; if(gorev.durum==='hedef') gorev.mesafe+=Math.abs(ileri)*dt; }
+  A.hiz=ileri;
+  // süspansiyon
+  var ivme = gaz>0?1: fren? -1.4 : 0; A.pitch = lerp(A.pitch, -ivme*0.035*sinirla(Math.abs(ileri)/6,0.3,1), 4*dt); A.roll = lerp(A.roll, donus*sinirla(Math.abs(ileri)/MAX,0,1)*0.06, 4*dt);
+  A.yalpa*=Math.exp(-4*dt);
+  taksi.position.set(A.x,0,A.z); taksi.rotation.y=A.yaw;
+  var gv=taksi.userData.govde; gv.rotation.x=A.pitch; gv.rotation.z=-A.roll; gv.position.y = Math.sin(zaman*30)*0.012*sinirla(Math.abs(ileri)/10,0,1) + Math.sin(zaman*24)*A.yalpa*0.08;
+  A.teker += ileri*dt/0.48; taksi.userData.tekerler.forEach(function(t,i){ t.children[0].rotation.x=A.teker; t.children[1].rotation.x=A.teker; if(i<2) t.rotation.y=don*0.35; });
+  taksi.userData.stop.emissiveIntensity = (fren||gaz<0)?2.2:0.4;
+  // egzoz
+  if(icinde && Math.random()<0.25+(gaz>0?0.4:0)){ var D=dumanlar[dumanSira++%dumanlar.length]; D.m.position.set(A.x-fx*2.5+lx*0.6,0.5,A.z-fz*2.5+lz*0.6); D.omur=1; }
+  // hız uyarısı (şehir içi 50 km/sa)
+  var kmh=Math.abs(ileri)*3.6; $('#hiz').innerHTML=Math.round(kmh)+'<small>km/sa</small>'; $('#hiz').classList.toggle('asim',kmh>50);
+  if(kmh>50){ hizUyariSure+=dt; if(hizUyariSure>2.5){ uyari('🚸 Şehir içinde hız sınırı 50 km/sa',2.6); hizUyariSure=-6; } } else if(hizUyariSure>0) hizUyariSure=0; else hizUyariSure=Math.min(0,hizUyariSure+dt);
+  // motor sesi
+  if(motorG){ motor.frequency.setTargetAtTime(38+Math.abs(ileri)*5.5+(gaz>0?12:0), AC.currentTime, 0.08); motorG.gain.setTargetAtTime(icinde&&!duraklat?0.045+Math.abs(ileri)*0.0025:0, AC.currentTime, 0.1); motorF.frequency.setTargetAtTime(300+Math.abs(ileri)*40, AC.currentTime, 0.1); }
+  // trafik ışığı kuralı
+  if(icinde) ISIKLAR.forEach(function(L){
+    var dx=A.x-L.x, dz=A.z-L.z; var eks = Math.abs(fz)>Math.abs(fx)?'ns':'ew'; var d=isikDurum(L,eks,zaman);
+    var ic = Math.abs(dx)<6.5 && Math.abs(dz)<6.5;
+    var yaklas = (eks==='ns'? (Math.abs(dx)<6.5 && Math.abs(dz)>9 && Math.abs(dz)<20 && dz*fz<0) : (Math.abs(dz)<6.5 && Math.abs(dx)>9 && Math.abs(dx)<20 && dx*fx<0));
+    if(ic && !L.hafiza.ic){ L.hafiza.ic=true; if(d==='k' && Math.abs(ileri)>3){ uyari('🚦 Kırmızı ışıkta durmalıyız!',2.8); SES.hata(); } }
+    if(!ic) L.hafiza.ic=false;
+    if(yaklas && d==='k' && Math.abs(ileri)<0.4 && (!L.hafiza.odul || zaman-L.hafiza.odul>25)){ L.hafiza.odul=zaman; KAYIT.yildiz+=1; puanCiz(); kaydetIlerleme(); uyari('🚦 Kırmızıda durdun · +1 ⭐',2.2); SES.ding(); }
+  });
+}
+function yayaGuncelle(dt){
+  var Y=YAYA; var don=icinde?0:(tus.sol-tus.sag), git=icinde?0:(tus.ileri-tus.geri);
+  if(aktifSoru||sinematik){ don=0; git=0; }
+  Y.yaw += don*2.6*dt;
+  var h=git>0?5.2:git<0?-2.6:0; var fx=Math.sin(Y.yaw), fz=Math.cos(Y.yaw);
+  var nx=Y.x+fx*h*dt, nz=Y.z+fz*h*dt;
+  if(!engelVar(nx,nz,0.7)) { Y.x=nx; Y.z=nz; }
+  if(h!==0) Y.adim+=dt*9; else Y.adim*=0.85;
+  robi.position.set(Y.x, Math.abs(Math.sin(Y.adim))*0.12, Y.z); robi.rotation.y=Y.yaw;
+  var u=robi.userData; u.bacaklar[0].rotation.x=Math.sin(Y.adim)*0.6; u.bacaklar[1].rotation.x=-Math.sin(Y.adim)*0.6; u.kollar[0].rotation.x=-Math.sin(Y.adim)*0.5; u.kollar[1].rotation.x=Math.sin(Y.adim)*0.5;
+}
+function trafikGuncelle(dt){
+  trafik.forEach(function(T){
+    var k=trafikKonum(T); var fx=Math.sin(k.yaw), fz=Math.cos(k.yaw); var hedefHiz=T.max;
+    // önündeki araç / oyuncu / ışık
+    var bak=function(x,z,mes){ var dx=x-k.x, dz=z-k.z; var on=dx*fx+dz*fz, yan=Math.abs(dx*fz-dz*fx); return on>0 && on<mes && yan<3.2; };
+    if(bak(ARAC.x,ARAC.z,9)) hedefHiz=0;
+    for(var i=0;i<trafik.length && hedefHiz>0;i++){ var O=trafik[i]; if(O!==T && bak(O.x,O.z,8)) hedefHiz=0; }
+    for(var j=0;j<yayalar.length && hedefHiz>0;j++){ var p=yayalar[j].m.position; if(bak(p.x,p.z,8)) hedefHiz=0; }
+    if(!icinde && bak(YAYA.x,YAYA.z,8)) hedefHiz=0;
+    ISIKLAR.forEach(function(L){ var eks=Math.abs(fz)>Math.abs(fx)?'ns':'ew'; var dx=L.x-k.x, dz=L.z-k.z; var on=dx*fx+dz*fz, yan=Math.abs(dx*fz-dz*fx); if(on>8 && on<15 && yan<8 && isikDurum(L,eks,zaman)!=='y') hedefHiz=0; });
+    T.hiz = lerp(T.hiz, hedefHiz, (hedefHiz<T.hiz?5:1.5)*dt);
+    T.t += T.hiz*dt/k.L; if(T.t>=1){ T.t-=1; T.seg=(T.seg+1)%T.rota.length; }
+    var k2=trafikKonum(T); T.x=k2.x; T.z=k2.z;
+    var dy=k2.yaw-T.yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2; T.yaw+=dy*Math.min(1,8*dt);
+    T.m.position.set(T.x,0,T.z); T.m.rotation.y=T.yaw; T.m.userData.stop.emissiveIntensity = T.hiz<hedefHiz-0.5||hedefHiz===0?2:0.4;
+    T.m.userData.tekerler.forEach(function(t){ t.children[0].rotation.x+=T.hiz*dt/0.48; });
+  });
+}
+function yayalarGuncelle(dt){
+  yayalar.forEach(function(P){
+    var m=P.m, yur=false;
+    if(P.zip>0){ P.zip-=dt; m.position.y=Math.sin((0.6-P.zip)*Math.PI/0.6)*0.6; }
+    else m.position.y=0;
+    if(P.tip==='yuru'){
+      P.t += P.yon*P.hiz*dt; if(P.t>0.95||P.t<0.05){ P.yon*=-1; }
+      var s=P.s; var x=s[0]+(s[2]-s[0])*P.t+P.nx, z=s[1]+(s[3]-s[1])*P.t+P.nz;
+      var yaw=Math.atan2((s[2]-s[0])*P.yon,(s[3]-s[1])*P.yon);
+      m.position.x=x; m.position.z=z; m.rotation.y=yaw; yur=true;
+    } else {
+      var L=P.L; if(P.bekle>0){ P.bekle-=dt; var bx=L.x-10.5, bz=L.z-8; m.position.x=bx; m.position.z=bz; m.rotation.y=Math.PI/2; if(P.bekle<=0){ P.t=0; P.odul=false; } }
+      else { // sadece bu yön yeşilken (ns kırmızı) karşıya geçer
+        if(P.t===0 && isikDurum(L,'ns',zaman)!=='k'){ m.position.x=L.x-10.5; m.position.z=L.z-8; }
+        else { P.t+=dt/7; m.position.x=L.x-10.5+21*P.t; m.position.z=L.z-8; m.rotation.y=Math.PI/2; yur=true;
+          if(icinde && !P.odul && Math.abs(ARAC.hiz)<0.4){ var d=Math.hypot(ARAC.x-m.position.x, ARAC.z-m.position.z); if(d<16 && Math.abs(ARAC.z-L.z)<14){ P.odul=true; KAYIT.yildiz+=1; puanCiz(); kaydetIlerleme(); uyari('🚶 Yayaya yol verdin · +1 ⭐',2.2); SES.ding(); } }
+          if(P.t>=1){ P.t=0; P.bekle=rnd(6,12); } }
+      }
+    }
+    var a=yur?Math.sin(zaman*8+P.t*50)*0.5:0; m.userData.bacaklar[0].rotation.x=a; m.userData.bacaklar[1].rotation.x=-a; m.userData.kol.rotation.x=-a;
+  });
+}
+function cevreGuncelle(dt){
+  // su dalgaları
+  var p=suGeo.attributes.position.array; for(var i=0;i<p.length;i+=3){ var x=suTaban[i], z=suTaban[i+2]; p[i+1]=Math.sin(x*0.05+zaman*1.2)*0.25+Math.cos(z*0.06+zaman*0.9)*0.25; } suGeo.attributes.position.needsUpdate=true; if(Math.floor(zaman*10)%5===0) suGeo.computeVertexNormals();
+  martilar.forEach(function(M){ M.a+=M.w*dt; M.m.position.set(M.cx+Math.cos(M.a)*M.r, M.h+Math.sin(M.a*2)*1.5, M.cz+Math.sin(M.a)*M.r); M.m.rotation.y=-M.a+(M.w>0?0:Math.PI); var f=Math.sin(zaman*9+M.r)*0.6; M.k1.rotation.z=f; M.k2.rotation.z=-f; });
+  vapurlar.forEach(function(V){ if(V.eks==='z'){ V.z+=V.hiz*dt; if(V.z>V.z1||V.z<V.z0) V.hiz*=-1; V.m.position.set(V.x,-0.4+Math.sin(zaman)*0.12,V.z); V.m.rotation.y=V.hiz>0?0:Math.PI; } else { V.x+=V.hiz*dt; if(V.x>V.x1||V.x<V.x0) V.hiz*=-1; V.m.position.set(V.x,-0.4+Math.sin(zaman)*0.12,V.z); V.m.rotation.y=V.hiz>0?Math.PI/2:-Math.PI/2; } });
+  dumanlar.forEach(function(D){ if(D.omur>0){ D.omur-=dt*1.2; D.m.position.y+=dt*1.2; var s=1+(1-D.omur)*2; D.m.scale.set(s,s,s); D.m.material.opacity=Math.max(0,D.omur*0.35); } });
+  // martı sesi denize yakınken
+  var px=icinde?ARAC.x:YAYA.x, pz=icinde?ARAC.z:YAYA.z; var denizYakin = Math.abs(pz)<45 || (px>120&&px<300);
+  if(denizYakin && Math.random()<dt*0.12) SES.marti();
+  if(denizG) denizG.gain.setTargetAtTime(denizYakin&&!duraklat?0.035:0.008, AC.currentTime, 0.5);
+  isiklariGuncelle(zaman);
+  // gece-gündüz (8 dakikalık gün)
+  gunSaati=(gunSaati+dt/480)%1;
+  var gunesAci=(gunSaati-0.25)*Math.PI*2; var yuk=Math.sin(gunesAci);
+  var gun=sinirla(yuk*2.2+0.3,0,1), aksam=sinirla(1-Math.abs(yuk)*4,0,1)*(yuk>-0.2?1:0);
+  var gok=new THREE.Color('#0b1736').lerp(GUNDUZ,gun); gok.lerp(new THREE.Color('#f4a373'), aksam*0.55);
+  scene.background.copy(gok); scene.fog.color.copy(gok);
+  hemi.intensity=0.28+0.5*gun; gunes.intensity=0.08+1.0*gun; gunes.color.setHSL(0.09, 0.6, 0.65+0.3*gun);
+  var gece=1-gun; LAMBA_MAT.emissiveIntensity=0.1+gece*2.2; PENCERE_MAT.emissiveIntensity=gece*0.9; GECE_ISIK.forEach(function(m){ m.emissiveIntensity=gece*0.35; });
+  farIsik.intensity = icinde? (0.4+gece*2.4):0; taksi.userData.far.emissiveIntensity=0.5+gece*2;
+  trafik.forEach(function(T){ T.m.userData.far.emissiveIntensity=0.5+gece*2; });
+  var hx=icinde?ARAC.x:YAYA.x, hz=icinde?ARAC.z:YAYA.z;
+  gunes.position.set(hx+Math.cos(gunesAci)*120, 40+Math.max(0.15,yuk)*140, hz+60); gunes.target.position.set(hx,0,hz);
+}
+var kamPoz=new THREE.Vector3(60,30,-90), kamBak=new THREE.Vector3();
+function kameraGuncelle(dt){
+  if(sinematik){
+    var Y=YERLER[sinematik.id]; sinematik.t+=dt; var a=sinematik.t*0.55+0.3; var r=Y.r+38;
+    var hx=Y.m[0], hz=Y.m[1];
+    camera.position.lerp(new THREE.Vector3(hx+Math.cos(a)*r, 18+Y.r*0.4, hz+Math.sin(a)*r), Math.min(1,2.5*dt));
+    kamBak.lerp(new THREE.Vector3(hx, 10+Y.r*0.15, hz), Math.min(1,3*dt)); camera.lookAt(kamBak);
+    if(sinematik.t>sinematik.sure){ sinematik=null; if(mod==='gorev') setTimeout(function(){ if(mod==='gorev' && gorev.durum==='yok') yeniYolcu(); }, 1500); }
+    return;
+  }
+  var x,z,yaw,geri,yuk,bak;
+  if(icinde){ x=ARAC.x; z=ARAC.z; yaw=ARAC.yaw; geri=11+Math.abs(ARAC.hiz)*0.18; yuk=5.2; bak=4; }
+  else { x=YAYA.x; z=YAYA.z; yaw=YAYA.yaw; geri=7.5; yuk=3.6; bak=3; }
+  var fx=Math.sin(yaw), fz=Math.cos(yaw);
+  var hedef=new THREE.Vector3(x-fx*geri, yuk, z-fz*geri);
+  kamPoz.lerp(hedef, Math.min(1,4*dt)); camera.position.copy(kamPoz);
+  if(icinde && ARAC.yalpa>0.05){ camera.position.x+=(Math.random()-0.5)*ARAC.yalpa*0.4; camera.position.y+=(Math.random()-0.5)*ARAC.yalpa*0.4; }
+  kamBak.lerp(new THREE.Vector3(x+fx*bak, 1.6, z+fz*bak), Math.min(1,6*dt)); camera.lookAt(kamBak);
+}
+function gorevGuncelle(dt){
+  var px=icinde?ARAC.x:YAYA.x, pz=icinde?ARAC.z:YAYA.z;
+  // ok
+  var hedefYer = gorev.durum==='alis'?YERLER[gorev.alis]: gorev.durum==='hedef'?YERLER[gorev.hedef]: null;
+  if(mod==='gorev' && !icinde && gorev.durum==='yok'){ hedefYer={z:[ARAC.x,ARAC.z]}; }
+  if(hedefYer && !sinematik){ ok.visible=true; var yx=icinde?ARAC.x:YAYA.x, yz=icinde?ARAC.z:YAYA.z; ok.position.set(yx, icinde?4.2:4.8, yz); ok.lookAt(hedefYer.z[0], ok.position.y, hedefYer.z[1]); ok.position.y += Math.sin(zaman*4)*0.15; } else ok.visible=false;
+  isin.material.opacity=0.16+Math.sin(zaman*3)*0.06; halka.scale.setScalar(1+Math.sin(zaman*4)*0.06);
+  if(yolcu.visible){ yolcu.userData.kol.rotation.z=Math.PI*0.8+Math.sin(zaman*7)*0.4; yolcu.userData.kol.position.y=2.0; var Y0=YERLER[gorev.alis]; if(Y0) yolcu.lookAt(px,0,pz); }
+  if(mod!=='gorev' || !icinde || sinematik) return;
+  var h=Math.abs(ARAC.hiz);
+  if(gorev.durum==='alis'){ var Y=YERLER[gorev.alis]; if(Math.hypot(Y.z[0]-ARAC.x,Y.z[1]-ARAC.z)<8.5 && h<2.2) yolcuBindi(); }
+  else if(gorev.durum==='hedef'){
+    if(!gorev.soruSoruldu && zaman>gorev.soruZamani){ gorev.soruSoruldu=true; soruSor(); }
+    var H=YERLER[gorev.hedef]; if(Math.hypot(H.z[0]-ARAC.x,H.z[1]-ARAC.z)<8.5 && h<2.2 && !aktifSoru) vardik();
+  }
+}
+var gorulenSerbest={};
+function serbestGuncelle(){
+  if(mod!=='serbest' || sinematik) return; var px=icinde?ARAC.x:YAYA.x, pz=icinde?ARAC.z:YAYA.z;
+  YER_SIRA.forEach(function(id){ var Y=YERLER[id]; if(!gorulenSerbest[id] && Math.hypot(Y.z[0]-px,Y.z[1]-pz)<16){ gorulenSerbest[id]=true; var yeni=KAYIT.pullar.indexOf(id)<0; if(yeni){ KAYIT.pullar.push(id); kaydetIlerleme(); pullariCiz(); } ozelAn(id, yeni?'Yeni pul!':''); } });
+}
+/* Mini harita (yalnız gösterim) */
+var mini=document.createElement('canvas'); mini.id='mini'; mini.style.cssText='position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 140px);width:130px;height:150px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;background:#1d6fa3';
+mini.className='gizli'; $('#ui').appendChild(mini);
+var MD = Math.max(1, Math.round(window.devicePixelRatio||1)); mini.width=130*MD; mini.height=150*MD; var mg2=mini.getContext('2d');
+function miniCiz(){
+  var g=mg2; g.setTransform(MD,0,0,MD,0,0); var W=130,H=150; var sx=W/(SINIR.x1-SINIR.x0), sz=H/(SINIR.z1-SINIR.z0);
+  function X(x){return (x-SINIR.x0)*sx;} function Z(z){return (z-SINIR.z0)*sz;}
+  g.fillStyle='#1d6fa3'; g.fillRect(0,0,W,H); g.fillStyle='#a8b48e'; g.fillRect(0,0,X(150),Z(-25)); g.fillRect(0,Z(25),X(150),H-Z(25)); g.fillRect(X(262),0,W-X(262),H);
+  g.strokeStyle='#e5e7eb'; g.lineWidth=2; YOLLAR.forEach(function(s){ g.beginPath(); g.moveTo(X(s[0]),Z(s[1])); g.lineTo(X(s[2]),Z(s[3])); g.stroke(); });
+  g.font='11px system-ui'; g.textAlign='center'; g.textBaseline='middle';
+  YER_SIRA.forEach(function(id){ var Y=YERLER[id]; g.fillText(Y.emoji, X(Y.m[0]), Z(Y.m[1])); });
+  var hy = gorev.durum==='alis'?YERLER[gorev.alis]:gorev.durum==='hedef'?YERLER[gorev.hedef]:null;
+  if(hy && mod==='gorev'){ g.fillStyle='#facc15'; g.beginPath(); g.arc(X(hy.z[0]),Z(hy.z[1]),4+Math.sin(zaman*5),0,7); g.fill(); g.strokeStyle='#111'; g.lineWidth=1; g.stroke(); }
+  var px=icinde?ARAC.x:YAYA.x, pz=icinde?ARAC.z:YAYA.z, yw=icinde?ARAC.yaw:YAYA.yaw;
+  g.save(); g.translate(X(px),Z(pz)); g.rotate(-yw); g.fillStyle='#ef4444'; g.beginPath(); g.moveTo(0,5); g.lineTo(3.5,-3.5); g.lineTo(-3.5,-3.5); g.closePath(); g.fill(); g.restore();
+}
+
+/* ---------------- Ana döngü ---------------- */
+var onceki=performance.now(), miniSay=0, hudSay=0;
+function dongu(){
+  requestAnimationFrame(dongu);
+  var simdi=performance.now(); var dt=Math.min(0.05,(simdi-onceki)/1000); onceki=simdi;
+  if(!duraklat){
+    zaman+=dt;
+    aracGuncelle(dt); yayaGuncelle(dt); trafikGuncelle(dt); yayalarGuncelle(dt); gorevGuncelle(dt); serbestGuncelle();
+    if(uyariZam>0){ uyariZam-=dt; if(uyariZam<=0) $('#uyari').style.opacity=0; }
+    if(++hudSay%6===0){ gorevYazi(); var bb=$('#binBtn'); if(!icinde){ bb.textContent='🚕 Taksiye Bin'; bb.style.opacity=Math.hypot(YAYA.x-ARAC.x,YAYA.z-ARAC.z)<6.5?1:0.55; } else { bb.textContent='🚶 İn'; bb.style.opacity=Math.abs(ARAC.hiz)<1?1:0.55; } $('#hiz').classList.toggle('gizli',!icinde); }
+    if(++miniSay%3===0) miniCiz();
+  } else zaman+=dt*0.3;
+  cevreGuncelle(dt);
+  kameraGuncelle(dt);
+  renderer.render(scene,camera);
+}
+addEventListener('resize',function(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+
+/* ---------------- Menü ve pencereler ---------------- */
+function hudGoster(v){ ['#ust','#pullar','#alt','#mini'].forEach(function(s){ $(s).classList.toggle('gizli',!v); }); if(!v) $('#hiz').classList.add('gizli'); }
+function menuAc(){ duraklat=true; hudGoster(false); $('#devamBtn').classList.toggle('gizli', !mod); $('#menu').classList.remove('gizli'); sinifYaz(); cocukUygula(); ['ileri','geri','sol','sag'].forEach(function(y){ yonBas(y,0); }); }
+function oyunBasla(m){
+  sesBaslat(); var degisti = mod!==m; mod=m; $('#menu').classList.add('gizli'); hudGoster(true); duraklat=false; pullariCiz(); puanCiz();
+  if(degisti){ gorev.durum='yok'; isaret.visible=false; yolcu.visible=false; gorulenSerbest={}; if(m==='gorev' && icinde) setTimeout(yeniYolcu,800); }
+  if(m==='gorev' && !icinde){ bilgiGoster('🚕 Görev', 'Önce taksiye bin! Yeşil ok taksiyi gösteriyor. Sonra yolcuları gezdir.', '#f97316', true, 7); if(anaokulu()) soyle('Önce taksiye bin. Yeşil ok taksiyi gösteriyor.'); }
+  if(m==='serbest'){ bilgiGoster('🗺️ Serbest Mod', 'Soru yok, acele yok. İstanbul\'u gez; bir yere yaklaşınca bilgi kartı açılır ve pulunu alırsın.', '#2563eb', true, 7); }
+}
+$('#gorevBasla').onclick=function(){ oyunBasla('gorev'); };
+$('#serbestBasla').onclick=function(){ oyunBasla('serbest'); };
+$('#devamBtn').onclick=function(){ oyunBasla(mod); };
+function modal(html){ var m=$('#modal'); $('#modalIc').innerHTML=html; m.classList.remove('gizli'); window.EGT.mesgul=true; var k=m.querySelector('[data-kapat]'); if(k) k.onclick=modalKapat; }
+function modalKapat(){ $('#modal').classList.add('gizli'); window.EGT.mesgul=false; }
+function yardim(){ modal('<h2>❓ Nasıl oynanır?</h2><div class="adimlar">'+
+  '<div>🟩 <b>İLERİ (yukarı)</b> gaz · 🟥 <b>GERİ (aşağı)</b> fren/geri · 🟨 <b>SOL</b> · 🟦 <b>SAĞ</b></div>'+
+  '<div>⌨️ Klavye: ok tuşları ya da W A S D · <b>E</b> bin/in · <b>H</b> korna · <b>Esc</b> menü · soru şıkları <b>1-4</b></div>'+
+  '<div>🙋 Yolcunun yanında <b>sarı ışığın içinde dur</b>, yolcu biner. Hedefe götür, dur, pulunu al.</div>'+
+  '<div>🚦 Kırmızıda durursan, yayaya yol verirsen <b>⭐ kazanırsın</b>. Şehir içinde hız sınırı <b>50 km/sa</b>.</div>'+
+  '<div>🗺️ <b>Serbest Mod</b>: soru yok, istediğin gibi gez.</div>'+
+  '<div style="color:#64748b;font-size:14px">Not: Harita gerçek İstanbul\'un küçültülmüş, sadeleştirilmiş bir hâlidir; yapılar birebir değil, benzetmedir.</div>'+
+  '</div><button class="eylem turuncu" data-kapat style="width:100%">Tamam</button>'); }
+$('#yardimBtn').onclick=yardim;
+$('#sinifBtn').onclick=function(){
+  var s=['Anaokulu','1','2','3','4','5','6','7','8']; modal('<h2>🎓 Sınıf seviyesi</h2><p>Sorular bu seviyeye göre gelir.</p><div class="sinifGrid">'+s.map(function(x){ return '<button class="eylem" data-s="'+x+'">'+(x==='Anaokulu'?'🧸 Anaokulu':x+'. sınıf')+'</button>'; }).join('')+'</div><button class="eylem" data-kapat style="width:100%;margin-top:10px">Kapat</button>');
+  document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ localStorage.setItem('zirve_oyun_sinif', b.dataset.s); sorulanlar={}; sinifYaz(); modalKapat(); }; });
+};
+$('#qrBtn').onclick=function(){
+  var adr=location.href.split('#')[0]; modal('<h2>📲 QR ile paylaş</h2><p>Öğrenciler kamerayla okutup açabilir.</p><div id="qrKutu"></div><div class="kopyaKutu"><input readonly value="'+adr+'"><button class="eylem" id="kopyalaBtn">📋 Kopyala</button></div><button class="eylem" data-kapat style="width:100%;margin-top:10px">Kapat</button>');
+  try{ new QRCode(document.getElementById('qrKutu'),{text:adr,width:220,height:220}); }catch(e){ $('#qrKutu').textContent='QR oluşturulamadı; bağlantıyı kopyalayın.'; }
+  $('#kopyalaBtn').onclick=function(){ var i=document.querySelector('.kopyaKutu input'); i.select(); try{ navigator.clipboard.writeText(adr); }catch(e){ document.execCommand('copy'); } this.textContent='✅'; };
+};
+$('#sesBtn').onclick=function(){ sesAcik=!sesAcik; LS.set('istanbul_taksi_ses',sesAcik); this.textContent='🔊 Ses: '+(sesAcik?'Açık':'Kapalı'); sesBaslat(); if(AC&&AC.ana) AC.ana.gain.value=sesAcik?1:0; if(!sesAcik && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+$('#sesBtn').textContent='🔊 Ses: '+(sesAcik?'Açık':'Kapalı');
+$('#panelBtn').onclick=function(){ if(window.ZGIRIS) ZGIRIS.panelAc(); };
+document.querySelectorAll('#cocukSec button').forEach(function(b){ b.onclick=function(){ localStorage.setItem('zirve_cocuk_boyu', b.dataset.c); cocukUygula(); }; });
+function hosgeldin(sonra){
+  if(LS.get('istanbul_taksi_hosgeldin',false)) return sonra();
+  modal('<div style="font-size:48px;text-align:center">🚕🌉</div><h2 style="text-align:center">Robi Taksi\'ye hoş geldin!</h2><p style="text-align:center">Robi İstanbul\'da taksicilik yapıyor. Yolcuları şehrin güzel yerlerine götür, yolda soruları cevapla.</p><div class="adimlar">'+
+    '<div>1️⃣ Robi\'yi yürüt, <b>taksiye bin</b>.</div><div>2️⃣ <b>Yeşil ok</b> ve sarı ışık yolcuyu gösterir; içinde dur.</div><div>3️⃣ Yolcuyu hedefe götür, yolda <b>soruyu cevapla</b> (⭐ bahşiş).</div><div>4️⃣ Trafik kurallarına uy: 🚦 kırmızıda dur, 🚶 yayaya yol ver.</div><div>5️⃣ Dokuz yerin <b>pulunu topla</b>, İstanbul Rehberi ol!</div></div>'+
+    '<button class="eylem turuncu" id="hgTamam" style="width:100%">Hadi başlayalım ▶</button>');
+  $('#hgTamam').onclick=function(){ LS.set('istanbul_taksi_hosgeldin',true); modalKapat(); sonra(); };
+}
+function rehberKutlama(){
+  SES.fanfar(); setTimeout(SES.fanfar,700); konfeti();
+  modal('<div style="font-size:60px;text-align:center">🏆</div><h2 style="text-align:center">İstanbul Rehberi oldun!</h2><p style="text-align:center">Dokuz yerin hepsine yolcu götürdün. Robi seninle gurur duyuyor!</p><div style="font-size:30px;text-align:center">'+YER_SIRA.map(function(id){return YERLER[id].emoji;}).join(' ')+'</div><button class="eylem turuncu" data-kapat style="width:100%;margin-top:10px">Devam et</button>');
+  if(anaokulu()) soyle('Tebrikler! İstanbul rehberi oldun!');
+}
+function konfeti(){
+  var c=$('#bitisKonfeti'); c.classList.remove('gizli'); var D=window.devicePixelRatio||1; c.width=innerWidth*D; c.height=innerHeight*D; var g=c.getContext('2d'); g.setTransform(D,0,0,D,0,0);
+  var p=[]; for(var i=0;i<160;i++) p.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*0.5,v:rnd(2,5),r:rnd(0,6),c:secRastgele(['#facc15','#ef4444','#22c55e','#3b82f6','#f97316','#a855f7'])});
+  var t=0; (function ad(){ t++; g.clearRect(0,0,innerWidth,innerHeight); p.forEach(function(q){ q.y+=q.v; q.x+=Math.sin(t/12+q.r)*1.2; g.fillStyle=q.c; g.save(); g.translate(q.x,q.y); g.rotate(t/10+q.r); g.fillRect(-4,-6,8,12); g.restore(); }); if(t<260) requestAnimationFrame(ad); else c.classList.add('gizli'); })();
+}
+
+/* ---------------- Başlangıç ---------------- */
+window.EGT = window.EGT || {mesgul:false};
+cocukUygula();
+taksi.position.set(ARAC.x,0,ARAC.z); taksi.rotation.y=ARAC.yaw; surucu.visible=false;
+robi.position.set(YAYA.x,0,YAYA.z);
+kamPoz.set(YAYA.x-20,12,YAYA.z-14);
+dongu();
+function menuyeGec(){ hosgeldin(function(){ menuAc(); }); }
+if(window.ZGIRIS){ ZGIRIS.baslat({oyun:OYUN_ADI, renk:'#f59e0b'}).then(function(og){ if(!localStorage.getItem('zirve_oyun_sinif') && og && og.sinif && og.sinif!=='Öğretmen') localStorage.setItem('zirve_oyun_sinif', og.sinif); menuyeGec(); }); }
+else menuyeGec();
+window.ROBI_TAKSI = {ARAC:ARAC, YAYA:YAYA, gorev:gorev, oyunBasla:oyunBasla, binIn:binIn, yeniYolcu:yeniYolcu, soruSor:soruSor, ozelAn:ozelAn, KAYIT:KAYIT, YERLER:YERLER, ayarla:function(o){ for(var k in o) window.ROBI_TAKSI_DURUM[k]=o[k]; }, durum:function(){ return {icinde:icinde, mod:mod, gunSaati:gunSaati}; }, setGun:function(v){ gunSaati=v; }, setIcinde:function(v){ icinde=v; robi.visible=!v; surucu.visible=v; }, sinematik:function(){ return sinematik; }, sinifYaz:sinifYaz};
+})();
+
+</script>
+</body>
+</html>
