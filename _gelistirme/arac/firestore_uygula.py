@@ -4,7 +4,7 @@
 import json, os, urllib.request, urllib.parse, datetime
 P = "shaped-totem-481514-c5"; KEY = "AIzaSyAqeO-yQyQPnLsOqKmSNvVH23WPvneIjaU"
 BASE = f"https://firestore.googleapis.com/v1/projects/{P}/databases/(default)/documents"
-IZINLI = {"projeler", "videolar", "kitaplar", "yazilar", "kaynaklar", "site_ayarlari"}
+IZINLI = {"projeler", "videolar", "kitaplar", "yazilar", "kaynaklar", "site_ayarlari", "dijital_kitaplar"}  # dijital_kitaplar: Ben Ali 1 metni (29 Kas 2026)
 SIMDI = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 def kodla(v):
