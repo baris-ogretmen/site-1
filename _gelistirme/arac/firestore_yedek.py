@@ -45,3 +45,16 @@ for k in KOL:
 with open("veri/icerik-yedek.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
 print({k: len(v) for k, v in out.items()})
+
+# Ben Ali 1 (dijital_kitaplar) metin yedeği — Claude pedagojik inceleme yapabilsin diye (29 Kas 2026). Resimler kısaltılır.
+try:
+    with urllib.request.urlopen(f"{BASE}/dijital_kitaplar/a3Px7lDduxPyImpBAbmM?key={KEY}", timeout=60) as r:
+        dk = {f: coz(v) for f, v in json.load(r).get("fields", {}).items()}
+    for s in dk.get("sayfalar", []) or []:
+        if isinstance(s, dict) and isinstance(s.get("img"), str) and s["img"].startswith("data:"):
+            s["img"] = s["img"][:40] + "…(gömülü resim)"
+    with open("veri/ben-ali-1-metin.json", "w", encoding="utf-8") as f:
+        json.dump(dk, f, ensure_ascii=False, indent=1)
+    print("Ben Ali 1 metni yazıldı:", len(dk.get("sayfalar", []) or []), "sayfa")
+except Exception as e:
+    print("UYARI: Ben Ali 1 okunamadı:", e)
