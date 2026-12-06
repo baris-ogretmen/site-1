@@ -1,0 +1,34 @@
+name: Yazdırılabilir PDF'ler (kitaplar + Ebeveyn Köşesi)
+# Barış (6 Ara 2026): "veliler çıktı alabilsin". Yalnız değişen kitap/yazı yeniden üretilir; hiçbir PDF silinmez.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["İçerik yedeği, Claude istekleri, Google sayfaları ve sağlık kontrolü"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['ben-ali-*.html', 'hikaye.html', 'rabbani-yukle.html', 'en-guclu-cocuk-halid.html', '_gelistirme/pdf/**', '.github/workflows/pdf.yml']
+permissions:
+  contents: write
+concurrency: { group: pdf, cancel-in-progress: false }
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: En güncel main
+        run: git pull --rebase origin main || true
+      - name: Araçlar (Playwright + Pillow)
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          pip install --quiet pillow
+      - name: PDF üret
+        run: node _gelistirme/pdf/uret.js
+      - name: Kaydet
+        run: |
+          git config user.name "Barış Öğretmen (otomatik)"
+          git config user.email "barisilkan6534@gmail.com"
+          git add -A pdf veri/pdf-listesi.json
+          git diff --cached --quiet || (git commit -m "Otomatik: yazdırılabilir PDF'ler" && (git pull --rebase -X theirs || (git rebase --abort; git pull --rebase -X theirs)) && git push)
