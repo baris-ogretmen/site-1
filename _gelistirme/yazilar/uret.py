@@ -76,6 +76,7 @@ R = {
  'yesil': dict(c1='#16a34a',c2='#15803d',koyu='#14532d',bg1='#f0fdf4',bg2='#dcfce7',bg3='#fefce8',cer='#86efac'),
  'turuncu':dict(c1='#ea580c',c2='#c2410c',koyu='#7c2d12',bg1='#fff7ed',bg2='#ffedd5',bg3='#fefce8',cer='#fdba74'),
  'mavi':  dict(c1='#2563eb',c2='#1d4ed8',koyu='#1e3a8a',bg1='#eff6ff',bg2='#dbeafe',bg3='#f0f9ff',cer='#93c5fd'),
+ 'kirmizi':dict(c1='#dc2626',c2='#b91c1c',koyu='#7f1d1d',bg1='#fef2f2',bg2='#fee2e2',bg3='#fff7ed',cer='#fca5a5'),
 }
 cikti = {}
 # 1
@@ -119,6 +120,17 @@ cikti['c0xKd73v9sLhsShdnuh1']=yazi(4,r,'Merhamet: <br>Kırmadan Düzeltmek',
  (a2(r,'Bağırıyoruz','düzeltemiyoruz'),a2(r,'Kızıyoruz','kazanamıyoruz'),'HATAYI','ÇOCUĞU','hedef alıyoruz.'),
  'Merhamet, yanlışı görmezden gelmek değil; çocuğu kırmadan düzeltmektir.',
  "Müslim, Mesâcid 33 (no. 537) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam: Vahyin Nüzul Sürecinde Şahsiyet Eğitimi</i>, Siyer Yayınları · Wang, M.-T. ve Kenny, S. (2014). Longitudinal links between fathers' and mothers' harsh verbal discipline and adolescents' conduct problems and depressive symptoms. <i>Child Development</i>, 85(3), 908–923.")
+# 5
+r=R['kirmizi']
+_id5=[x for x in SIRA if x[0]==5][0][2] or 'YENI-5'
+cikti[_id5]=yazi(5,r,'Muhabbet: <br>Sevgi Kalpte Saklı Kalmasın',
+ p(f'Asli kodlarımızın üçüncüsü {v(r,"muhabbet")}. Çoğumuz çocuğumuzu çok severiz ama bunu göstermeyi “nasılsa biliyor” diye erteleriz. Peygamberimiz (s.a.v) torunu Hasan\'ı öptüğünde yanındaki biri, “Benim on çocuğum var, hiçbirini öpmedim” dedi. Peygamberimiz ona baktı ve buyurdu: {v(r,"“Merhamet etmeyene merhamet olunmaz.”")}')+
+ kutu(r,'📜 Hadis-i Şerif','“Biriniz kardeşini severse, onu sevdiğini kendisine bildirsin.”','Ebû Dâvûd, Edeb 113 (no. 5124) · Tirmizî, Zühd 54 (no. 2392)',
+      '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Sevgi bilinmekle kalmaz; söylenir, sarılınır, zaman ayrılır.</div>')+
+ p(f'Bilim de sevginin gösterilmesini önemsiyor: 8 aylıkken annesinin ona sıcak ve şefkatli davrandığı gözlenen kişilerin, 30\'lu yaşlarında daha az kaygı ve sıkıntı yaşadığı bulundu (Maselko vd., 2011). Bu bir ilişki bulgusudur, tek başına sebep değildir; ama yönü açık: {v(r,"Sevgiyi hisseden çocuk, sağlam bir zemine basar.")}'),
+ (a2(r,'Seviyoruz','söylemeyi unutuyoruz'),a2(r,'Yoruluyoruz','sarılmayı erteliyoruz'),'EŞYAYI','ZAMANI','çoğaltalım.'),
+ 'Muhabbet kalpte saklı kalmaz; sözle, sarılmayla ve ayrılan zamanla çocuğa ulaşır.',
+ "Buhârî, Edeb 18 (no. 5997) · Müslim, Fedâil 65 (no. 2318) · Ebû Dâvûd, Edeb 113 (no. 5124) · Tirmizî, Zühd 54 (no. 2392) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam</i>, Siyer Yayınları · Maselko, J., Kubzansky, L., Lipsitt, L. ve Buka, S. L. (2011). Mother's affection at 8 months predicts emotional distress in adulthood. <i>Journal of Epidemiology and Community Health</i>, 65(7), 621–625.")
 # 8
 r=R['gece']
 cikti['MkoSFYm1y80nCTQc8BgI']=yazi(8,r,"Kur'an'dan Önce <br>Uyku Ahlakı",
