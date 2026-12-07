@@ -644,6 +644,7 @@ let mod='don', sev=0, hucre=[], robiPos=[0,0], calisiyor=false, T=100, hata=0, g
 let OYUN={}, SAT=null, SER=null, KV=null, menuSekme='ana';
 const MODLAR={
  don:{ad:'Yolu Döndür',ik:'🔄',ac:'Parçaları çevir, yolu birleştir.',say:()=>DON_SEV.length},
+ yon:{ad:'Yön Ustası',ik:'🚦',ac:'Sağ-sol, yukarı-aşağı, ileri-geri. Robi\'nin renkli tuşlarıyla!',say:()=>(window.YON_ADALAR||[]).length},
  kod:{ad:'Kodla Yürüt',ik:'🧭',ac:'Okları diz, Robi senin kodunla yürüsün.',say:()=>KOD_SEV.length},
  hata:{ad:'Hata Avcısı',ik:'🐞',ac:'Robi\'nin kodundaki yanlış oku bul, düzelt.',say:()=>KOD_SEV.length},
  sat:{ad:'Satranç Taşları',ik:'♟️',ac:'Her taş kendi kuralıyla gider. Yıldızları topla!',say:()=>SAT_SEV.length},
@@ -652,9 +653,9 @@ const MODLAR={
 };
 function ogrId(o){return (o.ad+'_'+o.sinif).toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g,'-')}
 function ilerleme(){return LS.al('ilerleme',{})}
-function ogrIlr(id){const p=ilerleme()[id||ogrId(OGR)]||{};['don','kod','hata','sat','kav'].forEach(m=>p[m]=p[m]||{});return p}
+function ogrIlr(id){const p=ilerleme()[id||ogrId(OGR)]||{};['don','yon','kod','hata','sat','kav'].forEach(m=>p[m]=p[m]||{});return p}
 function yildizAl(m,i){return ogrIlr()[m][i]||0}
-function toplamYildiz(p){return ['don','kod','hata','sat','kav'].reduce((t,m)=>t+Object.values(p[m]||{}).reduce((a,b)=>a+b,0),0)}
+function toplamYildiz(p){return ['don','yon','kod','hata','sat','kav'].reduce((t,m)=>t+Object.values(p[m]||{}).reduce((a,b)=>a+b,0),0)}
 function yildizKoy(m,i,y){const p=ilerleme(),id=ogrId(OGR);p[id]=ogrIlr(id);p[id][m][i]=Math.max(p[id][m][i]||0,y);LS.koy('ilerleme',p);
   const q=p[id];bulutOgrenci({yildiz:toplamYildiz(q),don:Object.keys(q.don).length,kod:Object.keys(q.kod).length,hata:Object.keys(q.hata).length,sat:Object.keys(q.sat).length,kav:Object.keys(q.kav).length,son:MODLAR[m].ad+' '+(i+1)});
   rozetKontrol()}
@@ -699,9 +700,9 @@ function menuAc(sekme){
      <div class="satir"><div class="renk-sec">🎨 Robi ${ROBI_RENK.map((r,i)=>`<button data-renk="${i}" title="${r[0]}" style="background:${ROBI_ORNEK[i]}" class="${ri===i?'secili':''}"></button>`).join('')}</div>
      <button class="btn" id="rozetAcBtn">🏆 Rozetlerim (${rozetHesapla().filter(r=>r.ok).length})</button><button class="btn" id="karneBtn">📄 Karnem · ⭐ ${toplamYildiz(p)}</button></div>`);
     const iz=document.createElement('div');iz.className='mod-izgara';
-    ['don','kod','hata','sat','kav','ser'].forEach(m=>{const M=MODLAR[m];const b=document.createElement('button');b.className='mod-tile';
+    ['don','yon','kod','hata','sat','kav','ser'].forEach(m=>{const M=MODLAR[m];const b=document.createElement('button');b.className='mod-tile';
       b.innerHTML=`<div class="ik">${M.ik}</div><b>${M.ad}</b><span>${M.ac}</span>${M.say()?`<div class="ilr"><i style="width:${Math.round(modIlerleme(m)*100)}%"></i></div>`:''}`;
-      b.onclick=()=>{bip(520);if(m==='ser')oyunBasla('ser',0);else menuAc(m)};iz.appendChild(b)});
+      b.onclick=()=>{bip(520);if(m==='ser')oyunBasla('ser',0);else if(m==='yon')yonAc();else menuAc(m)};iz.appendChild(b)});
     ic.appendChild(iz);
     $$('[data-renk]').forEach(b=>b.onclick=()=>{LS.koy('renk_'+ogrId(OGR),+b.dataset.renk);robiCiz();menuAc('ana');bip(800)});
     $('#rozetAcBtn').onclick=rozetAc;$('#karneBtn').onclick=()=>raporAc(OGR,ogrIlr());
@@ -1137,6 +1138,158 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)kuyrukGond
 robiCiz();ekranUygula();araclariUygula();kuyrukGonder();
 if(OGR)menuAc('ana');else{ekran('giris');girisHazirla()}
 if(!LS.al('karsilamaGoruldu',false))setTimeout(karsilamaAc,500);
+</script>
+<style id="yon-stil">/* Yön Ustası (7 Aralık 2026) · Tale-Bot renkleri: İLERİ yeşil, GERİ kırmızı, SOL sarı, SAĞ mavi, BAŞLAT turuncu */
+#yonEkran{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#fff7d6 0%,#ffe1a8 55%,#ffc98a 100%);font-family:'Baloo 2',system-ui,sans-serif;color:#23324a;overflow:hidden}
+#yonEkran.ac{display:flex}
+.yu-ust{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#ffffffb8;box-shadow:0 2px 10px #0001}
+.yu-ust b{font-size:clamp(18px,3.2vw,28px);flex:1}
+.yu-ust button{background:#23324a;color:#fff;border-radius:14px;padding:10px 16px;font-size:clamp(15px,2.4vw,20px);font-weight:800}
+.yu-ic{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:14px;gap:14px}
+.yu-adalar{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;width:min(1000px,100%)}
+.yu-ada{background:#fff;border-radius:24px;padding:16px 12px;box-shadow:0 8px 0 #e7a85a,0 12px 24px #0002;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:clamp(16px,2.6vw,22px);color:#23324a}
+.yu-ada .ik{font-size:clamp(44px,7vw,64px);line-height:1}
+.yu-ada small{font-weight:600;font-size:13px;color:#6b7280;text-align:center;line-height:1.3}
+.yu-ada .yz{font-size:18px;letter-spacing:2px}
+.yu-ada:active{transform:translateY(4px);box-shadow:0 4px 0 #e7a85a}
+.yu-bilgi{background:#fff;border-radius:20px;padding:12px 16px;width:min(1000px,100%);font-size:clamp(14px,2.2vw,18px);line-height:1.5;box-shadow:0 4px 14px #0001}
+.yu-bilgi .r{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-weight:800;margin:2px}
+.yu-soru{font-size:clamp(24px,4.6vw,44px);font-weight:800;text-align:center;line-height:1.2;background:#fff;border-radius:22px;padding:10px 20px;box-shadow:0 6px 0 #e7a85a;max-width:min(1000px,100%)}
+.yu-sahne{position:relative;width:min(560px,92vw);height:min(46vh,420px);border-radius:28px;overflow:hidden;box-shadow:inset 0 0 0 6px #fff,0 10px 26px #0002}
+.yu-gok{position:absolute;inset:0 0 34% 0;background:linear-gradient(#8fd3ff,#d8f1ff)}
+.yu-cim{position:absolute;inset:66% 0 0 0;background:linear-gradient(#7bd36b,#4fae4a)}
+.yu-nesne{position:absolute;font-size:clamp(54px,11vw,96px);line-height:1;cursor:pointer;transform:translate(-50%,-50%);transition:transform .25s;filter:drop-shadow(0 6px 6px #0003);background:none;padding:6px}
+.yu-nesne:active{transform:translate(-50%,-50%) scale(.9)}
+.yu-ped{display:grid;grid-template-columns:repeat(3,minmax(70px,120px));grid-template-rows:repeat(3,minmax(60px,min(110px,11vh)));gap:10px;place-items:stretch}
+.yu-tus{border-radius:24px;font-size:clamp(32px,6vw,54px);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 7px 0 #0003;line-height:1}
+.yu-tus small{font-size:clamp(12px,2vw,17px);margin-top:4px;letter-spacing:.5px}
+.yu-tus:active{transform:translateY(5px);box-shadow:0 2px 0 #0003}
+.yu-tus.u{background:#1f7a3a;grid-area:1/2}.yu-tus.d{background:#e0312f;grid-area:3/2}.yu-tus.l{background:#f2b705;color:#3b2a00;grid-area:2/1}.yu-tus.r{background:#1f86e0;grid-area:2/3}
+.yu-tus.go{background:#f97316;grid-area:2/2;font-size:clamp(14px,2.4vw,20px)}
+.yu-tus.parla{animation:yuParla 1s infinite}
+@keyframes yuParla{50%{filter:brightness(1.35);transform:scale(1.07)}}
+.yu-iki{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.yu-iki .yu-tus{min-width:150px;min-height:110px;padding:10px 18px}
+.yu-yol{position:relative;width:min(220px,50vw);height:min(46vh,400px);background:repeating-linear-gradient(#6b7280 0 46px,#9ca3af 46px 50px);border-radius:24px;box-shadow:inset 0 0 0 8px #fff8}
+.yu-yol .hc{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:clamp(44px,8vw,70px);transition:top .6s}
+.yu-izgara{display:grid;gap:6px;background:#fff;padding:8px;border-radius:20px;box-shadow:0 8px 20px #0002}
+.yu-izgara div{width:min(19vw,10vh,96px);height:min(19vw,10vh,96px);border-radius:14px;background:#e8f7e4;display:grid;place-items:center;font-size:clamp(34px,7vw,60px);position:relative}
+.yu-robi{display:inline-block;transition:transform .5s}
+.yu-robi .bur{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:.45em}
+.yu-prog{display:flex;gap:8px;min-height:64px;align-items:center;background:#fff;border-radius:16px;padding:6px 12px}
+.yu-prog span{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:900}
+.yu-prog em{color:#9ca3af;font-style:normal}
+.yu-alt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.yu-alt button{background:#fff;border-radius:16px;padding:12px 18px;font-weight:800;font-size:clamp(15px,2.4vw,20px);box-shadow:0 5px 0 #e7a85a;color:#23324a}
+.yu-ilr{font-weight:800;font-size:18px}
+.yu-kart{background:#fff;border-radius:30px;padding:24px;text-align:center;box-shadow:0 10px 0 #e7a85a;width:min(620px,94vw)}
+.yu-kart .dev{font-size:clamp(90px,18vw,160px);line-height:1}
+.yu-kart b{display:block;font-size:clamp(28px,5.5vw,48px);margin-top:8px}
+.yu-bant{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.yu-bant span{padding:6px 14px;border-radius:999px;color:#fff;font-weight:800}
+.yu-dogru{animation:yuZipla .5s}
+@keyframes yuZipla{40%{transform:translate(-50%,-50%) scale(1.25)}}
+.yu-yanlis{animation:yuSalla .4s}
+@keyframes yuSalla{25%{translate:-10px}75%{translate:10px}}
+body.cocuk-boyu .yu-tus,body.cocuk-boyu .yu-ada{min-height:120px}
+</style>
+<div id="yonEkran" role="dialog" aria-label="Yön Ustası">
+  <div class="yu-ust"><button id="yuGeri">⬅ Geri</button><b id="yuBas">🚦 Yön Ustası</b><span class="yu-ilr" id="yuIlr"></span><button id="yuTekrar" title="Soruyu tekrar söyle">🔊</button></div>
+  <div class="yu-ic" id="yuIc"></div>
+</div>
+<script id="yon-ustasi">/* ===================== YÖN USTASI · anaokulu yön kavramları (Tale-Bot renkleriyle) ===================== */
+var YON_ADALAR=[
+ {ad:'Robi\'nin Tuşları',ik:'🎮',ac:'Yeşil İLERİ, kırmızı GERİ, sarı SOL, mavi SAĞ.',tur:'tus'},
+ {ad:'Yukarı – Aşağı',ik:'🎈',ac:'Gökyüzünde mi, yerde mi?',tur:'ya'},
+ {ad:'İleri – Geri',ik:'🚗',ac:'Robi yüzünün baktığı yere İLERİ gider.',tur:'ig'},
+ {ad:'Sağ – Sol',ik:'🖐️',ac:'Mavi bileklik sağ elde, sarı bileklik sol elde.',tur:'ss'},
+ {ad:'Robi Döner',ik:'🔄',ac:'Önce dön, sonra İLERİ git. (5–6 yaş)',tur:'don'},
+ {ad:'Hepsi Bir Arada',ik:'⭐',ac:'Bütün yönleri karışık dene.',tur:'karma'},
+ {ad:'Beden Oyunu',ik:'🕺',ac:'Ayağa kalk! Öğretmeninle birlikte yap.',tur:'beden'}
+];
+(function(){
+var TR={u:['İLERİ','#1f7a3a','⬆','yeşil'],d:['GERİ','#e0312f','⬇','kırmızı'],l:['SOL','#f2b705','⬅','sarı'],r:['SAĞ','#1f86e0','➡','mavi']};
+var $y=function(s){return document.querySelector(s)};
+var Y={ada:-1,s:0,toplam:6,hata:0,soru:null,kilit:false,son:''};
+function ses(t){Y.son=t;try{konus(t)}catch(e){}}
+function b(f){try{bip(f)}catch(e){}}
+function karistir(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function sec(a){return a[Math.floor(Math.random()*a.length)]}
+function yildizlar(i){try{return yildizAl('yon',i)}catch(e){return 0}}
+window.yonAc=function(){$y('#yonEkran').classList.add('ac');yonMenu()};
+function kapat(){$y('#yonEkran').classList.remove('ac');try{speechSynthesis.cancel()}catch(e){};try{menuAc('ana')}catch(e){}}
+$y('#yuGeri').onclick=function(){b(420);if(Y.ada>=0){Y.ada=-1;yonMenu()}else kapat()};
+$y('#yuTekrar').onclick=function(){if(Y.son)ses(Y.son)};
+function yonMenu(){Y.ada=-1;$y('#yuBas').textContent='🚦 Yön Ustası';$y('#yuIlr').textContent='';var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-bilgi">Robi\'nin tuşları gerçek robotumuzla aynı renkte: '+['u','d','l','r'].map(function(k){return '<span class="r" style="background:'+TR[k][1]+(k==='l'?';color:#3b2a00':'')+'">'+TR[k][2]+' '+TR[k][0]+'</span>'}).join(' ')+' <span class="r" style="background:#f97316">BAŞLAT</span><br><b>Öğretmene ipucu:</b> Çocukların sağ bileğine mavi, sol bileğine sarı bir bant ya da çıkartma takın; ekrandaki SAĞ (mavi) ve SOL (sarı) tuşlarıyla eşleşsin.</div><div class="yu-adalar"></div>';
+ var z=ic.querySelector('.yu-adalar');YON_ADALAR.forEach(function(A,i){var y=yildizlar(i);var e=document.createElement('button');e.className='yu-ada';
+  e.innerHTML='<span class="ik">'+A.ik+'</span>'+(i+1)+'. '+A.ad+'<small>'+A.ac+'</small><span class="yz">'+(y?'⭐'.repeat(y):'· · ·')+'</span>';
+  e.onclick=function(){b(520);adaBasla(i)};z.appendChild(e)});
+ ses('Yön Ustası! Bir ada seç.')}
+function adaBasla(i){Y.ada=i;Y.s=0;Y.hata=0;Y.toplam=YON_ADALAR[i].tur==='beden'?BEDEN.length:6;Y.sira=karistir(BEDEN);$y('#yuBas').textContent=YON_ADALAR[i].ik+' '+YON_ADALAR[i].ad;sonraki()}
+function sonraki(){Y.kilit=false;if(Y.s>=Y.toplam)return bitti();$y('#yuIlr').textContent=(Y.s+1)+' / '+Y.toplam;
+ var t=YON_ADALAR[Y.ada].tur;if(t==='karma')t=sec(['tus','ya','ig','ss']);({tus:tusSoru,ya:yaSoru,ig:igSoru,ss:ssSoru,don:donSoru,beden:bedenKart})[t]()}
+function dogru(el){if(Y.kilit)return;Y.kilit=true;b(880);setTimeout(function(){b(1180)},120);if(el)el.classList.add('yu-dogru');ses(sec(['Aferin!','Harika!','Süpersin!','Doğru!']));Y.s++;setTimeout(sonraki,1300)}
+function yanlis(el,ipucu){Y.hata++;b(200);if(el){el.classList.remove('yu-yanlis');void el.offsetWidth;el.classList.add('yu-yanlis')}ses(ipucu||'Bir daha dene!')}
+function bitti(){var y=Y.hata===0?3:Y.hata<=2?2:1;if(YON_ADALAR[Y.ada].tur==='beden')y=3;try{yildizKoy('yon',Y.ada,y)}catch(e){}
+ $y('#yuIlr').textContent='';$y('#yuIc').innerHTML='<div class="yu-kart"><div class="dev">🏆</div><b>'+'⭐'.repeat(y)+'</b><p style="font-size:22px">'+YON_ADALAR[Y.ada].ad+' tamam!</p><div class="yu-alt"><button id="yuYine">🔁 Yeniden</button>'+(Y.ada<YON_ADALAR.length-1?'<button id="yuSonra">➡ Sonraki ada</button>':'')+'<button id="yuMenu">🏝️ Adalar</button></div></div>';
+ ses('Tebrikler! '+y+' yıldız kazandın!');var a=Y.ada;$y('#yuYine').onclick=function(){adaBasla(a)};$y('#yuMenu').onclick=yonMenu;var n=$y('#yuSonra');if(n)n.onclick=function(){adaBasla(a+1)}}
+function ped(liste,parla,cb){var p=document.createElement('div');p.className='yu-ped';['u','l','r','d'].forEach(function(k){if(liste.indexOf(k)<0)return;var e=document.createElement('button');e.className='yu-tus '+k+(parla===k?' parla':'');e.innerHTML=TR[k][2]+'<small>'+TR[k][0]+'</small>';e.onclick=function(){cb(k,e)};p.appendChild(e)});return p}
+/* 1 · Tuşlar */
+function tusSoru(){var k=sec(['u','d','l','r']),ipucu=Y.s<2&&YON_ADALAR[Y.ada].tur==='tus';var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-soru">'+TR[k][0]+' tuşuna bas!</div>';var p=ped(['u','d','l','r'],ipucu?k:null,function(s,e){if(s===k)dogru(e);else yanlis(e,TR[k][0]+' tuşu '+TR[k][3]+' renkte.')});
+ var go=document.createElement('div');go.className='yu-tus go';go.textContent='BAŞLAT';p.appendChild(go);ic.appendChild(p);ses(TR[k][0]+' tuşuna bas!'+(ipucu?' '+TR[k][0]+' tuşu '+TR[k][3]+'.':''))}
+/* 2 · Yukarı – Aşağı */
+var YA=[['🐦','kuş','🐈','kedi'],['☁️','bulut','🌷','çiçek'],['🎈','balon','⚽','top'],['☀️','güneş','🐢','kaplumbağa'],['🪁','uçurtma','🐶','köpek'],['✈️','uçak','🚗','araba'],['🌙','ay','🍄','mantar'],['🦋','kelebek','🐌','salyangoz']];
+function yaSoru(){var c=sec(YA),ust=c[0],ad1=c[1],alt=c[2],ad2=c[3],sor=sec(['yukarı','aşağı']);var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-soru">'+(sor==='yukarı'?'⬆ YUKARIDAKİ':'⬇ AŞAĞIDAKİ')+' hangisi?</div><div class="yu-sahne"><div class="yu-gok"></div><div class="yu-cim"></div></div>';
+ var sh=ic.querySelector('.yu-sahne'),x1=sec([30,50,70]),x2=sec([30,50,70]);
+ [[ust,ad1,x1,22,'yukarı'],[alt,ad2,x2,80,'aşağı']].forEach(function(n){var e=document.createElement('button');e.className='yu-nesne';e.textContent=n[0];e.style.left=n[2]+'%';e.style.top=n[3]+'%';e.setAttribute('aria-label',n[1]);
+  e.onclick=function(){if(n[4]===sor)dogru(e);else yanlis(e,sor==='yukarı'?'Yukarısı gökyüzü tarafı. Başını kaldır, yukarı bak!':'Aşağısı yer tarafı. Ayaklarına bak!')};sh.appendChild(e)});
+ ses((sor==='yukarı'?'Yukarıdaki':'Aşağıdaki')+' hangisi? Dokun!')}
+/* 3 · İleri – Geri (Robi hep ekranın üstüne bakar) */
+function igSoru(){var ileri=Math.random()<.5;var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-soru">Robi yıldıza gitsin! Hangi tuş?</div><div class="yu-yol"><span class="hc" id="yuYild">⭐</span><span class="hc" id="yuRb"><span class="yu-robi">🤖<span class="bur">⬆</span></span></span></div>';
+ var r=$y('#yuRb'),st=$y('#yuYild');r.style.top='50%';st.style.top=ileri?'16%':'84%';
+ var p=document.createElement('div');p.className='yu-iki';['u','d'].forEach(function(k){var e=document.createElement('button');e.className='yu-tus '+k;e.innerHTML=TR[k][2]+'<small>'+TR[k][0]+'</small>';
+  e.onclick=function(){if(Y.kilit)return;r.style.top=k==='u'?'16%':'84%';var ok=(k==='u')===ileri;setTimeout(function(){if(ok)dogru(st);else{yanlis(e,ileri?'Yıldız Robi\'nin önünde. Robi İLERİ gitmeli!':'Yıldız Robi\'nin arkasında. Robi GERİ gitmeli!');r.style.top='50%'}},650)};p.appendChild(e)});
+ ic.appendChild(p);ses('Robi yukarı bakıyor. Yıldız Robi\'nin '+(ileri?'önünde':'arkasında')+'. Hangi tuşa basalım?')}
+/* 4 · Sağ – Sol (çocuk ekrana bakar; ekranın sağı = çocuğun sağı) */
+var SS=['🍎','🐱','🚌','🧸','🐟','🌻','🦆','🍌','🐰','🎁'];
+function ssSoru(){var n=sec(SS),taraf=sec(['l','r']),tip=Math.random()<.5?'yer':'nesne';var ic=$y('#yuIc');
+ if(tip==='yer'){ic.innerHTML='<div class="yu-soru">'+n+' hangi tarafta? SAĞDA mı, SOLDA mı?</div><div class="yu-sahne" style="height:min(30vh,260px)"><div class="yu-gok" style="inset:0"></div></div>';
+  var sh=ic.querySelector('.yu-sahne');sh.insertAdjacentHTML('beforeend','<span class="yu-nesne" style="left:50%;top:50%">🌳</span><span class="yu-nesne" style="left:'+(taraf==='l'?18:82)+'%;top:50%">'+n+'</span>');
+  var p=document.createElement('div');p.className='yu-iki';['l','r'].forEach(function(k){var e=document.createElement('button');e.className='yu-tus '+k;e.innerHTML=TR[k][2]+'<small>'+TR[k][0]+(k==='r'?' · mavi el':' · sarı el')+'</small>';
+   e.onclick=function(){if(k===taraf)dogru(e);else yanlis(e,(taraf==='r'?'Mavi bilekliğin olan eline bak. O taraf SAĞ!':'Sarı bilekliğin olan eline bak. O taraf SOL!'))};p.appendChild(e)});ic.appendChild(p);
+  ses('Ağaca bak. Bu, ağacın hangi tarafında? Sağda mı, solda mı?')}
+ else{var m=sec(SS.filter(function(x){return x!==n}));var sol=taraf==='l'?n:m,sag=taraf==='l'?m:n;
+  ic.innerHTML='<div class="yu-soru">'+(taraf==='r'?'➡ SAĞDAKİNE':'⬅ SOLDAKİNE')+' dokun!</div><div class="yu-sahne" style="height:min(30vh,260px)"><div class="yu-gok" style="inset:0"></div></div><div class="yu-bant"><span style="background:#f2b705;color:#3b2a00">⬅ SOL · sarı el</span><span style="background:#1f86e0">SAĞ · mavi el ➡</span></div>';
+  var sh=ic.querySelector('.yu-sahne');[[sol,18,'l'],[sag,82,'r']].forEach(function(o){var e=document.createElement('button');e.className='yu-nesne';e.textContent=o[0];e.style.left=o[1]+'%';e.style.top='50%';
+   e.onclick=function(){if(o[2]===taraf)dogru(e);else yanlis(e,taraf==='r'?'Mavi bilekliğin olan elini kaldır. O taraf SAĞ!':'Sarı bilekliğin olan elini kaldır. O taraf SOL!')};sh.appendChild(e)});
+  ses((taraf==='r'?'Sağdakine':'Soldakine')+' dokun!')}}
+/* 5 · Robi Döner (Tale-Bot: SOL/SAĞ yerinde 90° döner, İLERİ/GERİ bir kare gider) */
+var YN=[[-1,0],[0,1],[1,0],[0,-1]];
+function donSoru(){var hedefler=[[0,1,['u']],[2,1,['d']],[1,0,['l','u']],[1,2,['r','u']]];var h=Y.s<2?hedefler[Y.s%2]:sec(hedefler.slice(2).concat([hedefler[Y.s%2]]));
+ var prog=[];var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-soru">Robi yıldıza gitsin! Kodla ve BAŞLAT\'a bas.</div><div class="yu-izgara" style="grid-template-columns:repeat(3,auto)"></div><div class="yu-prog" id="yuProg"><em>Tuşlara bas…</em></div>';
+ var g=ic.querySelector('.yu-izgara');for(var r=0;r<3;r++)for(var c=0;c<3;c++){var d=document.createElement('div');d.id='yh'+r+c;g.appendChild(d)}
+ function ciz(pr,pc,yon){for(var r=0;r<3;r++)for(var c=0;c<3;c++)$y('#yh'+r+c).innerHTML=(r===h[0]&&c===h[1])?'⭐':'';$y('#yh'+pr+pc).innerHTML='<span class="yu-robi" style="transform:rotate('+(yon*90)+'deg)">🤖<span class="bur">⬆</span></span>'}
+ ciz(1,1,0);
+ function progCiz(){var e=$y('#yuProg');e.innerHTML=prog.length?prog.map(function(k){return '<span style="background:'+TR[k][1]+(k==='l'?';color:#3b2a00':'')+'">'+TR[k][2]+'</span>'}).join(''):'<em>Tuşlara bas…</em>'}
+ var p=ped(['u','d','l','r'],null,function(k){if(Y.kilit||prog.length>=3)return;b(600);prog.push(k);progCiz()});
+ var go=document.createElement('button');go.className='yu-tus go';go.textContent='BAŞLAT';p.appendChild(go);ic.appendChild(p);
+ var alt=document.createElement('div');alt.className='yu-alt';alt.innerHTML='<button>⌫ Sil</button>';alt.firstChild.onclick=function(){prog.pop();progCiz()};ic.appendChild(alt);
+ go.onclick=function(){if(Y.kilit||!prog.length)return;Y.kilit=true;var pr=1,pc=1,yon=0,i=0;
+  (function adim(){if(i>=prog.length){var ok=pr===h[0]&&pc===h[1];if(ok){Y.kilit=false;dogru(null)}else{Y.kilit=false;yanlis(null,h[2].length>1?'İpucu: Önce '+(h[2][0]==='l'?'SOL':'SAĞ')+' tuşuyla dön, sonra İLERİ git.':'İpucu: Robi\'nin baktığı yere dikkat et!');prog=[];progCiz();ciz(1,1,0)}return}
+   var k=prog[i++];if(k==='l')yon=(yon+3)%4;else if(k==='r')yon=(yon+1)%4;else{var v=YN[yon],m=k==='u'?1:-1,nr=pr+v[0]*m,nc=pc+v[1]*m;if(nr>=0&&nr<3&&nc>=0&&nc<3){pr=nr;pc=nc}}
+   b(500+i*80);ciz(pr,pc,yon);setTimeout(adim,700)})()};
+ ses(h[2].length>1?'Yıldız Robi\'nin '+(h[2][0]==='l'?'solunda':'sağında')+'. Robi önce döner, sonra ileri gider!':'Yıldız Robi\'nin '+(h[2][0]==='u'?'önünde':'arkasında')+'. Hangi tuşa basalım?')}
+/* 6 · Beden Oyunu (öğretmenle, ayakta) */
+var BEDEN=[['✋','Sağ elini kaldır!','mavi bileklikli el','#1f86e0'],['🤚','Sol elini kaldır!','sarı bileklikli el','#f2b705'],['🦶','Sağ ayağını öne uzat!','mavi taraf','#1f86e0'],['⬆️','Bir adım İLERİ!','yeşil tuş gibi','#1f7a3a'],['⬇️','Bir adım GERİ!','kırmızı tuş gibi','#e0312f'],['🙌','Ellerini YUKARI uzat!','gökyüzüne','#8b5cf6'],['🧎','AŞAĞI çömel!','yere doğru','#8b5cf6'],['↩️','SOLA dön!','sarı tarafa','#f2b705'],['↪️','SAĞA dön!','mavi tarafa','#1f86e0'],['🤖','Robi gibi 2 adım İLERİ yürü!','bip bip','#1f7a3a']];
+function bedenKart(){var k=Y.sira[Y.s];var ic=$y('#yuIc');
+ ic.innerHTML='<div class="yu-kart"><div class="dev">'+k[0]+'</div><b>'+k[1]+'</b><div class="yu-bant"><span style="background:'+k[3]+(k[3]==='#f2b705'?';color:#3b2a00':'')+'">'+k[2]+'</span></div><div class="yu-alt" style="margin-top:16px"><button id="yuYap" style="background:#1f7a3a;color:#fff;font-size:24px;padding:16px 30px">✅ Yaptık!</button></div></div>';
+ ses(k[1]);$y('#yuYap').onclick=function(){dogru(null)}}
+})();
 </script>
 </body>
 </html>
