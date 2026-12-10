@@ -8,14 +8,16 @@ echo   ==========================================
 echo     TAHTA KILIDI KURULUMU  (Baris Ogretmen)
 echo   ==========================================
 echo.
-echo   Internet yokken tahtayi acmak icin bir ACIL SIFRE belirleyin.
-echo   (Kilit ekranindaki sag ustteki X dugmesine basinca sorulur.)
+echo   Kilit ekranindaki X dugmesi icin bir CIKIS SIFRESI belirleyin.
+echo   (QR ile acmak icin sifre gerekmez; sifre yalniz X icindir.)
 echo.
-set "PIN="
-set /p "PIN=  Acil sifre (4-8 rakam, bos birakirsan 6549 / onceki kalir): "
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:KAYNAK); $i=$t.IndexOf('###'+'AJAN###'); [IO.File]::WriteAllText((Join-Path $env:D 'ajan.ps1'), $t.Substring($i), (New-Object Text.UTF8Encoding $true))"
+:sor
+set "PIN="
+set /p "PIN=  Cikis sifresi (4-8 rakam): "
 powershell -NoProfile -ExecutionPolicy Bypass -File "%D%\ajan.ps1" -Kur
-echo   Acil sifreyi not aldiysaniz bir tusa basin.
+if errorlevel 3 goto sor
+echo   Kurulum bitti. Bir tusa basin.
 pause >nul
 exit /b
 
@@ -70,8 +72,9 @@ if ($Kur) {
     Set-Content -Path $idDosya -Value $id -Encoding ASCII
   }
   $pinYeni = $false
+  # Sifre kodda yok: kurulumda yazilir (bos birakilirsa yalniz daha once kurulmussa eskisi kalir)
   if ($Pin -match '^\d{4,8}$') { Set-Content -Path (Join-Path $D 'pin.txt') -Value $Pin -Encoding ASCII }
-  elseif (-not (Test-Path (Join-Path $D 'pin.txt'))) { Set-Content -Path (Join-Path $D 'pin.txt') -Value '6549' -Encoding ASCII }
+  elseif ($Pin -or -not (Test-Path (Join-Path $D 'pin.txt'))) { Write-Host '  Sifre 4-8 rakam olmali. Tekrar yazin.'; exit 3 }
   if (-not (Test-Path (Join-Path $D 'sure.txt'))) { Set-Content -Path (Join-Path $D 'sure.txt') -Value '45' -Encoding ASCII }
   # Windows acilinca gizlice baslat
   $vbs = 'Set s=CreateObject("WScript.Shell")' + "`r`n" + 's.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + $KENDI + '""", 0, False'
@@ -90,7 +93,7 @@ if ($Kur) {
   Gunluk ('kuruldu ' + $id)
   $pk = (Get-Content (Join-Path $D 'pin.txt') | Select-Object -First 1).Trim()
   Write-Host ''; Write-Host ('  Kurulum tamam. Bu tahtanin kimligi: ' + $id)
-  Write-Host ('  ACIL SIFRE: ' + $pk + $(if ($pinYeni) { '   <-- rastgele uretildi, BUNU NOT ALIN' } else { '' })); Write-Host '  Tahta simdi kilitlenecek. Acmak icin ekrandaki QR kodu telefonla okutun.'; Write-Host ''
+  Write-Host ('  CIKIS SIFRESI: ' + $pk + '   (X dugmesi icin)'); Write-Host '  Tahta simdi kilitlenecek. Acmak icin ekrandaki QR kodu telefonla okutun.'; Write-Host ''
   exit
 }
 
