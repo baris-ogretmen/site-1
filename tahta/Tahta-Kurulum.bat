@@ -210,8 +210,8 @@ while ($true) {
   }
 
   $t = [TK]::Baslik($hw)
-  # Yerel kilit ekranindayken dakikada bir internete bak; gelince gercek kilit ekranina don
-  if ($durum -eq 'KILIT' -and $yedekKip -and ((Get-Date) - $sonKontrol).TotalSeconds -gt 60) { $sonKontrol = Get-Date; if (Cevrimici) { $yedekKip = $false; Gec 'KILIT'; continue } }
+  # Yerel kilit ekranindayken 15 sn'de bir internete bak (sabah Wi-Fi gec baglanir); gelince gercek kilit ekranina don
+  if ($durum -eq 'KILIT' -and $yedekKip -and ((Get-Date) - $sonKontrol).TotalSeconds -gt 15) { $sonKontrol = Get-Date; if (Cevrimici) { $yedekKip = $false; Gec 'KILIT'; continue } }
   # Sayfa baska yere gittiyse (baslikta TK| yok) 10 sn sonra kilit sayfasini yeniden ac
   if ($t -notlike '*TK|*') { if (((Get-Date) - $basla).TotalSeconds -gt 10) { Gec $durum } ; continue }
   if ($durum -eq 'KILIT') {
