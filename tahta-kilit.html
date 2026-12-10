@@ -30,14 +30,16 @@
         // Hangi sınıftayız? URL'den alıyoruz, yoksa varsayılan Sinif_1
         const urlParams = new URLSearchParams(window.location.search);
         // Sürüm 2: tahta adını bir kez ?sinif=... ile ver, bu tahta onu hatırlar
-        const sinifId = urlParams.get('sinif') || (function(){ try { return localStorage.getItem('tk_tahta'); } catch(e) { return null; } })() || 'Sinif_1';
+        // Sürüm 3: ad verilmezse tahta kendine benzersiz kimlik üretir (Tahta-XXXX); her tahtada aynı dosya
+        const sinifId = urlParams.get('sinif') || (function(){ try { return localStorage.getItem('tk_tahta'); } catch(e) { return null; } })() || ('Tahta-' + Array.from({length:4}, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*31)]).join(''));
+        window.tkMod = urlParams.get('mod') || ''; // kiosk | dinle | goster (Tahta Kilidi ajanı)
         try { localStorage.setItem('tk_tahta', sinifId); } catch(e) {}
         window.tkSinif = sinifId; window.tkDB = db;
         
         document.getElementById('sinifIsmi').innerText = sinifId.replace('_', ' ');
 
         // QR Kodun içine öğretmen telefonunda açılacak kumanda linkini koyuyoruz
-        const kumandaLink = `https://baris-ogretmen.github.io/site-1/kumanda.html?sinif=${sinifId}`;
+        const kumandaLink = `https://baris-ogretmen.github.io/site-1/kumanda.html?sinif=${sinifId}&ac=1`; // Sürüm 3: okutunca kendiliğinden açar
         document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(kumandaLink)}&bgcolor=1e293b&color=38bdf8`;
 
         // Sisteme Anonim Giriş ve Dinleme
@@ -47,7 +49,9 @@
             onSnapshot(doc(db, 'smartboards', sinifId + '__resim'), (s) => { try { if (window.tkResim) window.tkResim(s.exists() ? s.data() : null); } catch(e) {} });
             
             // Tahta ilk açıldığında kendini KİLİTLİ moduna alsın
-            setDoc(tahtaRef, { isLocked: true, lastUpdate: new Date().toISOString() }, { merge: true });
+            // (Sürüm 3: ajanın gizli dinleyici penceresi ve fotoğraf gösterici kilitlemez; acil şifreyle açılınca kilidi açar)
+            if (window.tkMod === 'dinle' && urlParams.get('ac') === '1') setDoc(tahtaRef, { isLocked: false, lastUpdate: new Date().toISOString() }, { merge: true });
+            else if (window.tkMod !== 'dinle' && window.tkMod !== 'goster') setDoc(tahtaRef, { isLocked: true, lastUpdate: new Date().toISOString() }, { merge: true });
 
             // Veritabanını canlı dinliyoruz (Kumandadan gelen komutları yakalamak için)
             onSnapshot(tahtaRef, (docSnap) => {
@@ -69,10 +73,14 @@
             
             // 15 saniye sonra tahtayı otomatik kilitleme sistemi (İsteğe bağlı güvenlik)
             // Süreyi artırmak istersen 15000 yerine 600000 (10 dk) yazabilirsin.
-            setTimeout(() => {
+            // Sürüm 3: ajan modunda süre ?sure= dakika (varsayılan 45); her yeni komutta süre baştan başlar
+            if (window.tkMod === 'goster') return;
+            const kilitMs = window.tkMod === 'dinle' ? (parseInt(urlParams.get('sure')) || 45) * 60000 : 600000;
+            clearTimeout(window.tkKilitT);
+            window.tkKilitT = setTimeout(() => {
                 const tahtaRef = doc(db, 'smartboards', sinifId);
                 setDoc(tahtaRef, { isLocked: true }, { merge: true });
-            }, 600000); 
+            }, kilitMs); 
         }
 
         function lockBoard() {
@@ -179,6 +187,9 @@
   #tk-ipucu{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,23,42,.85);color:#fff;font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:12px;display:none}
   #tk-ad{margin-top:14px;color:#94a3b8;font:600 13px system-ui,sans-serif;text-align:center}
   #tk-ad b{color:#38bdf8}
+  html.tk-kiosk #bo-don, html.tk-dinle #bo-don{display:none!important}
+  html.tk-kiosk #desktopScreen button{display:none}
+  html.tk-goster #lockScreen{display:none!important}
 </style>
 <div id="tk-gos" aria-live="polite">
   <div id="tk-ust">
@@ -198,6 +209,11 @@
   var gos=document.getElementById('tk-gos'), ifr=document.getElementById('tk-if'), img=document.getElementById('tk-img'),
       bas=document.getElementById('tk-bas'), ipucu=document.getElementById('tk-ipucu'), not=document.getElementById('tk-not');
   var simdiki=null, bekleyenResim=null, sonResim=null, ipT=null;
+  // Sürüm 3 · Tahta Kilidi ajanı ile konuşma: pencere başlığı (ajan başlığı okur, ağ kullanmaz)
+  var mod=new URLSearchParams(location.search).get('mod')||'';
+  if(mod){ document.documentElement.classList.add('tk-'+mod); }
+  if(mod==='kiosk') document.title='TK|K-BEKLE';
+  if(mod==='dinle') document.title='TK|D-DINLE';
   function al(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function koy(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
@@ -205,7 +221,7 @@
   function adGoster(){
     var kutu=document.getElementById('sinifIsmi'); if(!kutu||document.getElementById('tk-ad'))return;
     var d=document.createElement('div'); d.id='tk-ad';
-    d.innerHTML='Bu tahtanın adı: <b>'+String(window.tkSinif||'Sinif_1').replace(/[<>&]/g,'')+'</b> · telefon bir kez okutunca tahtayı hatırlar';
+    d.innerHTML='Tahta: <b>'+String(window.tkSinif||'').replace(/[<>&]/g,'')+'</b> · QR\'ı okutun → tahta açılır · çıkarken telefondan <b>Kilitle</b>';
     kutu.parentNode.parentNode.appendChild(d);
   }
 
@@ -257,6 +273,17 @@
   // Kilit belgesinden gelen komut (tahta-kilit modülü her değişiklikte çağırır)
   window.tkGelen=function(data){
     adGoster();
+    if(mod==='kiosk'){ document.title = data&&data.isLocked===false ? 'TK|K-ACIK' : 'TK|K-BEKLE'; return; }
+    if(mod==='dinle'){
+      if(!data||data.isLocked!==false){ document.title='TK|D-KILIT'; return; }
+      var y=data.gonder;
+      if(y&&y.id&&/^[A-Za-z0-9]+$/.test(y.id)&&y.tur!=='kapat'&&(!y.zaman||Math.abs(Date.now()-y.zaman)<60*60*1000)){
+        if(y.tur==='resim') document.title='TK|D-GIT|'+y.id+'|RESIM';
+        else if(/^https?:\/\//i.test(String(y.url||''))) document.title='TK|D-GIT|'+y.id+'|'+String(y.url).replace(/\s/g,'%20').replace(/\|/g,'%7C');
+        else document.title='TK|D-DINLE';
+      } else document.title='TK|D-DINLE';
+      return;
+    }
     var g=data&&data.gonder; if(!g||!g.id) return;
     if(simdiki && simdiki.id===g.id) return;
     if(g.tur==='kapat'){ kapat(false); return; }
@@ -270,6 +297,18 @@
     if(simdiki && simdiki.tur==='resim' && (simdiki.rid||simdiki.id)===r.id){ img.src=r.veri; bekleyenResim=null; }
   };
   setTimeout(adGoster,1500);
+  // Kiosk: acil çıkış = acil şifre (şifre bu sayfada değil, tahtadaki ajanda; internet yokken de açar)
+  if(mod==='kiosk'){
+    var pinSor=function(){
+      var p=prompt('Acil açma şifresi (internet yokken tahtayı açar):','');
+      if(!p) return; p=String(p).replace(/\D/g,'').slice(0,8);
+      document.title='TK|K-PIN|'+p; setTimeout(function(){ document.title='TK|K-BEKLE'; },3000);
+    };
+    // 5 dokunuş sayacı burada: Firebase yüklenemese de çalışır
+    var logo=document.querySelector('[onclick="gizliCikisTetikle()"]'), sayi=0, sT;
+    if(logo){ logo.removeAttribute('onclick'); logo.addEventListener('click',function(){ sayi++; clearTimeout(sT); sT=setTimeout(function(){sayi=0},2000); if(sayi>=5){ sayi=0; pinSor(); } }); }
+    document.addEventListener('DOMContentLoaded',function(){ window.acilCikis=pinSor; });
+  }
 })();
 </script>
 <!-- ===== /Tahta Kumandası Sürüm 2 ===== -->
