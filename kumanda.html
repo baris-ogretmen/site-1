@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kumanda"><link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>Değişim Koleji - Tahta Kumandası</title><meta name="description" content="Değişim Koleji - Tahta Kumandası — Barış Öğretmen&#x27;in tarayıcıda ücretsiz çalışan eğitsel çalışması. baris-ogretmen.github.io/site-1"><meta property="og:title" content="Değişim Koleji - Tahta Kumandası"><meta property="og:description" content="Değişim Koleji - Tahta Kumandası — Barış Öğretmen&#x27;in tarayıcıda ücretsiz çalışan eğitsel çalışması. baris-ogretmen.github.io/site-1"><meta property="og:url" content="https://baris-ogretmen.github.io/site-1/kumanda.html"><meta property="og:type" content="website">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -25,15 +26,20 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        window.tkFB = { db, doc, setDoc }; // Sürüm 2: tahtaya gönderme bloğu kullanır
 
         // QR koddan gelen sınıf bilgisini alıyoruz
         const urlParams = new URLSearchParams(window.location.search);
-        const sinifId = urlParams.get('sinif') || 'Sinif_1';
+        // Sürüm 2: QR'dan gelen tahta ya da bu telefonda son seçilen tahta
+        let sinifId = urlParams.get('sinif') || (function(){ try { return JSON.parse(localStorage.getItem('tk_secili')); } catch(e) { return null; } })() || 'Sinif_1';
+        window.tkAktifId = sinifId;
+        window.tkSec = function(id) { sinifId = id; window.tkAktifId = id; document.getElementById('sinifLabel').innerText = id.replace(/_/g, ' '); };
         
         document.getElementById('sinifLabel').innerText = sinifId.replace('_', ' ');
 
         // Anonim Giriş
         signInAnonymously(auth).then(() => {
+            window.tkHazir = true;
             document.getElementById('status').innerText = "Bağlantı Hazır. Kilidi Açabilirsiniz.";
             document.getElementById('status').classList.replace('text-yellow-500', 'text-green-500');
             document.getElementById('unlockBtn').disabled = false;
@@ -99,6 +105,238 @@
             </button>
         </div>
     </div>
+
+<!-- ===== Tahta Kumandası Sürüm 2 · TAHTAYA GÖNDER (telefon tarafı) ===== -->
+<style id="tk2-css">
+  .tk-kart{background:#fff;width:100%;max-width:24rem;border-radius:1.5rem;box-shadow:0 10px 25px rgba(15,23,42,.08);border:1px solid #e2e8f0;padding:18px;margin-top:16px;font-family:system-ui,-apple-system,sans-serif}
+  .tk-baslik{font-weight:900;font-size:15px;color:#0f172a;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .tk-baslik .tk-sag{margin-left:auto;font-size:12px;font-weight:700;color:#64748b;background:none;border:0;cursor:pointer}
+  .tk-cipler{display:flex;flex-wrap:wrap;gap:8px}
+  .tk-cip{border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;cursor:pointer;position:relative}
+  .tk-cip.sec{background:#0f172a;border-color:#0f172a;color:#fff}
+  .tk-cip.ekle{border-style:dashed;color:#4f46e5;border-color:#a5b4fc;background:#eef2ff}
+  .tk-cip .tk-sil{display:none;position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;font-size:13px;line-height:22px;text-align:center}
+  .tk-duzen .tk-cip .tk-sil{display:block}
+  .tk-buyuk{width:100%;border:0;border-radius:16px;padding:16px;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 8px 18px rgba(22,163,74,.3);cursor:pointer}
+  .tk-buyuk:active,.tk-btn:active,.tk-cip:active{transform:scale(.97)}
+  .tk-satir{display:flex;gap:8px;margin-top:10px}
+  .tk-girdi{flex:1;min-width:0;border:2px solid #cbd5e1;border-radius:12px;padding:12px;font-size:16px}
+  .tk-btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:15px;cursor:pointer;background:#4f46e5;color:#fff}
+  .tk-ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .tk-ikili .tk-btn{background:#f1f5f9;color:#0f172a;border:2px solid #e2e8f0;padding:14px 8px}
+  .tk-ikili .tk-btn.kirmizi{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+  .tk-durum{font-size:13px;font-weight:700;margin-top:10px;min-height:18px;text-align:center}
+  .tk-son{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .tk-son button{text-align:left;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .tk-kucuk{font-size:12px;color:#64748b;line-height:1.5}
+  .tk-kopya{display:flex;gap:6px;margin:6px 0 10px}
+  .tk-kopya input{flex:1;min-width:0;font:600 12px ui-monospace,monospace;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a}
+  .tk-kopya button{border:0;border-radius:8px;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:0 10px;cursor:pointer}
+  #tk-liste{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center}
+  #tk-liste.acik{display:flex}
+  #tk-liste .tk-pan{background:#fff;width:100%;max-width:28rem;max-height:86vh;border-radius:22px 22px 0 0;padding:14px;display:flex;flex-direction:column;font-family:system-ui,sans-serif}
+  #tk-sonuc{overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:6px;padding-bottom:env(safe-area-inset-bottom)}
+  #tk-sonuc button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px;cursor:pointer}
+  #tk-sonuc img{width:54px;height:40px;object-fit:cover;border-radius:8px;background:#e2e8f0;flex:0 0 auto}
+  #tk-sonuc b{font-size:14px;color:#0f172a;display:block}
+  #tk-sonuc small{font-size:11px;color:#64748b}
+  details.tk-kurulum summary{cursor:pointer;font-weight:900;font-size:14px;color:#334155;list-style:none}
+  details.tk-kurulum summary::-webkit-details-marker{display:none}
+</style>
+
+<div class="tk-kart" id="tk-tahtalar">
+  <div class="tk-baslik">📺 Hangi tahta? <button class="tk-sag" id="tk-duzenle" type="button">Düzenle</button></div>
+  <div class="tk-cipler" id="tk-cipler"></div>
+</div>
+
+<div class="tk-kart" id="tk-gonder">
+  <div class="tk-baslik">📲 Tahtaya gönder <span class="tk-sag" id="tk-hedef" style="cursor:default"></span></div>
+  <button class="tk-buyuk" id="tk-pano" type="button">📋 Kopyaladığım bağlantıyı gönder</button>
+  <div class="tk-satir">
+    <input class="tk-girdi" id="tk-url" type="url" inputmode="url" placeholder="ya da bağlantıyı buraya yapıştır" autocomplete="off">
+    <button class="tk-btn" id="tk-git" type="button">Gönder</button>
+  </div>
+  <div class="tk-ikili">
+    <button class="tk-btn" id="tk-site" type="button">📚 Sitemden seç</button>
+    <button class="tk-btn" id="tk-foto" type="button">🖼️ Fotoğraf</button>
+    <button class="tk-btn" id="tk-tekrar" type="button">🔁 Sonuncuyu yeniden</button>
+    <button class="tk-btn kirmizi" id="tk-ekrankapat" type="button">✕ Tahtada kapat</button>
+  </div>
+  <input type="file" id="tk-dosya" accept="image/*" hidden>
+  <div class="tk-durum" id="tk-durum"></div>
+  <div class="tk-son" id="tk-son"></div>
+</div>
+
+<div class="tk-kart">
+  <details class="tk-kurulum">
+    <summary>⚙️ Kurulum — her tahtada yalnız bir kez</summary>
+    <p class="tk-kucuk" style="margin-top:8px">1) Tahtanın tarayıcısında aşağıdaki adresi aç ve <b>açılış sayfası</b> yap (Chrome → Ayarlar → Başlangıçta → Belirli bir sayfayı aç). Tahta her açılışta kendisi gelir.</p>
+    <div id="tk-adresler"></div>
+    <p class="tk-kucuk">2) Telefonla tahtadaki QR'ı <b>bir kez</b> okut → tahta yukarıdaki listeye eklenir. Sonra QR gerekmez; listeden seçip gönderirsin.</p>
+    <p class="tk-kucuk">3) Bu sayfayı telefonda <b>Ana Ekrana Ekle</b> (Chrome/Safari paylaş menüsü). Kumanda uygulama gibi tek dokunuşla açılır.</p>
+    <p class="tk-kucuk">Yeni tahta: yukarıdaki <b>＋ Tahta ekle</b> ile ad ver (ör. Bilisim, Anaokulu_A), sonra o tahtada kendi adresini aç.</p>
+  </details>
+</div>
+
+<div id="tk-liste" role="dialog" aria-label="Sitemden seç">
+  <div class="tk-pan">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="tk-girdi" id="tk-ara" type="search" placeholder="Çalışma ara (ör. satranç, robot)">
+      <button class="tk-btn" id="tk-liste-kapat" type="button" style="background:#e2e8f0;color:#0f172a">Kapat</button>
+    </div>
+    <div id="tk-sonuc"><div class="tk-kucuk">Yükleniyor…</div></div>
+  </div>
+</div>
+
+<script id="tk2">
+(function(){
+  var SITE='https://baris-ogretmen.github.io/site-1/';
+  var $=function(i){return document.getElementById(i)};
+  function al(k,v){try{var x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch(e){return v}}
+  function koy(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function temizAd(s){return String(s||'').trim().replace(/[İı]/g,function(c){return c==='İ'?'I':'i'}).replace(/[ğĞ]/g,'g').replace(/[üÜ]/g,'u').replace(/[şŞ]/g,'s').replace(/[öÖ]/g,'o').replace(/[çÇ]/g,'c').replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)}
+  var adlar=al('tk_adlar',{})||{};
+  function goster(id){return adlar[id]||String(id).replace(/_/g,' ')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  // Kayıtlı tahtalar: QR ile gelen tahta listeye kendiliğinden eklenir
+  var tahtalar=al('tk_tahtalar',[]); if(!Array.isArray(tahtalar)) tahtalar=[];
+  var urlSinif=new URLSearchParams(location.search).get('sinif');
+  var aktif=window.tkAktifId||urlSinif||al('tk_secili',null)||'Sinif_1';
+  function ekle(id){ if(id && tahtalar.indexOf(id)<0){ tahtalar.push(id); koy('tk_tahtalar',tahtalar); } }
+  ekle(aktif);
+  function sec(id){
+    aktif=id; koy('tk_secili',id); ekle(id);
+    if(window.tkSec) window.tkSec(id);
+    var l=document.getElementById('sinifLabel'); if(l) l.innerText=goster(id);
+    ciz();
+  }
+  function ciz(){
+    var h='';
+    tahtalar.forEach(function(t){ h+='<button type="button" class="tk-cip'+(t===aktif?' sec':'')+'" data-t="'+esc(t)+'">'+(t===aktif?'✓ ':'')+esc(goster(t))+'<span class="tk-sil" data-sil="'+esc(t)+'">✕</span></button>'; });
+    h+='<button type="button" class="tk-cip ekle" id="tk-yeni">＋ Tahta ekle</button>';
+    $('tk-cipler').innerHTML=h;
+    $('tk-hedef').textContent='→ '+goster(aktif);
+    var a='';
+    tahtalar.forEach(function(t){ var u=SITE+'tahta-kilit.html?sinif='+encodeURIComponent(t);
+      a+='<div class="tk-kucuk" style="font-weight:800;color:#0f172a">'+esc(goster(t))+'</div><div class="tk-kopya"><input readonly value="'+esc(u)+'"><button type="button" data-kop="'+esc(u)+'">Kopyala</button></div>'; });
+    $('tk-adresler').innerHTML=a;
+  }
+  $('tk-cipler').addEventListener('click',function(e){
+    var s=e.target.closest('[data-sil]');
+    if(s){ e.stopPropagation(); var id=s.getAttribute('data-sil');
+      if(tahtalar.length<2){ durum('Son tahta silinemez.','#b91c1c'); return; }
+      if(confirm(goster(id)+' bu telefondaki listeden çıkarılsın mı? (Tahtanın kendisine bir şey olmaz.)')){
+        tahtalar=tahtalar.filter(function(x){return x!==id}); koy('tk_tahtalar',tahtalar);
+        if(aktif===id) sec(tahtalar[0]); else ciz(); }
+      return; }
+    if(e.target.closest('#tk-yeni')){
+      var yaz=String(prompt('Tahtaya bir ad ver (ör. Bilişim, Anaokulu A, 3-B Sınıfı):','')||'').trim().slice(0,40), ad=temizAd(yaz);
+      if(ad){ if(yaz && yaz!==ad){ adlar[ad]=yaz; koy('tk_adlar',adlar); } sec(ad); } return; }
+    var c=e.target.closest('[data-t]'); if(c) sec(c.getAttribute('data-t'));
+  });
+  $('tk-duzenle').onclick=function(){ var k=$('tk-tahtalar'); k.classList.toggle('tk-duzen'); this.textContent=k.classList.contains('tk-duzen')?'Bitti':'Düzenle'; };
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-kop]'); if(!b)return;
+    var u=b.getAttribute('data-kop'); (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='✓'},function(){var i=b.previousElementSibling;i.select();try{document.execCommand('copy');b.textContent='✓'}catch(x){}}); });
+
+  function durum(t,renk){ var d=$('tk-durum'); d.textContent=t; d.style.color=renk||'#334155'; }
+  function hazir(){ return new Promise(function(ok,red){ var n=0; (function bak(){ if(window.tkFB&&window.tkHazir) return ok(window.tkFB); if(++n>60) return red(new Error('Bağlantı yok')); setTimeout(bak,250); })(); }); }
+
+  // Bağlantı tahtada açılabilir mi? (http/https; "www." ile yazılanı tamamla)
+  function urlBul(s){
+    s=String(s||'').trim(); if(!s) return null;
+    var m=s.match(/https?:\/\/[^\s"'<>]+/i); if(m) s=m[0];
+    else if(/^(www\.|[a-z0-9-]+\.[a-z]{2,}\/)/i.test(s)) s='https://'+s;
+    else if(/^[^\s]+\.html?(\?.*)?$/i.test(s)) s=SITE+s;
+    try{ var u=new URL(s); return /^https?:$/.test(u.protocol)?u.href:null; }catch(e){ return null; }
+  }
+  function gonder(g){
+    g.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); g.zaman=Date.now();
+    durum('Gönderiliyor → '+goster(aktif)+' …','#4f46e5');
+    return hazir().then(function(f){
+      var ref=f.doc(f.db,'smartboards',aktif);
+      return f.setDoc(ref,{isLocked:false,lastUpdate:new Date().toISOString(),gonder:g},{merge:true});
+    }).then(function(){
+      durum('✅ Gönderildi: '+goster(aktif)+' tahtasında açılıyor','#15803d');
+      if(navigator.vibrate) navigator.vibrate(40);
+      if(g.tur==='link'){ var s=al('tk_son',[]).filter(function(x){return x.url!==g.url}); s.unshift({url:g.url,baslik:g.baslik||''}); koy('tk_son',s.slice(0,8)); sonCiz(); }
+    }).catch(function(e){ durum('⚠️ Gönderilemedi: internet bağlantısını kontrol et ('+(e&&e.message||e)+')','#b91c1c'); });
+  }
+  function linkGonder(ham,baslik){
+    var u=urlBul(ham); if(!u){ durum('Bu bir bağlantı gibi görünmüyor. https:// ile başlayan adres yapıştır.','#b91c1c'); return; }
+    if(!baslik){ try{ var x=new URL(u); baslik=x.hostname.replace(/^www\./,'')+(x.pathname.length>1?decodeURIComponent(x.pathname).replace(/\.html?$/,'').split('/').pop().replace(/[-_]/g,' ').replace(/^/,' · '):''); }catch(e){} }
+    $('tk-url').value=u; gonder({tur:'link',url:u,baslik:baslik||u});
+  }
+  $('tk-git').onclick=function(){ linkGonder($('tk-url').value); };
+  $('tk-url').addEventListener('keydown',function(e){ if(e.key==='Enter') linkGonder(this.value); });
+  $('tk-pano').onclick=function(){
+    if(!navigator.clipboard||!navigator.clipboard.readText){ $('tk-url').focus(); durum('Bu tarayıcı panoyu okutmuyor: kutuya uzun bas → Yapıştır → Gönder.'); return; }
+    navigator.clipboard.readText().then(function(t){ if(!urlBul(t)){ durum('Panoda bağlantı yok. Önce bir bağlantı kopyala.','#b91c1c'); return; } linkGonder(t); },
+      function(){ $('tk-url').focus(); durum('Pano izni verilmedi: kutuya uzun bas → Yapıştır → Gönder.'); });
+  };
+  $('tk-tekrar').onclick=function(){ var s=al('tk_son',[]); if(!s.length){ durum('Henüz gönderilen yok.'); return; } linkGonder(s[0].url,s[0].baslik); };
+  $('tk-ekrankapat').onclick=function(){ gonder({tur:'kapat'}).then(function(){ durum('Tahtadaki içerik kapatıldı.','#15803d'); }); };
+  function sonCiz(){
+    var s=al('tk_son',[]); var h=s.length?'<div class="tk-kucuk" style="font-weight:800">Son gönderilenler (dokun → yeniden gönder)</div>':'';
+    s.forEach(function(x,i){ h+='<button type="button" data-son="'+i+'">↻ '+esc(x.baslik||x.url)+'</button>'; });
+    $('tk-son').innerHTML=h;
+  }
+  $('tk-son').addEventListener('click',function(e){ var b=e.target.closest('[data-son]'); if(!b)return; var x=al('tk_son',[])[+b.getAttribute('data-son')]; if(x) linkGonder(x.url,x.baslik); });
+
+  // Fotoğraf: telefonda küçültülür (tahtada net, bulutta hafif), ayrı belgeye yazılır
+  $('tk-foto').onclick=function(){ $('tk-dosya').click(); };
+  $('tk-dosya').onchange=function(){
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    durum('Fotoğraf hazırlanıyor…','#4f46e5');
+    var r=new FileReader(); r.onload=function(){ var im=new Image(); im.onload=function(){
+      var kenar=1600, q=.8, veri;
+      for(var i=0;i<6;i++){ var k=Math.min(1,kenar/Math.max(im.width,im.height)); var c=document.createElement('canvas');
+        c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        veri=c.toDataURL('image/jpeg',q); if(veri.length<700000) break; kenar=Math.round(kenar*.8); q=Math.max(.55,q-.07); }
+      var id=Date.now().toString(36)+'r';
+      hazir().then(function(fb){ return fb.setDoc(fb.doc(fb.db,'smartboards',aktif+'__resim'),{id:id,veri:veri,zaman:Date.now()}); })
+        .then(function(){ return gonder({tur:'resim',baslik:'Fotoğraf',rid:id}); })
+        .catch(function(e){ durum('⚠️ Fotoğraf gönderilemedi ('+(e&&e.message||e)+')','#b91c1c'); });
+    }; im.onerror=function(){ durum('Bu dosya açılamadı.','#b91c1c'); }; im.src=r.result; }; r.readAsDataURL(f);
+  };
+
+  // Sitemden seç: sitenin içerik yedeğinden (veri/icerik-yedek.json) ara
+  var liste=null;
+  function listeYukle(){
+    if(liste) return Promise.resolve(liste);
+    return fetch(SITE+'veri/icerik-yedek.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(d){
+      var out=[], gor={};
+      ['projeler','videolar','kitaplar','kaynaklar'].forEach(function(k){ var o=d[k]||{}; Object.keys(o).forEach(function(id){ var x=o[id]||{};
+        if(x.arsivlendi||!x.link||!x.baslik) return; var u=urlBul(x.link); if(!u||gor[u]) return; gor[u]=1;
+        var kap=x.kapak?(/^https?:/.test(x.kapak)?x.kapak:SITE+x.kapak):'';
+        var t=x.tarih&&(x.tarih.seconds||x.tarih._seconds)||0; if(!t&&typeof x.tarih==='string') t=Date.parse(x.tarih)/1000||0;
+        out.push({u:u,b:String(x.baslik),k:kap,c:(x.kategoriler||[x.kategori||'']).join(' · '),t:t}); }); });
+      out.sort(function(a,b){return b.t-a.t}); liste=out; return out; });
+  }
+  function kucuk(s){return String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i')}
+  function araCiz(){
+    var q=kucuk($('tk-ara').value), h='', n=0;
+    (liste||[]).forEach(function(x,i){ if(n>=60) return; if(q && kucuk(x.b+' '+x.c).indexOf(q)<0) return; n++;
+      h+='<button type="button" data-i="'+i+'">'+(x.k?'<img loading="lazy" src="'+esc(x.k)+'" alt="">':'<img alt="">')+'<span><b>'+esc(x.b)+'</b><small>'+esc(x.c)+'</small></span></button>'; });
+    $('tk-sonuc').innerHTML=h||'<div class="tk-kucuk">Bulunamadı.</div>';
+  }
+  $('tk-site').onclick=function(){ $('tk-liste').classList.add('acik'); listeYukle().then(araCiz,function(){ $('tk-sonuc').innerHTML='<div class="tk-kucuk">Liste yüklenemedi. İnterneti kontrol et.</div>'; }); };
+  $('tk-ara').addEventListener('input',araCiz);
+  $('tk-liste-kapat').onclick=function(){ $('tk-liste').classList.remove('acik'); };
+  $('tk-liste').addEventListener('click',function(e){ if(e.target===this) this.classList.remove('acik'); });
+  $('tk-sonuc').addEventListener('click',function(e){ var b=e.target.closest('[data-i]'); if(!b)return; var x=liste[+b.getAttribute('data-i')]; $('tk-liste').classList.remove('acik'); linkGonder(x.u,x.b); });
+
+  // Başka uygulamadan gelen bağlantı: kumanda.html?gonder=ADRES (iPhone Kestirmeler / paylaş menüsü)
+  var gelen=new URLSearchParams(location.search).get('gonder');
+  if(gelen){ $('tk-url').value=gelen; durum('Gelen bağlantı hazır → '+goster(aktif)+'. Göndermek için “Gönder”e dokun.','#4f46e5'); }
+
+  // Kartları düzenle: tahta seçimi en üstte, kilit kartının üstünde
+  var kilitKart=document.querySelector('body > .bg-white'); if(kilitKart){ kilitKart.parentNode.insertBefore($('tk-tahtalar'),kilitKart); kilitKart.style.marginTop='16px'; }
+  ciz(); sonCiz(); sec(aktif);
+  document.addEventListener('DOMContentLoaded',function(){ var l=document.getElementById('sinifLabel'); if(l) l.innerText=goster(aktif); l&&l.setAttribute('lang','tr'); });
+})();
+</script>
+<!-- ===== /Tahta Kumandası Sürüm 2 ===== -->
 
 <script id="bo-siteye-don">/* Barış Öğretmen · her çalışmadan siteye dönüş düğmesi */(function(){try{if(window.top!==window||document.getElementById('bo-don'))return;var S='https://baris-ogretmen.github.io/site-1/';function kur(){if(document.getElementById('bo-don'))return;var b=document.createElement('a');b.id='bo-don';b.href=S;b.textContent='🏠 Site';b.title='Barış Öğretmen sitesine dön (sürükleyerek taşıyabilirsin)';b.setAttribute('aria-label','Siteye dön');var p=null;try{p=JSON.parse(localStorage.getItem('bo_don_pos'))}catch(e){}b.style.cssText='position:fixed;z-index:2147483000;background:rgba(15,23,42,.72);color:#fff;font:700 14px/1 system-ui,-apple-system,sans-serif;padding:10px 13px;border-radius:999px;text-decoration:none;opacity:.6;box-shadow:0 2px 8px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;'+(p?'left:'+p[0]+'px;top:'+p[1]+'px;':'left:8px;bottom:calc(8px + env(safe-area-inset-bottom));');var sx,sy,ox,oy,tas=false,bas=false;b.addEventListener('pointerdown',function(e){bas=true;tas=false;sx=e.clientX;sy=e.clientY;var r=b.getBoundingClientRect();ox=r.left;oy=r.top;try{b.setPointerCapture(e.pointerId)}catch(x){}});b.addEventListener('pointermove',function(e){if(!bas)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!tas&&Math.hypot(dx,dy)>8)tas=true;if(tas){var x=Math.max(0,Math.min(innerWidth-b.offsetWidth,ox+dx)),y=Math.max(0,Math.min(innerHeight-b.offsetHeight,oy+dy));b.style.left=x+'px';b.style.top=y+'px';b.style.bottom='auto';}});b.addEventListener('pointerup',function(){bas=false;if(tas){var r=b.getBoundingClientRect();try{localStorage.setItem('bo_don_pos',JSON.stringify([Math.round(r.left),Math.round(r.top)]))}catch(x){}}});b.addEventListener('click',function(e){if(tas){e.preventDefault();tas=false;return}try{if(document.referrer.indexOf('baris-ogretmen.github.io/site-1')>-1&&history.length>1){e.preventDefault();history.back();setTimeout(function(){location.href=S},700)}}catch(x){}});b.onmouseenter=function(){b.style.opacity='1'};b.onmouseleave=function(){b.style.opacity='.6'};(document.body||document.documentElement).appendChild(b)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kur);else kur();setInterval(kur,1500)}catch(e){}})();</script>
 </body>
