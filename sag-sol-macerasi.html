@@ -478,6 +478,85 @@ body.cocuk-boyu #start-screen,body.cocuk-boyu #game-over-screen{align-items:flex
         });
 
     </script>
+<script id="ssm-bolumler">
+/* ===== Bölümler: 1) Sağ–Sol (aynen) · 2) İleri (yukarı)–Geri (aşağı) · 3) Hepsi — Tale-Bot renkleri ===== */
+(function(){
+const MODS={lr:{n:'1. Bölüm',t:'Sağ – Sol',s:['left','right'],hs:'barisAkademiHighScore'},
+            ud:{n:'2. Bölüm',t:'İleri (yukarı) – Geri (aşağı)',s:['up','down'],hs:'barisAkademiHighScore_ud'},
+            all:{n:'3. Bölüm',t:'Hepsi bir arada',s:['left','right','up','down'],hs:'barisAkademiHighScore_all'}};
+const POS={left:[25,40],right:[75,40],up:[50,16],down:[50,74]};
+const AD={left:'SOL',right:'SAĞ',up:'İLERİ (yukarı)',down:'GERİ (aşağı)'};
+let mode=localStorage.getItem('ssm_bolum')||'lr';if(!MODS[mode])mode='lr';
+const st=document.createElement('style');st.textContent=`
+#ssmBol{display:grid;gap:8px;margin:0 0 14px}#ssmBol button{border:0;border-radius:16px;padding:10px 12px;font:700 18px Fredoka,sans-serif;text-align:left;background:#f1f5f9;color:#334155;display:flex;gap:10px;align-items:center;cursor:pointer}
+#ssmBol button.on{background:#4f46e5;color:#fff;box-shadow:0 4px 0 #3730a3}#ssmBol small{display:block;font-weight:600;opacity:.8;font-size:13px}
+#zone-ud,#zone-all{position:absolute;inset:0;display:none}
+#zone-ud{background:linear-gradient(#e8f7ec 0 50%,#fdecec 50% 100%)}#zone-ud:after{content:'';position:absolute;left:0;right:0;top:50%;border-top:4px dashed #cbd5e1}
+#zone-all{background:conic-gradient(from -45deg,#e8f7ec 0 90deg,#e3f0fc 90deg 180deg,#fdecec 180deg 270deg,#fef7dc 270deg 360deg)}
+.ssmLbl{position:absolute;font:700 clamp(14px,2.2vw,22px) Fredoka,sans-serif;color:#64748b;opacity:.75;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
+body.ssm-ud #zone-left,body.ssm-ud #zone-right,body.ssm-all #zone-left,body.ssm-all #zone-right{visibility:hidden}
+body.ssm-ud #zone-ud,body.ssm-all #zone-all{display:block}
+body.ssm-ud #bunny,body.ssm-all #bunny{bottom:auto;top:46%;transform:translate(-50%,-50%)}
+#ssmPad{display:none;max-width:42rem;margin:0 auto;gap:10px}
+body.ssm-ud #ssmPad{display:flex;height:6rem}body.ssm-all #ssmPad{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-rows:1fr 1fr;height:9.5rem}
+body.ssm-ud footer>div:first-child,body.ssm-all footer>div:first-child{display:none!important}
+#ssmPad button{flex:1;border:0;border-radius:18px;font:700 clamp(18px,3vw,30px) Fredoka,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .1s}
+#ssmPad button:active{transform:translateY(5px);box-shadow:none!important}
+.ssmL{background:#f2b705;color:#3b2a00;box-shadow:0 6px 0 #a87900}.ssmR{background:#1f86e0;color:#fff;box-shadow:0 6px 0 #145a99}
+.ssmU{background:#1f7a3a;color:#fff;box-shadow:0 6px 0 #10502a}.ssmD{background:#e0312f;color:#fff;box-shadow:0 6px 0 #9b1c1a}
+body.ssm-all .ssmL{grid-column:1;grid-row:1/3}body.ssm-all .ssmU{grid-column:2;grid-row:1}body.ssm-all .ssmD{grid-column:2;grid-row:2}body.ssm-all .ssmR{grid-column:3;grid-row:1/3}
+body.ssm-ud #ssmPad .ssmL,body.ssm-ud #ssmPad .ssmR{display:none}
+#ssmPad button.shake-anim{background:#94a3b8!important}
+#ssmBolTag{display:block;font-size:14px;color:#6366f1;font-weight:700}
+#ssmNext{margin-top:10px}
+`;document.head.appendChild(st);
+/* oyun alanı katmanları */
+const main=document.querySelector('main');
+main.insertAdjacentHTML('afterbegin',`<div id="zone-ud"><span class="ssmLbl" style="left:50%;top:6%">⬆️ İLERİ (yukarı)</span><span class="ssmLbl" style="left:50%;top:94%">⬇️ GERİ (aşağı)</span></div>
+<div id="zone-all"><span class="ssmLbl" style="left:50%;top:5%">⬆️ İLERİ (yukarı)</span><span class="ssmLbl" style="left:50%;top:95%">⬇️ GERİ (aşağı)</span><span class="ssmLbl" style="left:8%;top:50%">👈 SOL</span><span class="ssmLbl" style="left:92%;top:50%">SAĞ 👉</span></div>`);
+/* düğmeler */
+const foot=document.querySelector('footer');
+foot.insertAdjacentHTML('beforeend',`<div id="ssmPad">
+<button class="ssmL" data-s="left">👈 SOL</button><button class="ssmU" data-s="up">⬆️ İLERİ <small style="font-size:.6em">(yukarı)</small></button>
+<button class="ssmD" data-s="down">⬇️ GERİ <small style="font-size:.6em">(aşağı)</small></button><button class="ssmR" data-s="right">SAĞ 👉</button></div>`);
+const pad=document.getElementById('ssmPad');
+pad.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>handleInput(b.dataset.s)));
+/* başlangıç ekranında bölüm seçimi */
+const startBtn=document.querySelector('#start-screen button');
+startBtn.insertAdjacentHTML('beforebegin','<div id="ssmBol"></div>');
+const h2=document.querySelector('#start-screen h2');h2.insertAdjacentHTML('afterend','<span id="ssmBolTag"></span>');
+function drawBol(){document.getElementById('ssmBol').innerHTML=Object.entries(MODS).map(([k,m])=>`<button class="${k===mode?'on':''}" onclick="ssmSec('${k}')"><span style="font-size:28px">${k==='lr'?'↔️':k==='ud'?'↕️':'✳️'}</span><span>${m.n}: ${m.t}<small>Rekor: ${localStorage.getItem(m.hs)||0}</small></span></button>`).join('');
+  document.getElementById('ssmBolTag').textContent=MODS[mode].n+' · '+MODS[mode].t;
+  els.highScoreDisplay.textContent=localStorage.getItem(MODS[mode].hs)||0}
+function apply(){document.body.classList.remove('ssm-ud','ssm-all');if(mode!=='lr')document.body.classList.add('ssm-'+mode);
+  state.highScore=+(localStorage.getItem(MODS[mode].hs)||0);els.bunny.style.transform=mode==='lr'?'translateX(-50%)':'translate(-50%,-50%)'}
+window.ssmSec=function(k){mode=k;localStorage.setItem('ssm_bolum',k);apply();drawBol()};
+apply();drawBol();
+/* rekor bölüme göre: orijinal endGame barisAkademiHighScore'a yazar; diğer bölümlerde onu koru */
+const _end=endGame;endGame=function(){const keep=localStorage.getItem('barisAkademiHighScore');_end();
+  if(mode!=='lr'){if(keep==null)localStorage.removeItem('barisAkademiHighScore');else localStorage.setItem('barisAkademiHighScore',keep);localStorage.setItem(MODS[mode].hs,state.highScore)}
+  const go=document.querySelector('#game-over-screen h2');go.innerHTML='Süre Bitti!<span style="display:block;font-size:16px;color:#6366f1">'+MODS[mode].n+' · '+MODS[mode].t+'</span>';
+  let nx=document.getElementById('ssmNext');if(!nx){document.querySelector('#game-over-screen button').insertAdjacentHTML('afterend','<button id="ssmNext" class="w-full bg-green-500 text-white text-xl font-bold py-3 rounded-2xl shadow-[0_6px_0_rgb(21,128,61)]"></button><button id="ssmMenu" class="w-full mt-2 text-slate-500 font-bold py-2">☰ Bölüm seç</button>');nx=document.getElementById('ssmNext');
+    document.getElementById('ssmMenu').onclick=()=>{els.gameOverScreen.classList.add('hidden');drawBol();els.startScreen.style.display=''}}
+  const ks=Object.keys(MODS),ni=ks.indexOf(mode)+1;if(ni<ks.length){nx.style.display='';nx.textContent='Sonraki bölüm: '+MODS[ks[ni]].t+' ▶';nx.onclick=()=>{ssmSec(ks[ni]);startGame()}}else nx.style.display='none'};
+/* yeni öğe: bölümün yönlerinden biri */
+const _spawn=spawnItem;spawnItem=function(){if(mode==='lr')return _spawn();
+  els.targetContainer.innerHTML='';const S=MODS[mode].s;let s;do{s=S[Math.floor(Math.random()*S.length)]}while(S.length>2&&s===state.activeSide&&Math.random()<.5);state.activeSide=s;
+  const item=state.items[Math.floor(Math.random()*state.items.length)];const el=document.createElement('div');el.textContent=item;el.className='absolute text-7xl pop-anim drop-shadow-2xl filter';
+  el.style.left=POS[s][0]+'%';el.style.top=POS[s][1]+'%';el.style.transform='translate(-50%, -50%)';els.targetContainer.appendChild(el);
+  const ty=s==='up'?'-62%':s==='down'?'-38%':'-50%';els.bunny.style.transform=`translate(-50%,${ty}) scaleX(${s==='left'?-1:1})`};
+/* girdi: dört yön */
+const _in=handleInput;handleInput=function(side){if(mode==='lr'&&(side==='left'||side==='right'))return _in(side);if(!state.isActive)return;if(!MODS[mode].s.includes(side))return;
+  const P=POS[state.activeSide];
+  if(side===state.activeSide){const now=Date.now();state.combo=(now-state.lastAnswerTime<MAX_COMBO_TIME)?state.combo+1:1;state.lastAnswerTime=now;const pts=10+(state.combo>1?state.combo*2:0);state.score+=pts;updateUI(true);Sound.play('correct');ssmConfetti(P[0],P[1]);ssmFloat('+'+pts,P[0],P[1]);spawnItem()}
+  else{state.combo=0;state.score=Math.max(0,state.score-5);updateUI(false);Sound.play('wrong');const b=pad.querySelector(`[data-s="${side}"]`);if(b){b.classList.add('shake-anim');setTimeout(()=>b.classList.remove('shake-anim'),400)}const W=POS[side];ssmFloat('❌',W[0],W[1])}};
+function ssmFloat(t,x,y){const el=document.createElement('div');el.textContent=t;el.className='absolute text-4xl font-bold text-amber-500 z-50 transition-all duration-700 ease-out pointer-events-none';el.style.left=x+'%';el.style.top=(y-10)+'%';requestAnimationFrame(()=>{el.style.transform='translateY(-50px) scale(1.5)';el.style.opacity='0'});els.feedbackContainer.appendChild(el);setTimeout(()=>el.remove(),700)}
+function ssmConfetti(x,y){const C=['#1f7a3a','#1f86e0','#f2b705','#e0312f','#f97316'];for(let i=0;i<15;i++){const c=document.createElement('div');c.className='absolute w-3 h-3 rounded-sm';c.style.backgroundColor=C[i%5];c.style.left=x+'%';c.style.top=y+'%';const a=Math.random()*Math.PI*2,d=80+Math.random()*100;
+  c.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${Math.random()*360}deg) scale(0)`,opacity:0}],{duration:600+Math.random()*400,easing:'cubic-bezier(0,.9,.57,1)'}).onfinish=()=>c.remove();els.feedbackContainer.appendChild(c)}}
+/* klavye: yukarı/aşağı */
+document.addEventListener('keydown',e=>{if(!state.isActive||mode==='lr')return;const m={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};if(m[e.key])handleInput(m[e.key]);});
+})();
+</script>
 <script id="zirve-cocuk-boyu">
 /* 📏 ZİRVE Çocuk Boyu — dokunulan her şey ekranın altına iner. Ortak anahtar: zirve_cocuk_boyu ('0' Kapalı · '1' Açık · '2' Çok alçak); tahtada varsayılan Açık; adres: ?cocuk=0/1/2 */
 (function(){
