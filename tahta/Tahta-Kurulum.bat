@@ -9,10 +9,10 @@ echo     TAHTA KILIDI KURULUMU  (Baris Ogretmen)
 echo   ==========================================
 echo.
 echo   Internet yokken tahtayi acmak icin bir ACIL SIFRE belirleyin.
-echo   (Kilit ekranindaki mavi sapka logosuna 5 kez dokununca sorulur.)
+echo   (Kilit ekranindaki sag ustteki X dugmesine basinca sorulur.)
 echo.
 set "PIN="
-set /p "PIN=  Acil sifre (4-8 rakam, bos birakirsan rastgele uretilir / onceki kalir): "
+set /p "PIN=  Acil sifre (4-8 rakam, bos birakirsan 6549 / onceki kalir): "
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:KAYNAK); $i=$t.IndexOf('###'+'AJAN###'); [IO.File]::WriteAllText((Join-Path $env:D 'ajan.ps1'), $t.Substring($i), (New-Object Text.UTF8Encoding $true))"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%D%\ajan.ps1" -Kur
 echo   Acil sifreyi not aldiysaniz bir tusa basin.
@@ -71,7 +71,7 @@ if ($Kur) {
   }
   $pinYeni = $false
   if ($Pin -match '^\d{4,8}$') { Set-Content -Path (Join-Path $D 'pin.txt') -Value $Pin -Encoding ASCII }
-  elseif (-not (Test-Path (Join-Path $D 'pin.txt'))) { Set-Content -Path (Join-Path $D 'pin.txt') -Value ([string](Get-Random -Minimum 100000 -Maximum 999999)) -Encoding ASCII; $pinYeni = $true }
+  elseif (-not (Test-Path (Join-Path $D 'pin.txt'))) { Set-Content -Path (Join-Path $D 'pin.txt') -Value '6549' -Encoding ASCII }
   if (-not (Test-Path (Join-Path $D 'sure.txt'))) { Set-Content -Path (Join-Path $D 'sure.txt') -Value '45' -Encoding ASCII }
   # Windows acilinca gizlice baslat
   $vbs = 'Set s=CreateObject("WScript.Shell")' + "`r`n" + 's.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + $KENDI + '""", 0, False'
@@ -144,9 +144,10 @@ $yedekHtml = @'
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>TK|K-BEKLE</title>
 <style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:Segoe UI,system-ui,sans-serif;user-select:none}
 h1{font-size:44px;margin:0 0 10px}p{font-size:22px;color:#94a3b8;text-align:center;max-width:820px}
+#x{position:fixed;top:18px;right:22px;width:64px;height:64px;border-radius:50%;border:0;background:#334155;color:#fff;font-size:34px;font-weight:700;cursor:pointer}
 #s{width:110px;height:110px;border-radius:26px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:26px;cursor:pointer}</style></head>
-<body><div id="s">&#127891;</div><h1>Tahta kilitli</h1><p>&#304;nternet ba&#287;lant&#305;s&#305; yok, QR &#351;u an &#231;al&#305;&#351;maz. Ba&#287;lant&#305; gelince kilit ekran&#305; kendili&#287;inden yenilenir.<br>Acil a&#231;mak i&#231;in mavi &#351;apkaya 5 kez dokunun.</p>
-<script>var n=0,t;document.getElementById('s').onclick=function(){n++;clearTimeout(t);t=setTimeout(function(){n=0},2000);if(n>=5){n=0;var p=prompt('Acil a\u00e7ma \u015fifresi:','');if(p){document.title='TK|K-PIN|'+String(p).replace(/\D/g,'').slice(0,8);setTimeout(function(){document.title='TK|K-BEKLE'},3000);}}};</script></body></html>
+<body><button id="x" title="Cikis (acil sifre)">&#10005;</button><div id="s">&#127891;</div><h1>Tahta kilitli</h1><p>&#304;nternet ba&#287;lant&#305;s&#305; yok, QR &#351;u an &#231;al&#305;&#351;maz. Ba&#287;lant&#305; gelince kilit ekran&#305; kendili&#287;inden yenilenir.<br>Acil a&#231;mak i&#231;in sa&#287; &#252;stteki &#10005; d&#252;&#287;mesine bas&#305;n.</p>
+<script>function sor(){var p=prompt('\u00c7\u0131k\u0131\u015f \u015fifresi:','');if(p){document.title='TK|K-PIN|'+String(p).replace(/\D/g,'').slice(0,8);setTimeout(function(){document.title='TK|K-BEKLE'},3000);}}var n=0,t;document.getElementById('x').onclick=sor;document.getElementById('s').onclick=function(){n++;clearTimeout(t);t=setTimeout(function(){n=0},2000);if(n>=5){n=0;sor();}};</script></body></html>
 '@
 Set-Content -Path $YEDEK -Value $yedekHtml -Encoding UTF8
 
