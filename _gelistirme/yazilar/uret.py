@@ -3,7 +3,7 @@
 import json, html, sys
 SIRA = [  # (no, kısa ad, belge id ya da None=yakında)
  (1,'Dirilten Eğitim','Wfg2fsDuvhdJ7wMx13rH'),(2,'Nebevi Eğitim Modeli','POXJB8GBaLEutQdL80Ey'),
- (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','YENI-6'),(7,'Vefa',None),
+ (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','GoQcW6JSjYtPs00HP5Yr'),(7,'Vefa',None),
  (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP')]
 SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim'}
 def seri_of(n): return 1 if n<=7 else 2
