@@ -3,7 +3,7 @@
 import json, html, sys
 SIRA = [  # (no, kısa ad, belge id ya da None=yakında)
  (1,'Dirilten Eğitim','Wfg2fsDuvhdJ7wMx13rH'),(2,'Nebevi Eğitim Modeli','POXJB8GBaLEutQdL80Ey'),
- (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet',None),(7,'Vefa',None),
+ (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','YENI-6'),(7,'Vefa',None),
  (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP')]
 SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim'}
 def seri_of(n): return 1 if n<=7 else 2
@@ -76,6 +76,7 @@ R = {
  'yesil': dict(c1='#16a34a',c2='#15803d',koyu='#14532d',bg1='#f0fdf4',bg2='#dcfce7',bg3='#fefce8',cer='#86efac'),
  'turuncu':dict(c1='#ea580c',c2='#c2410c',koyu='#7c2d12',bg1='#fff7ed',bg2='#ffedd5',bg3='#fefce8',cer='#fdba74'),
  'mavi':  dict(c1='#2563eb',c2='#1d4ed8',koyu='#1e3a8a',bg1='#eff6ff',bg2='#dbeafe',bg3='#f0f9ff',cer='#93c5fd'),
+ 'camgobegi':dict(c1='#0891b2',c2='#0e7490',koyu='#164e63',bg1='#ecfeff',bg2='#cffafe',bg3='#f0f9ff',cer='#67e8f9'),
  'kirmizi':dict(c1='#dc2626',c2='#b91c1c',koyu='#7f1d1d',bg1='#fef2f2',bg2='#fee2e2',bg3='#fff7ed',cer='#fca5a5'),
 }
 cikti = {}
@@ -131,6 +132,17 @@ cikti[_id5]=yazi(5,r,'Muhabbet: <br>Sevgi Kalpte Saklı Kalmasın',
  (a2(r,'Seviyoruz','söylemeyi unutuyoruz'),a2(r,'Yoruluyoruz','sarılmayı erteliyoruz'),'EŞYAYI','ZAMANI','çoğaltalım.'),
  'Muhabbet kalpte saklı kalmaz; sözle, sarılmayla ve ayrılan zamanla çocuğa ulaşır.',
  "Buhârî, Edeb 18 (no. 5997) · Müslim, Fedâil 65 (no. 2318) · Ebû Dâvûd, Edeb 113 (no. 5124) · Tirmizî, Zühd 54 (no. 2392) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam</i>, Siyer Yayınları · Maselko, J., Kubzansky, L., Lipsitt, L. ve Buka, S. L. (2011). Mother's affection at 8 months predicts emotional distress in adulthood. <i>Journal of Epidemiology and Community Health</i>, 65(7), 621–625.")
+# 6
+r=R['camgobegi']
+_id6=[x for x in SIRA if x[0]==6][0][2] or 'YENI-6'
+cikti[_id6]=yazi(6,r,'Adalet: <br>Kıyaslamadan Sevmek',
+ p(f'Asli kodlarımızın dördüncüsü {v(r,"adalet")}. Adalet önce evde, kardeşler arasında öğrenilir. Bir baba, oğullarından birine bir hediye verip Peygamberimizi (s.a.v) buna şahit tutmak istedi. Peygamberimiz sordu: “Bütün çocuklarına böyle verdin mi?” “Hayır” deyince şöyle buyurdu:')+
+ kutu(r,'📜 Hadis-i Şerif','“Allah\'a karşı gelmekten sakının ve çocuklarınız arasında adaletli olun.”','Buhârî, Hibe 13 · Müslim, Hibât (no. 1623)',
+      '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Baba hediyesini geri aldı. Kur\'an da aynı şeyi söyler: <b>“Âdil olun. Bu, Allah\'a karşı gelmekten sakınmaya daha yakındır.”</b> (Mâide, 8)</div>')+
+ p(f'Adalet her zaman herkese aynısını vermek değildir; küçüğün ihtiyacı başka, büyüğünkü başkadır. Bilim burada önemli bir ayrıntı gösteriyor: Kardeşine farklı davranıldığını fark eden çocukların çoğu, bunun sebebini (yaş, ihtiyaç) anladığında durumu adil buluyor; farkı haksız bulanlarda ise kardeş ilişkisi daha sorunlu (Kowal ve Kramer, 1997). Yani {v(r,"sebebini anlatmak da adaletin parçası.")}'),
+ (a2(r,'Seviyoruz','ama bazen kıyaslıyoruz'),a2(r,'Paylaştırıyoruz','sebebini anlatmayı unutuyoruz'),'KIYASI','İHTİYACI','gözetelim.'),
+ 'Adalet herkese aynı ayakkabıyı vermek değil; her çocuğa ayağına uygun olanı verip nedenini anlatmaktır.',
+ "Buhârî, Hibe 13 (no. 2587) · Müslim, Hibât (no. 1623) · Mâide 5/8 (Diyanet İşleri Meali) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam</i>, Siyer Yayınları · Kowal, A. ve Kramer, L. (1997). Children's understanding of parental differential treatment. <i>Child Development</i>, 68(1), 113–126.")
 # 8
 r=R['gece']
 cikti['MkoSFYm1y80nCTQc8BgI']=yazi(8,r,"Kur'an'dan Önce <br>Uyku Ahlakı",

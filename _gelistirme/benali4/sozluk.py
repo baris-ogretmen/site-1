@@ -59,6 +59,23 @@ SOZ = {
   [('Adalet', "Herkese hakkını vermek; birini kayırıp ötekine haksızlık etmemek."),
    ('Terazi', "İki kefesi olan tartı aleti. Adaletin işareti olarak da kullanılır.")],
  ],
+ 'ben-ali-6.html': [
+  [('Hâşimoğulları', "Peygamberimizin ve Ali'nin ailesi; büyük dedeleri Hâşim'in soyundan gelenler."),
+   ('Boykot', "Birileriyle alışverişi, konuşmayı ve ilişkiyi kesmek."),
+   ('Vadi', "İki dağ ya da tepe arasındaki alçak yer.")],
+  [('Fâtıma', "Ali'nin annesi Fâtıma bint Esed. Peygamberimiz çocukken Ebû Tâlib'in evinde büyürken ona da annelik etmişti."),
+   ('Sabır', "Zor bir durumda pes etmeden, umutla beklemek.")],
+  [('Cömert', "Elindekini başkalarıyla gönülden paylaşan kişi."),
+   ('Hurma', "Hurma ağacının tatlı, kahverengi meyvesi."),
+   ('Kuzen', "Amcanın, halanın, dayının ya da teyzenin çocuğu.")],
+  [('Yeğen', "Kardeşin çocuğu. Hakîm, Hatice Annemizin kardeşinin oğluydu; Hatice Annemiz de onun halasıydı."),
+   ('Buğday', "Unundan ekmek yapılan tahıl.")],
+  [('Haksızlık', "Birine hakkı olanı vermemek, ona yanlış davranmak."),
+   ('Güve', "Kurtçukları kumaş, yün ve deri gibi şeyleri kemiren küçük bir böcek.")],
+  [('Hayır', "İyilik, güzel olan şey."),
+   ('Hicret', "Peygamberimizin ve Müslümanların Mekke'den Medine'ye göçü."),
+   ('Paylaşmak', "Elindekini başkasıyla birlikte kullanmak, bölüşmek.")],
+ ],
 }
 CSS = """        .sozluk { align-self:flex-end; margin-top:auto; max-width:92%; background:#fffbeb; border:2px dashed #fbbf24; border-radius:16px; padding:10px 14px; font-size:.92rem; line-height:1.45; color:#78350f; }
         .sozluk b.sz-bas { display:block; font-size:.85rem; color:#b45309; margin-bottom:4px; }
