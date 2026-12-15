@@ -2256,8 +2256,8 @@ function KrallikFabrikasi(THREE, FAB) {
 
   function piece(type, side, q) {
       let B = new Builder(q),
-          team = side === 'w' ? [.05, .32, .76] : [.66, .065, .16],
-          trim = side === 'w' ? [.29, .75, 1] : [1, .32, .28],
+          team = side === 'w' ? [.74, .24, .06] : [.05, .32, .76],   // ☀ Güneş: turuncu-kızıl · 🌙 Ay: mavi (sancaklarla aynı)
+          trim = side === 'w' ? [1, .62, .24] : [.29, .75, 1],
           metal = side === 'w' ? [.83, .88, .94] : [.39, .37, .43];
       let face = side === 'w' ? [.86, .62, .43] : [.70, .46, .30];
       B.cyl(0, .045, 0, .39, .36, .09, mul(team, .55));
@@ -2420,7 +2420,7 @@ function KrallikFabrikasi(THREE, FAB) {
 
 
   // ---------------------------------------------------------------- three.js'e çevirme (önbellekli)
-  const Q = { yuksek: 1.15, orta: 1, dusuk: 0.6 };
+  const Q = { yuksek: 1, orta: 0.85, dusuk: 0.5 };   // tablet/telefonda daha az üçgen
   const ONB = {};
   const lin = (v) => Math.pow(Math.max(0, v), 2.2);   // sRGB → doğrusal (renkler eski görünümünü korusun)
   function geometri(tur, renk, kalite) {
@@ -2778,7 +2778,7 @@ function dunyaKur() {
   const ortam = new THREE.Scene(); ortam.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), gokMat.clone()));
   const ortamPanel = (x, y, z, w, h, r, g, b) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); ortam.add(m); };
   ortamPanel(-20, 14, -30, 18, 10, 5, 3.4, 2); ortamPanel(25, 20, 10, 14, 8, 1.4, 1.5, 2.2);
-  sahne.environment = pm.fromScene(ortam, 0.03).texture; sahne.environmentIntensity = 0.85;
+  DUNYA.ortamRT = pm.fromScene(ortam, 0.03); sahne.environment = DUNYA.ortamRT.texture; sahne.environmentIntensity = 0.85;
   DUNYA.pm = pm; DUNYA.ortam = ortam; DUNYA.ortamGok = ortam.children[0].material;
 
   // --- ışıklar
@@ -3033,7 +3033,7 @@ function temaUygula(ad) {
   else for (let i = 0; i < ag.count; i++) { rr(); rr(); rr(); ag.setColorAt(i, c.setHSL(T.agac[0] + (rr() - 0.5) * 0.06, T.agac[1], T.agac[2] + (rr() - 0.5) * 0.12)); }
   ag.instanceColor.needsUpdate = true;
   // ortam ışığı (yansımalar) yeni gökyüzünden bir kez yeniden üretilir
-  const eski = sahne.environment; sahne.environment = DUNYA.pm.fromScene(DUNYA.ortam, 0.03).texture; if (eski) eski.dispose();
+  const eskiRT = DUNYA.ortamRT; DUNYA.ortamRT = DUNYA.pm.fromScene(DUNYA.ortam, 0.03); sahne.environment = DUNYA.ortamRT.texture; if (eskiRT) eskiRT.dispose();
   TEMA_AKTIF = ad;
 }
 
@@ -3167,13 +3167,14 @@ const TASLAR = new Array(64).fill(null);   // kare → Group
 const HITBOX = [];                          // görünmez dokunma silindirleri
 let hitGeo, hitMat;
 const YUKSEKLIK = { p: 0.62, n: 0.85, b: 0.8, r: 0.9, q: 1.0, k: 1.1 };
+const YUKSEKLIK_K = { p: 0.88, n: 1.08, b: 1.09, r: 1.12, q: 1.16, k: 1.19 };   // Krallık figürleri daha uzun
 const evYonu = (renk) => (renk === 'w' ? Math.PI : 0);
 
 function tasYap(tur, renk) {
   const g = (AYAR.takim === 'krallik' && KFAB ? KFAB : FAB).yap(tur, renk, KALITE);
   g.rotation.y = evYonu(renk);
   if (!hitGeo) { hitGeo = new THREE.CylinderGeometry(0.44, 0.44, 1, 10); hitGeo.translate(0, 0.5, 0); hitMat = new THREE.MeshBasicMaterial({ visible: false }); }
-  const h = new THREE.Mesh(hitGeo, hitMat); h.scale.y = YUKSEKLIK[tur] + 0.1; h.userData.sahip = g; g.add(h); HITBOX.push(h);
+  const h = new THREE.Mesh(hitGeo, hitMat); h.scale.y = (g.userData.krallik ? YUKSEKLIK_K : YUKSEKLIK)[tur] + 0.1; if (g.userData.krallik && (tur === 'n' || tur === 'b')) { h.scale.x = h.scale.z = 1.12; } h.userData.sahip = g; g.add(h); HITBOX.push(h);
   sahne.add(g); return g;
 }
 function tasSil(g) { if (!g) return; const h = g.children.find((c) => c.userData.sahip === g); const i = HITBOX.indexOf(h); if (i >= 0) HITBOX.splice(i, 1); sahne.remove(g); }
@@ -3301,16 +3302,17 @@ async function hamleAnim(h) {
 // ---------------------------------------------------------------- taş takımı (Canlı Taşlar | Krallık figürleri)
 const tasGuncelle = (g, t, dt) => (g.userData.krallik ? KFAB : FAB).guncelle(g, t, dt);
 // tahtadaki, bahçedeki ve macera yıldız taşını yeni takımla yerinde değiştir (oyun durumu değişmez)
-function takimDegistir(deneme = 0) {
+function takimDegistir() {
   if (!FAB) return;
-  if (typeof OYUN !== 'undefined' && OYUN.kilit) { if (deneme < 40) setTimeout(() => takimDegistir(deneme + 1), 150); return; }
+  // taş yürürken değiştirme: hamle bitince uygula
+  if (typeof OYUN !== 'undefined' && OYUN.kilit) { clearTimeout(takimDegistir.t); takimDegistir.t = setTimeout(takimDegistir, 200); return; }
   const degis = (g) => { if (!g) return g; const y = tasYap(g.userData.tur, g.userData.renk); y.position.copy(g.position); y.rotation.copy(g.rotation); y.scale.copy(g.scale); tasSil(g); return y; };
   const secili = typeof OYUN !== 'undefined' ? OYUN.secili : -1;
   if (secili >= 0) secimiBirak();
   for (let i = 0; i < 64; i++) TASLAR[i] = degis(TASLAR[i]);
   for (const k of ['w', 'b']) BAHCE[k] = BAHCE[k].map(degis);
   if (YILDIZ.tas) YILDIZ.tas = degis(YILDIZ.tas);
-  if (typeof OYUN !== 'undefined') sahIsaretle(OYUN.d);
+  if (typeof OYUN !== 'undefined') sahIsaretle(OYUN.aktif && !KAM.menu && !OYUN.bitti ? OYUN.d : null);
 }
 
 // ---------------------------------------------------------------- yaşayan taşlar (her karede)
@@ -4033,7 +4035,7 @@ function ayarlarAc() {
     AYAR[ad] = v; ayarKaydet(); sesSeviyeleri(); uiOlcek(); hudGuncelle();
     if (ad === 'kamera' && OYUN.d && !KAM.menu) { kameraBak(AYAR.kamera === 'sira' ? Motor.sira(OYUN.d) : 'w'); }
     if (ad === 'kalite') tost('🎨 Yeni kalite sayfa yenilenince uygulanır.');
-    if (ad === 'takim') { takimDegistir(); tost(v === 'krallik' ? '🏰 Krallık figürleri: mavi ve kızıl krallık' : '🐘 Canlı Taşlar'); }
+    if (ad === 'takim') { takimDegistir(); tost(v === 'krallik' ? '🏰 Krallık figürleri: turuncu Güneş ve mavi Ay krallığı' : '🐘 Canlı Taşlar'); }
     if (ad === 'tema') { temaUygula(v); tost(TEMALAR[v].ad); }
     if (ad === 'ipucuGoster' && OYUN.secili >= 0) secimiBirak();
   }));
@@ -4060,7 +4062,7 @@ function hamleListesi() {
   let html = ''; for (let i = 0; i < san.length; i += 2) html += `<span class="n">${i / 2 + 1}.</span><span>☀️ ${esc(san[i])}</span><span>${san[i + 1] ? '🌙 ' + esc(san[i + 1]) : ''}</span>`;
   const k = katmanAc(`<div class="panel" style="max-width:520px"><h2>📜 Hamleler</h2><p style="opacity:.8;font-size:14px">Ş: Şah · V: Vezir · K: Kale · F: Fil · A: At · x: taş aldı · +: şah</p>
     <div id="hamleListe">${html || '<span></span><span>Henüz hamle yok.</span><span></span>'}</div>
-    <div class="satir orta" style="margin-top:14px">${OYUN.mod === 'iki' && !OYUN.bitti && san.length ? '<button class="dugme soluk" id="lBerabere">🤝 Beraberlik teklif et</button>' : ''}<button class="dugme soluk" id="lKopya">📋 Kopyala</button><button class="dugme" id="lKapat">Kapat</button></div></div>`, { disKapat: true });
+    <div class="satir orta" style="margin-top:14px">${OYUN.mod === 'iki' && !OYUN.bitti && !OYUN.kilit && san.length ? '<button class="dugme soluk" id="lBerabere">🤝 Beraberlik teklif et</button>' : ''}<button class="dugme soluk" id="lKopya">📋 Kopyala</button><button class="dugme" id="lKapat">Kapat</button></div></div>`, { disKapat: true });
   k.querySelector('#lKapat').onclick = () => katmanKapat(k);
   const br = k.querySelector('#lBerabere');
   if (br) br.onclick = () => {
@@ -4068,7 +4070,7 @@ function hamleListesi() {
     const s = katmanAc(`<div class="panel" style="max-width:480px;text-align:center"><div style="font-size:calc(52px*var(--ui))">🤝</div><h2>Beraberlik teklifi</h2>
       <p>${esc(OYUN.ad[Motor.sira(OYUN.d)])} beraberlik teklif ediyor. ${esc(OYUN.ad[Motor.sira(OYUN.d) === 'w' ? 'b' : 'w'])}, kabul ediyor musun?</p>
       <div class="satir orta" style="margin-top:12px"><button class="dugme yesil" id="bKabul">🤝 Kabul ediyorum</button><button class="dugme soluk" id="bDevam">♟️ Oynamaya devam</button></div></div>`);
-    s.querySelector('#bKabul').onclick = () => { katmanKapat(s); oyunBitti({ sonuc: 'anlasma', kazanan: null }); };
+    s.querySelector('#bKabul').onclick = () => { katmanKapat(s); if (OYUN.bitti || OYUN.kilit) return; oyunBitti({ sonuc: 'anlasma', kazanan: null }); };
     s.querySelector('#bDevam').onclick = () => katmanKapat(s);
   };
   k.querySelector('#lKopya').onclick = () => { const t = san.map((s, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + s).join(' '); navigator.clipboard && navigator.clipboard.writeText(t).then(() => tost('📋 Kopyalandı')); };
