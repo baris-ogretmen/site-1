@@ -186,7 +186,7 @@
   #tk-ad{margin-top:14px;color:#94a3b8;font:600 13px system-ui,sans-serif;text-align:center}
   #tk-ad b{color:#38bdf8}
   html.tk-kiosk #bo-don, html.tk-dinle #bo-don{display:none!important}
-  html.tk-kiosk #desktopScreen button{display:none}
+  html.tk-kiosk #desktopScreen button,html.tk-kiosk #desktopScreen p{display:none}
   #tk-x{position:absolute;top:18px;right:22px;width:64px;height:64px;border-radius:50%;border:2px solid #475569;background:#1e293b;color:#e2e8f0;font:700 30px system-ui,sans-serif;cursor:pointer;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   #tk-x:hover{background:#ef4444;border-color:#ef4444;color:#fff}
   #tk-pin{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.8)}
@@ -233,7 +233,7 @@
     if(mod==='kiosk') return; // Sürüm 7: kilit ekranında açıklama yok
     var kutu=document.getElementById('sinifIsmi'); if(!kutu||document.getElementById('tk-ad'))return;
     var d=document.createElement('div'); d.id='tk-ad';
-    d.innerHTML='Tahta: <b>'+String(window.tkSinif||'').replace(/[<>&]/g,'')+'</b> · QR\'ı okutun → tahta açılır · çıkarken telefondan <b>Kilitle</b>';
+    d.innerHTML='Tahta: <b>'+String(window.tkSinif||'').replace(/[<>&]/g,'')+'</b>';
     kutu.parentNode.parentNode.appendChild(d);
   }
 
@@ -311,14 +311,14 @@
   setTimeout(adGoster,1500);
   // Kiosk: acil çıkış = acil şifre (şifre bu sayfada değil, tahtadaki ajanda; internet yokken de açar)
   if(mod==='kiosk'){
-    // Sürüm 7: ekran tuş takımı (rakamlar nokta görünür). 3 yanlışta 5 dk bekletir; sayaç sayfa yenilense de sürer.
+    // Sürüm 7: ekran tuş takımı (rakamlar nokta görünür). 3 yanlışta 1 dk bekletir; sayaç sayfa yenilense de sürer.
     var o=document.createElement('div'); o.id='tk-pin';
     o.innerHTML='<div class="k"><div class="g"></div><div class="m" role="status"></div><div class="t"></div></div>';
     document.body.appendChild(o);
     var pg=o.querySelector('.g'), pm=o.querySelector('.m'), pin='', yasakT=null, yanlis=0;
     var ciz=function(){ pg.textContent=pin.replace(/./g,'●'); };
     var kalan=function(){ return Math.max(0,(+al('tk_yasak')||0)-Date.now()); };
-    var yasakYaz=function(){ clearInterval(yasakT); var f=function(){ var s=Math.ceil(kalan()/1000); if(s<=0||s>300){ clearInterval(yasakT); koy('tk_yasak','0'); pm.textContent=''; o.classList.remove('yasak'); return; } o.classList.add('yasak'); pm.textContent='Bekleyin: '+Math.floor(s/60)+':'+('0'+s%60).slice(-2); }; yasakT=setInterval(f,500); f(); };
+    var yasakYaz=function(){ clearInterval(yasakT); var f=function(){ var s=Math.ceil(kalan()/1000); if(s<=0||s>60){ clearInterval(yasakT); koy('tk_yasak','0'); pm.textContent=''; o.classList.remove('yasak'); return; } o.classList.add('yasak'); pm.textContent='Bekleyin: '+Math.floor(s/60)+':'+('0'+s%60).slice(-2); }; yasakT=setInterval(f,500); f(); };
     var pinKapat=function(){ o.classList.remove('acik'); pin=''; ciz(); };
     var pinSor=function(){ pin=''; ciz(); if(!pinT) pm.textContent=''; o.classList.add('acik'); if(kalan()) yasakYaz(); };
     var bas=function(c){
@@ -327,7 +327,7 @@
       else if(c==='Tamam'){
         if(pin.length<4) return;
         document.title='TK|K-PIN|'+pin; pin=''; pm.textContent='…';
-        pinT=setTimeout(function(){ pinT=null; document.title='TK|K-BEKLE'; if(++yanlis>=3){ yanlis=0; koy('tk_yasak',String(Date.now()+300000)); yasakYaz(); } else pm.textContent='Şifre yanlış'; },4000);
+        pinT=setTimeout(function(){ pinT=null; document.title='TK|K-BEKLE'; if(++yanlis>=3){ yanlis=0; koy('tk_yasak',String(Date.now()+60000)); yasakYaz(); } else pm.textContent='Şifre yanlış'; },4000);
       } else if(pin.length<8) pin+=c;
       ciz();
     };

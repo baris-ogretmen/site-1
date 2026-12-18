@@ -1,6 +1,8 @@
 @echo off
-title Tahta Kilidi - Kaldir
+title Tahta Kilidi
+set "A=%LOCALAPPDATA%\TahtaKilit\ajan.ps1"
 echo.
-echo   Tahta Kilidi bu tahtadan kaldiriliyor...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\TahtaKilit\ajan.ps1" -Kaldir
+if not exist "%A%" ( echo   Bu tahtada kurulum yok. & timeout /t 6 >nul & exit /b )
+findstr /C:"SURUM 7" "%A%" >nul || ( echo   Once guncel kurulum dosyasini calistirin. & timeout /t 8 >nul & exit /b )
+powershell -NoProfile -ExecutionPolicy Bypass -File "%A%" -Kaldir
 timeout /t 6 >nul
