@@ -58,7 +58,7 @@ html.pdf-mod .story-row .image-side img{display:block;width:100%!important;heigh
 html.pdf-mod .story-row .text-side{font-size:14pt!important;line-height:1.6}
 html.pdf-mod .cliffhanger, html.pdf-mod .intro-box{break-inside:avoid;box-shadow:none!important}
 `;
-const altBilgi = baslik => `<div style="width:100%;font-size:8px;color:#64748b;padding:0 10mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${esc(baslik)} · Barış Öğretmen</span><span>${SITE}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+const altBilgi = baslik => `<div style="width:100%;font-size:8px;color:#64748b;padding:0 10mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${esc(baslik)} · © Barış Öğretmen</span><span>Google'da “Barış Öğretmen” yazın · ${SITE}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
 
 async function resimleriBekle(page) {
   await page.evaluate(async () => {
