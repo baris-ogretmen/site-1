@@ -76,6 +76,21 @@ SOZ = {
    ('Hicret', "Peygamberimizin ve Müslümanların Mekke'den Medine'ye göçü."),
    ('Paylaşmak', "Elindekini başkasıyla birlikte kullanmak, bölüşmek.")],
  ],
+ 'ben-ali-7.html': [
+  [('Vefat etmek', "Ölmek; bu dünyadaki hayatın sona ermesi."),
+   ('Hüzün', "Üzüntü."),
+   ('Vefa', "Sevdiklerini, yapılan iyiliği ve verdiği sözü unutmamak.")],
+  [('El-Emîn', "“Güvenilir insan.” Mekkelilerin Peygamberimize verdiği ad."),
+   ('Emanet', "Birinin, geri almak üzere bize güvenip bıraktığı şey."),
+   ('Kese', "İçine para ya da küçük eşya konan bez veya deri torba.")],
+  [('Hicret', "Peygamberimizin ve Müslümanların Mekke'den Medine'ye göçü."),
+   ('Medine', "Mekke'nin kuzeyinde, hurma bahçeleriyle ünlü şehir. Eski adı Yesrib'di."),
+   ('Ebû Bekir', "Peygamberimizin en yakın arkadaşı ve yol arkadaşı.")],
+  [('Hak', "Birinin olan, ona verilmesi gereken şey.")],
+  [('Söz vermek', "Bir şeyi yapacağını söylemek. Sözünü tutmak: söylediğini yapmak."),
+   ('Huzur', "İçimizin rahat ve sakin olması.")],
+  [('Kubâ', "Medine'nin hemen yanındaki köy. Peygamberimiz hicrette önce burada konakladı.")],
+ ],
 }
 CSS = """        .sozluk { align-self:flex-end; margin-top:auto; max-width:92%; background:#fffbeb; border:2px dashed #fbbf24; border-radius:16px; padding:10px 14px; font-size:.92rem; line-height:1.45; color:#78350f; }
         .sozluk b.sz-bas { display:block; font-size:.85rem; color:#b45309; margin-bottom:4px; }

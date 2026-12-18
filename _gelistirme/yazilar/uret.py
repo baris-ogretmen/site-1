@@ -3,7 +3,7 @@
 import json, html, sys
 SIRA = [  # (no, kısa ad, belge id ya da None=yakında)
  (1,'Dirilten Eğitim','Wfg2fsDuvhdJ7wMx13rH'),(2,'Nebevi Eğitim Modeli','POXJB8GBaLEutQdL80Ey'),
- (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','GoQcW6JSjYtPs00HP5Yr'),(7,'Vefa',None),
+ (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','GoQcW6JSjYtPs00HP5Yr'),(7,'Vefa','YENI-7'),
  (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP')]
 SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim'}
 def seri_of(n): return 1 if n<=7 else 2
@@ -77,6 +77,7 @@ R = {
  'turuncu':dict(c1='#ea580c',c2='#c2410c',koyu='#7c2d12',bg1='#fff7ed',bg2='#ffedd5',bg3='#fefce8',cer='#fdba74'),
  'mavi':  dict(c1='#2563eb',c2='#1d4ed8',koyu='#1e3a8a',bg1='#eff6ff',bg2='#dbeafe',bg3='#f0f9ff',cer='#93c5fd'),
  'camgobegi':dict(c1='#0891b2',c2='#0e7490',koyu='#164e63',bg1='#ecfeff',bg2='#cffafe',bg3='#f0f9ff',cer='#67e8f9'),
+ 'limon': dict(c1='#65a30d',c2='#4d7c0f',koyu='#365314',bg1='#f7fee7',bg2='#ecfccb',bg3='#fefce8',cer='#bef264'),
  'kirmizi':dict(c1='#dc2626',c2='#b91c1c',koyu='#7f1d1d',bg1='#fef2f2',bg2='#fee2e2',bg3='#fff7ed',cer='#fca5a5'),
 }
 cikti = {}
@@ -143,6 +144,17 @@ cikti[_id6]=yazi(6,r,'Adalet: <br>Kıyaslamadan Sevmek',
  (a2(r,'Seviyoruz','ama bazen kıyaslıyoruz'),a2(r,'Paylaştırıyoruz','sebebini anlatmayı unutuyoruz'),'KIYASI','İHTİYACI','gözetelim.'),
  'Adalet herkese aynı ayakkabıyı vermek değil; her çocuğa ayağına uygun olanı verip nedenini anlatmaktır.',
  "Buhârî, Hibe 13 (no. 2587) · Müslim, Hibât (no. 1623) · Mâide 5/8 (Diyanet İşleri Meali) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam</i>, Siyer Yayınları · Kowal, A. ve Kramer, L. (1997). Children's understanding of parental differential treatment. <i>Child Development</i>, 68(1), 113–126.")
+# 7
+r=R['limon']
+_id7=[x for x in SIRA if x[0]==7][0][2] or 'YENI-7'
+cikti[_id7]=yazi(7,r,'Vefa: <br>Küçük Sözleri Tutmak',
+ p(f'Asli kodlarımızın beşincisi {v(r,"vefa")}. Vefa; sevdiğini ve iyiliği unutmamak, verdiği sözde durmaktır. Peygamberimiz (s.a.v), Hz. Hatice\'yi vefatından yıllar sonra bile sevgiyle anar, onun dostlarını da unutmazdı. Hz. Âişe şöyle anlatır:')+
+ kutu(r,'📜 Hz. Âişe anlatıyor','“Çoğu kez koyun keser, onu parçalara ayırır, sonra Hatice\'nin dostlarına gönderirdi.”','Buhârî, Menâkıbü\'l-ensâr 20 (no. 3818)',
+      '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Kur\'an da söze vefayı hatırlatır: <b>“(…) verdiğiniz sözü de yerine getirin. Çünkü söz (veren sözünden) sorumludur.”</b> (İsrâ, 34)</div>')+
+ p(f'Çocuk için vefa küçük sözlerle başlar: “Akşam oynarız”, “Yarın gideriz.” Bir deneyde araştırmacı, 3–5 yaşındaki 28 çocuğa güzel boyalar ve çıkartmalar getireceğine söz verdi; yarısına getirdi, yarısına getirmedi. Sonra önlerine bir şekerleme koydu: Beklerlerse iki tane alacaklardı. Sözü tutulanlar ortalama 12 dakika bekledi, tutulmayanlar 3 dakika (Kidd vd., 2013). Küçük bir deney ama düşündürücü: {v(r,"Çocuk, güvendiği sözü daha kolay bekliyor.")} Her sözü tutamayabiliriz; o zaman sebebini söyler, özür diler, telafi ederiz. Bu da vefadır.'),
+ (a2(r,'Söz veriyoruz','bazen unutuyoruz'),a2(r,'Seviyoruz','aramayı erteliyoruz'),'KUSURU','İYİLİĞİ','hatırlayalım.'),
+ 'Çocuk vefayı, kendisine verilen küçük sözler tutuldukça öğrenir.',
+ "Buhârî, Menâkıbü'l-ensâr 20 (no. 3818) · Müslim, Fedâilü's-sahâbe 75 (no. 2435) · İsrâ 17/34 (Diyanet İşleri Meali [Yeni]) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam</i>, Siyer Yayınları · Kidd, C., Palmeri, H. ve Aslin, R. N. (2013). Rational snacking: Young children's decision-making on the marshmallow task is moderated by beliefs about environmental reliability. <i>Cognition</i>, 126(1), 109–114.")
 # 8
 r=R['gece']
 cikti['MkoSFYm1y80nCTQc8BgI']=yazi(8,r,"Kur'an'dan Önce <br>Uyku Ahlakı",
