@@ -138,9 +138,7 @@
         </div>
 
         <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 shadow-2xl flex flex-col items-center">
-            <div class="text-slate-400 mb-6 font-medium text-center">
-                Sistem Kilitli.<br>Açmak için telefonunuzun kamerasıyla QR kodu okutun.
-            </div>
+            <div class="text-slate-300 mb-6 font-bold text-center text-xl">Tahta kilitli</div>
             
             <div class="bg-white p-2 rounded-xl mb-6 relative group">
                 <img id="qrCode" src="" alt="QR Kod" class="w-64 h-64 rounded-lg pointer-events-none">
@@ -191,6 +189,17 @@
   html.tk-kiosk #desktopScreen button{display:none}
   #tk-x{position:absolute;top:18px;right:22px;width:64px;height:64px;border-radius:50%;border:2px solid #475569;background:#1e293b;color:#e2e8f0;font:700 30px system-ui,sans-serif;cursor:pointer;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   #tk-x:hover{background:#ef4444;border-color:#ef4444;color:#fff}
+  #tk-pin{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.8)}
+  #tk-pin.acik{display:flex}
+  #tk-pin .k{width:340px;background:#1e293b;border:1px solid #334155;border-radius:28px;padding:22px;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  #tk-pin .g{height:44px;font-size:28px;letter-spacing:8px;color:#fff}
+  #tk-pin .m{height:30px;color:#fca5a5;font-weight:700;font-size:18px}
+  #tk-pin .t{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  #tk-pin button{height:78px;border:0;border-radius:18px;background:#334155;color:#fff;font:800 30px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+  #tk-pin button:active{background:#475569}
+  #tk-pin button.i,#tk-pin button.y{font-size:20px}
+  #tk-pin button.y{background:#16a34a}
+  #tk-pin.yasak .t{opacity:.35;pointer-events:none}
   html.tk-goster #lockScreen{display:none!important}
 </style>
 <div id="tk-gos" aria-live="polite">
@@ -210,7 +219,7 @@
 (function(){
   var gos=document.getElementById('tk-gos'), ifr=document.getElementById('tk-if'), img=document.getElementById('tk-img'),
       bas=document.getElementById('tk-bas'), ipucu=document.getElementById('tk-ipucu'), not=document.getElementById('tk-not');
-  var simdiki=null, bekleyenResim=null, sonResim=null, ipT=null;
+  var pinT=null, simdiki=null, bekleyenResim=null, sonResim=null, ipT=null;
   // Sürüm 3 · Tahta Kilidi ajanı ile konuşma: pencere başlığı (ajan başlığı okur, ağ kullanmaz)
   var mod=new URLSearchParams(location.search).get('mod')||'';
   if(mod){ document.documentElement.classList.add('tk-'+mod); }
@@ -221,6 +230,7 @@
 
   // Tahta adını kilit ekranında göster (telefonda hangi tahtayı seçeceğin belli olsun)
   function adGoster(){
+    if(mod==='kiosk') return; // Sürüm 7: kilit ekranında açıklama yok
     var kutu=document.getElementById('sinifIsmi'); if(!kutu||document.getElementById('tk-ad'))return;
     var d=document.createElement('div'); d.id='tk-ad';
     d.innerHTML='Tahta: <b>'+String(window.tkSinif||'').replace(/[<>&]/g,'')+'</b> · QR\'ı okutun → tahta açılır · çıkarken telefondan <b>Kilitle</b>';
@@ -275,7 +285,7 @@
   // Kilit belgesinden gelen komut (tahta-kilit modülü her değişiklikte çağırır)
   window.tkGelen=function(data){
     adGoster();
-    if(mod==='kiosk'){ document.title = data&&data.isLocked===false ? 'TK|K-ACIK' : 'TK|K-BEKLE'; return; }
+    if(mod==='kiosk'){ if(pinT && !(data&&data.isLocked===false)) return; document.title = data&&data.isLocked===false ? 'TK|K-ACIK' : 'TK|K-BEKLE'; return; }
     if(mod==='dinle'){
       if(!data||data.isLocked!==false){ document.title='TK|D-KILIT'; return; }
       var y=data.gonder;
@@ -301,17 +311,40 @@
   setTimeout(adGoster,1500);
   // Kiosk: acil çıkış = acil şifre (şifre bu sayfada değil, tahtadaki ajanda; internet yokken de açar)
   if(mod==='kiosk'){
-    var pinSor=function(){
-      var p=prompt('Çıkış şifresi:','');
-      if(!p) return; p=String(p).replace(/\D/g,'').slice(0,8);
-      document.title='TK|K-PIN|'+p; setTimeout(function(){ document.title='TK|K-BEKLE'; },3000);
+    // Sürüm 7: ekran tuş takımı (rakamlar nokta görünür). 3 yanlışta 5 dk bekletir; sayaç sayfa yenilense de sürer.
+    var o=document.createElement('div'); o.id='tk-pin';
+    o.innerHTML='<div class="k"><div class="g"></div><div class="m" role="status"></div><div class="t"></div></div>';
+    document.body.appendChild(o);
+    var pg=o.querySelector('.g'), pm=o.querySelector('.m'), pin='', yasakT=null, yanlis=0;
+    var ciz=function(){ pg.textContent=pin.replace(/./g,'●'); };
+    var kalan=function(){ return Math.max(0,(+al('tk_yasak')||0)-Date.now()); };
+    var yasakYaz=function(){ clearInterval(yasakT); var f=function(){ var s=Math.ceil(kalan()/1000); if(s<=0||s>300){ clearInterval(yasakT); koy('tk_yasak','0'); pm.textContent=''; o.classList.remove('yasak'); return; } o.classList.add('yasak'); pm.textContent='Bekleyin: '+Math.floor(s/60)+':'+('0'+s%60).slice(-2); }; yasakT=setInterval(f,500); f(); };
+    var pinKapat=function(){ o.classList.remove('acik'); pin=''; ciz(); };
+    var pinSor=function(){ pin=''; ciz(); if(!pinT) pm.textContent=''; o.classList.add('acik'); if(kalan()) yasakYaz(); };
+    var bas=function(c){
+      if(pinT||kalan()) return;
+      if(c==='Sil') pin=pin.slice(0,-1);
+      else if(c==='Tamam'){
+        if(pin.length<4) return;
+        document.title='TK|K-PIN|'+pin; pin=''; pm.textContent='…';
+        pinT=setTimeout(function(){ pinT=null; document.title='TK|K-BEKLE'; if(++yanlis>=3){ yanlis=0; koy('tk_yasak',String(Date.now()+300000)); yasakYaz(); } else pm.textContent='Şifre yanlış'; },4000);
+      } else if(pin.length<8) pin+=c;
+      ciz();
     };
+    ['1','2','3','4','5','6','7','8','9','Sil','0','Tamam'].forEach(function(c){ var d=document.createElement('button'); d.type='button'; d.textContent=c; d.className=c==='Tamam'?'y':c==='Sil'?'i':''; d.onclick=function(){ bas(c); }; o.querySelector('.t').appendChild(d); });
+    o.addEventListener('click',function(e){ if(e.target===o) pinKapat(); });
+    // Kilitliyken sayfa kısayolları (yazdır, kaydet, kaynak, yeni pencere…) ve uzun dokunma menüsü kapalı
+    document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+    document.addEventListener('keydown',function(e){
+      e.preventDefault(); e.stopPropagation(); if(!o.classList.contains('acik')) return;
+      if(/^[0-9]$/.test(e.key)) bas(e.key); else if(e.key==='Backspace') bas('Sil'); else if(e.key==='Enter') bas('Tamam'); else if(e.key==='Escape') pinKapat();
+    },true);
     // 5 dokunuş sayacı burada: Firebase yüklenemese de çalışır
     var logo=document.querySelector('[onclick="gizliCikisTetikle()"]'), sayi=0, sT;
     if(logo){ logo.removeAttribute('onclick'); logo.addEventListener('click',function(){ sayi++; clearTimeout(sT); sT=setTimeout(function(){sayi=0},2000); if(sayi>=5){ sayi=0; pinSor(); } }); }
     document.addEventListener('DOMContentLoaded',function(){ window.acilCikis=pinSor; });
     // Sürüm 5: kilit ekranında sağ üstte ✕ (şifre sorar; şifresiz çıkılmaz)
-    var x=document.createElement('button'); x.id='tk-x'; x.type='button'; x.textContent='✕'; x.title='Çıkış (şifre ister)'; x.setAttribute('aria-label','Çıkış');
+    var x=document.createElement('button'); x.id='tk-x'; x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Şifre');
     x.onclick=pinSor; var ls=document.getElementById('lockScreen'); if(ls) ls.appendChild(x);
   }
 })();
