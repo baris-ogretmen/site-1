@@ -48,6 +48,9 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 - Boş basamaklar: Satranç 8–9 ("Oyun Sonu Laboratuvarı", "Maçını İncele"), Akıl-Zekâ 9 ("Kural Dedektifi").
 - Barış'a söylenecek riskler kuralı: bulunan her sorunu "Barış, şu sıkıntılı" diye bildir. Firebase kurallarına DOKUNMA (Barış istemedi).
 
+- **v39 (19 Aralık 2026):** 🔒 **Sadece ben / 🌍 Herkes.** "Sadece ben" = mevcut `arsivlendi:true` (yeni alan YOK). Panelde menüde Özet altında "Sadece ben / Herkes" bölümü (`#view-sadeceben`, script `bo-v39-sadece-ben-panel`): gizliler ve herkese açıklar iki sekmede, her satırda iki düğme. Vitrinde (`bo-v39-sadece-ben`) yalnız `bo_yonetici` olan cihazda sol altta anahtar; açıkken (`sessionStorage bo_sadeceben`, sekme kapanınca söner) gizliler başlıkta "🔒 " ile görünür; `visible`, `rebuild`, `track` sarmalandı (istatistiğe 🔒 yazılmaz); iframe/`?onizleme=1` içinde çalışmaz. SINIR: gizlilik görünümde; Firestore herkese okunur ve `veri/icerik-yedek.json` gizli kayıtları da içerir.
+- Not: `_` ile başlayan klasörler (ör. `_gelistirme/`) GitHub Pages'te YAYINLANMAZ (Jekyll). Bu ortamda yerel tarayıcı indirilemiyor; jsdom (npm) ile mantık testi + kök dizinde geçici önizleme sayfası (sahte Firebase) + remote-browser ekran görüntüsü, sonra önizleme silinir.
+
 ## 3. Çalışma yöntemi (yama)
 - Dosyalar elle baştan yazılmaz. Canlı dosya okunur, küçük ve **tam bir kez eşleşen** metin değişiklikleri yapılır. Yeni özellikler `</body>`'den hemen önce ayrı `<script>` / `<style>` bloğu olarak eklenir.
 - Mevcut fonksiyonlar "sarmalanarak" genişletilir (ör. `applySettings`, `renderOriginalCollections`, `freshEditor`, `fillEditor`, `previewSpecial`).
