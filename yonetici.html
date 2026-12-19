@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#1e3a8a"><title>Yönetici Paneli | Barış İlkan</title>
-<meta name="surum" content="37">
+<meta name="surum" content="38">
 <!-- v3 · Ayıklama Merkezi · Link Doktoru · Tanıtım Videosu · Gelişmiş İstatistik -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛠️%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fredoka:wght@400;600&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -713,7 +713,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
  else if(a==='new-game'){freshEditor();setCat('Oyunlar',true);$('#edit-embed').checked=true;chosenIcon='game';renderIcons();$('#edit-title').focus();toast('🎮 Oyun şablonu hazır: başlık, bağlantı ve sınıfları seç.')}
 });
 /* ---------- 14) SÜRÜM KONTROLÜ, SİSTEM DURUMU, HAFTALIK BAKIM, CANLI SİTEDE TEMA ---------- */
-const PANEL_SURUM='37';
+const PANEL_SURUM='38';
 const readSurum=t=>(String(t).match(/<meta name="surum" content="([^"]+)"/)||[])[1]||'';
 $('.sidebar-bottom')?.insertAdjacentHTML('afterbegin',`<div style="padding:6px 14px;color:#94a3b8;font-size:.72rem">Panel sürümü <b style="color:#e2e8f0">${PANEL_SURUM}</b> · <button type="button" data-x="cache-clear" style="background:none;border:0;color:#fbbf24;font:inherit;font-weight:700;cursor:pointer;padding:0">🧹 Önbelleği temizle</button></div>`);
 async function cacheClear(){try{if('caches' in window)for(const k of await caches.keys())await caches.delete(k);if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}catch{}const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)}
@@ -1429,7 +1429,7 @@ function bmBasla(n=0){if(typeof db==='undefined'||!db||typeof currentUser==='und
   setInterval(bmCiz,60000)}
 bmBasla();
 /* ---------- Özet ekranı: sürüm uyarısı + “Bu sürümde neler var” ---------- */
-const SITE_GEREKEN='37';
+const SITE_GEREKEN='38';
 function surumBandi(){const yer=document.querySelector('#view-dashboard');if(!yer)return;let b=document.getElementById('sv-bant');const sv=v=>String(v||'').split('.').map(Number);const kucuk=(a,b)=>{a=sv(a);b=sv(b);for(let k=0;k<Math.max(a.length,b.length);k++){if((a[k]||0)!==(b[k]||0))return (a[k]||0)<(b[k]||0)}return false};const eski=BM.siteSurum&&kucuk(BM.siteSurum,SITE_GEREKEN);
   if(!eski){if(b)b.remove();return}if(!b){yer.insertAdjacentHTML('afterbegin','<div id="sv-bant" class="sv-bant"></div>');b=document.getElementById('sv-bant')}
   b.innerHTML=`<b>⚠️ Sitedeki index.html ${esc(BM.siteSurum)} sürümünde; bu panel en az ${esc(SITE_GEREKEN)} istiyor.</b><span>Yeni özelliklerin sitede görünmesi için <b>index.html</b> dosyasını GitHub’a yükle (Add file → Upload files → aynı adla → Commit). Yükledikten 1-3 dakika sonra bu uyarı kendiliğinden kalkar.</span>`}
@@ -2598,4 +2598,45 @@ function kur(){const v=document.getElementById('view-settings');if(!v||document.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kur);else kur();
 setTimeout(kur,1500);setInterval(yaz,3000);
 })();</script>
+<script id="bo-v38-cuma">
+/* v38 · 📅 Cuma yayını kontrolü (Ben Ali kitabı + Ebeveyn Köşesi yazısı) — mevcut koda dokunmaz, Özet'e kart ekler */
+(function(){'use strict';
+const IST='Europe/Istanbul';
+function istGun(ms){const p=new Intl.DateTimeFormat('en-CA',{timeZone:IST,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(ms));const o={};p.forEach(x=>o[x.type]=x.value);return o}
+/* Bu haftanın Cuma'sı (İstanbul saatiyle, gün başı) — Cuma'dan önceki günlerde geçen Cuma */
+function sonCumaMs(){const now=Date.now();for(let g=0;g<7;g++){const t=now-g*864e5;if(istGun(t).weekday==='Fri'){const o=istGun(t);return Date.parse(o.year+'-'+o.month+'-'+o.day+'T00:00:00+03:00')}}return now-7*864e5}
+let pdf=null,pdfYuk=false;
+function pdfGetir(){if(pdfYuk)return;pdfYuk=true;fetch('veri/pdf-listesi.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{pdf=j||{};ciz()}).catch(()=>{pdf={};ciz()})}
+function pdfDurum(i){if(!pdf)return['⏳','PDF durumu okunuyor'];const L=(i.col==='kitaplar'?pdf.kitaplar:pdf.yazilar)||[];const x=L.find(z=>z.id===i.id);if(x&&x.pdf)return['✅','PDF hazır'];if(i.col==='kitaplar'&&!/ben-ali/i.test(String(i.link||'')))return['➖','Bu kitap için PDF üretilmiyor'];return['⏳','PDF henüz üretilmedi (Actions birkaç dakika içinde üretir)']}
+function enSon(col,f){const L=(typeof records!=='undefined'?records:[]).filter(i=>i.col===col&&!i.arsivlendi&&(!f||f(i)));return L.sort((a,b)=>millis(b.tarih)-millis(a.tarih))[0]||null}
+function satir(ok,t,d){return `<div class="x-doc-row"><span>${ok===true?'✅':ok===false?'⚠️':ok}</span><div><b>${t}</b>${d?`<div class="x-sub">${d}</div>`:''}</div><span></span></div>`}
+function kart(etiket,i,cuma){if(!i)return `<div class="cy-k"><h4>${etiket}</h4>${satir(false,'Kayıt bulunamadı','Bu türde yayında içerik yok.')}</div>`;
+ const t=millis(i.tarih),bu=t>=cuma,taslak=i.yayinDurumu==='taslak',ileri=i.baslangic&&millis(i.baslangic)>Date.now();
+ const kapak=!!(i.kapak||i.kapakUrl||i.gorsel),bag=!!(i.link||i.col==='yazilar'),p=pdfDurum(i);
+ const tarihYaz=t?new Date(t).toLocaleString('tr-TR',{timeZone:IST,day:'numeric',month:'long',weekday:'long',hour:'2-digit',minute:'2-digit'}):'tarih yok';
+ const onizle=SITE_HOME+'?ac='+i.col+':'+encodeURIComponent(i.id);
+ return `<div class="cy-k"><h4>${etiket}</h4><p class="cy-bas">${esc(i.baslik||'İsimsiz')}</p>
+ ${satir(bu?true:false,bu?'Bu hafta yayında':'Bu Cuma için yeni kayıt yok',esc(tarihYaz)+' (İstanbul)')}
+ ${taslak||ileri?satir(false,taslak?'Taslak — sitede görünmüyor':'Yayın tarihi ileride — henüz görünmüyor',''):''}
+ ${kapak?satir(true,'Kapak var',''):i.col==='yazilar'?satir('➖','Ayrı kapak yok','Sitede ortak yazı görseli kullanılır.'):satir(false,'Kapak eksik','')}
+ ${satir(bag,bag?'Bağlantı var':'Bağlantı eksik','')}
+ ${satir(p[0],p[1],'')}
+ <div class="row" style="gap:8px;margin-top:8px"><button class="btn small" data-action="edit" data-key="${esc(keyOf(i))}">✏️ Düzenle</button><a class="btn small" href="${esc(onizle)}" target="_blank" rel="noopener">👁️ Sitede gör</a></div></div>`}
+function ciz(){const box=document.getElementById('cy-cuma-govde');if(!box)return;if(typeof records==='undefined'||!records.length){box.innerHTML='<p class="small muted">İçerikler yükleniyor…</p>';return}
+ pdfGetir();const cuma=sonCumaMs();
+ const kitap=enSon('kitaplar',i=>/ben\s*ali/i.test(String(i.baslik||'')+' '+String(i.seri||'')));
+ const yazi=enSon('yazilar');
+ const ikisi=kitap&&yazi&&millis(kitap.tarih)>=cuma&&millis(yazi.tarih)>=cuma;
+ const o=istGun(cuma);
+ box.innerHTML=`<p class="small" style="margin:0 0 10px">${ikisi?'✅ Bu Cuma\'nın kitabı ve yazısı yayında.':'⚠️ Bu Cuma\'nın yayını eksik görünüyor.'} <span class="muted">(Cuma: ${o.day}.${o.month}.${o.year})</span></p><div class="cy-iki">${kart('📖 Ben Ali kitabı',kitap,cuma)}${kart('✍️ Ebeveyn Köşesi yazısı',yazi,cuma)}</div>`}
+function kur(){if(document.getElementById('cy-cuma'))return;const ref=document.querySelector('#view-dashboard .stats-grid');if(!ref)return;
+ const st=document.createElement('style');st.textContent='#cy-cuma .cy-iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}#cy-cuma .cy-k{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#fff}#cy-cuma h4{margin:0 0 4px;font-size:.95rem}#cy-cuma .cy-bas{margin:0 0 6px;font-weight:800;color:#1e3a8a}';document.head.append(st);
+ ref.insertAdjacentHTML('afterend','<details id="cy-cuma" class="panel card" style="margin:16px 0" open><summary style="cursor:pointer;font-weight:800">📅 Cuma yayını</summary><div id="cy-cuma-govde" style="margin-top:10px"></div></details>');
+ try{if(localStorage.getItem('cy_cuma_kapali')==='1')document.getElementById('cy-cuma').open=false}catch{}
+ document.getElementById('cy-cuma').addEventListener('toggle',e=>{try{localStorage.setItem('cy_cuma_kapali',e.target.open?'0':'1')}catch{}});
+ ciz()}
+try{const onceki=renderDashboard;renderDashboard=function(){const r=onceki.apply(this,arguments);try{kur();ciz()}catch(e){console.warn('Cuma kartı',e)}return r}}catch(e){console.warn('Cuma kartı bağlanamadı',e)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kur);else kur();
+})();
+</script>
 </body></html>
