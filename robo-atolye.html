@@ -270,6 +270,10 @@ body.phone.stepping #btnStep{display:inline-flex !important}
 @keyframes nabiz{50%{transform:scale(1.07)}}
 #remotePad{position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:5; display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,64px); gap:8px; background:#1d2340cc; padding:10px; border-radius:24px; backdrop-filter:blur(6px)}
 #remotePad button{border:0; border-radius:18px; font-size:30px; background:#fff; box-shadow:0 4px 0 #0003; touch-action:manipulation}
+#btnRun, #kbRun.go, #mnRun.go{background:#f97316; box-shadow:0 4px 0 #c2410c} /* Tale-Bot: BAŞLAT turuncu */
+#remotePad [data-rm="fwd"]{background:#16a34a; color:#fff}
+#remotePad [data-rm="left"]{background:#facc15; color:#422006}
+#remotePad [data-rm="right"]{background:#2563eb; color:#fff}
 #remotePad button:active{transform:translateY(3px); box-shadow:none}
 #remotePad .lbl2{grid-column:1/-1; color:#fff; font-weight:700; font-size:13px; text-align:center; align-self:center}
 body.phone #remotePad{grid-template-columns:repeat(3,56px); grid-template-rows:repeat(2,56px)}
@@ -473,7 +477,7 @@ table.tt th{font-size:13px; color:var(--ink2)}
         </div>
         <div id="editBar" class="hidden"></div>
         <div id="remotePad" class="hidden">
-          <button data-rm="left" title="Sola dön">↺</button><button data-rm="fwd" title="İleri">⬆️</button><button data-rm="right" title="Sağa dön">↻</button>
+          <button data-rm="left" title="SOLA DÖN" aria-label="SOLA DÖN">↺</button><button data-rm="fwd" title="İLERİ (önüne)" aria-label="İLERİ (önüne)">⬆︎</button><button data-rm="right" title="SAĞA DÖN" aria-label="SAĞA DÖN">↻</button>
           <button data-rm="jump" title="Zıpla">🦘</button><button data-rm="undo" title="Son adımı sil">↩️</button><button data-rm="close" title="Kumandayı kapat">✕</button>
         </div>
       </div>
@@ -727,6 +731,9 @@ const COND = {
   hedef:'hedefteyim', hedefDegil:'hedefte değilim', yildizVar:'toplanacak yıldız var',
   zr:'zemin kırmızı', zb:'zemin mavi', zg:'zemin yeşil', zy:'zemin sarı', nota:'notalı karedeyim', expr:'✏️ ifade yaz…'
 };
+/* Tale-Bot yön kuralı: İLERİ yeşil · GERİ kırmızı · SOL sarı · SAĞ mavi (robot dönerek gider) */
+const TB_YON_RENK = {fwd:'#16a34a', back:'#dc2626', left:'#facc15', right:'#2563eb', start:'#f97316'};
+const TB_YON_AD = {fwd:'İLERİ (önüne)', back:'GERİ (arkasına)', left:'SOLA DÖN', right:'SAĞA DÖN', start:'BAŞLAT'};
 const CATS = {
   olay:{ad:'Olaylar',renk:'#16a34a'},
   muzik:{ad:'Müzik',renk:'#c026d3'}, hareket:{ad:'Hareket',renk:'#2f6fed'}, gorunum:{ad:'Görünüm',renk:'#8b5cf6'},
@@ -741,10 +748,10 @@ const BD = {
   onMsg:  {c:'olay', hat:1, p:['📣',{k:'m',t:'text',d:'dans',w:64},'mesajı gelince']},
   broadcast:{c:'olay', p:['📣',{k:'m',t:'text',d:'dans',w:64},'mesajını yayınla']},
   define: {c:'fonk', hat:1, p:['🧩 fonksiyon',{k:'name',t:'text',d:'kare',w:74}]},
-  fwd:    {c:'hareket', p:['⬆️ ileri git',{k:'n',t:'num',d:'1'},'adım'], kg:'⬆️ İleri'},
-  back:   {c:'hareket', p:['⬇️ geri git',{k:'n',t:'num',d:'1'},'adım'], kg:'⬇️ Geri'},
-  right:  {c:'hareket', p:['↻ sağa dön'], kg:'↻ Sağa dön'},
-  left:   {c:'hareket', p:['↺ sola dön'], kg:'↺ Sola dön'},
+  fwd:    {c:'hareket', p:['⬆︎ İLERİ (önüne) git',{k:'n',t:'num',d:'1'},'adım'], kg:'⬆︎ İLERİ (önüne)'},
+  back:   {c:'hareket', p:['⬇︎ GERİ (arkasına) git',{k:'n',t:'num',d:'1'},'adım'], kg:'⬇︎ GERİ (arkasına)'},
+  right:  {c:'hareket', p:['↻ SAĞA DÖN'], kg:'↻ SAĞA DÖN'},
+  left:   {c:'hareket', p:['↺ SOLA DÖN'], kg:'↺ SOLA DÖN'},
   jump:   {c:'hareket', p:['🦘 zıpla (2 kare)'], kg:'🦘 Zıpla'},
   turnAround:{c:'hareket', p:['🔄 arkaya dön'], kg:'🔄 Arkaya dön'},
   face:   {c:'hareket', p:['🧭',{k:'d',t:'sel',o:['kuzey','doğu','güney','batı'],d:'doğu'},'yönüne dön']},
@@ -973,40 +980,40 @@ const LEVELS = [
  /* ---------------- ANAOKULU ---------------- */
  {id:'k1', g:'kg', t:'Merhaba Robo!', pal:PAL.kgA, best:3, dir:1,
   map:['R..G'],
-  d:'Robo bayrağa gitmek istiyor. İleri bloğunu Başla bloğunun altına ekle.',
-  h:'Bayrağa kaç adım var? Say: bir, iki, üç! Üç tane İleri bloğu ekle.'},
+  d:'Robo bayrağa gitmek istiyor. İLERİ (önüne) bloğunu Başla bloğunun altına ekle.',
+  h:'Bayrağa kaç adım var? Say: bir, iki, üç! Üç tane İLERİ bloğu ekle.'},
  {id:'k2', g:'kg', t:'Parlak Yıldız', pal:PAL.kgA, best:4, dir:1,
   map:['R.*.G'],
   d:'Yolda bir yıldız var. Yıldızı alıp bayrağa ulaş.',
-  h:'Robo yıldızın üstünden geçince yıldızı kendiliğinden alır. Dört kez İleri.'},
+  h:'Robo yıldızın üstünden geçince yıldızı kendiliğinden alır. Dört kez İLERİ.'},
  {id:'k3', g:'kg', t:'Sağa Dön', pal:PAL.kgB, best:4, dir:1,
   map:['R.','#.','#G'],
   d:'Yol aşağı kıvrılıyor. Robo sağa dönmeyi öğreniyor.',
-  h:'Bir İleri, sonra Sağa dön, sonra iki İleri.'},
+  h:'Bir İLERİ, sonra SAĞA DÖN, sonra iki İLERİ.'},
  {id:'k4', g:'kg', t:'Sola Dön', pal:PAL.kgB, best:5, dir:1,
   map:['#G','#.','#*','R.'],
   d:'Bayrak yukarıda! Yıldızı da unutma.',
-  h:'Bir İleri, Sola dön, sonra üç İleri.'},
+  h:'Bir İLERİ, SOLA DÖN, sonra üç İLERİ.'},
  {id:'k5', g:'kg', t:'Çitten Zıpla', pal:PAL.kgC, best:3, dir:1,
   map:['R.h.G'],
   d:'Yolda bir çit var. Robo çitin içinden geçemez ama üstünden zıplayabilir!',
-  h:'Zıpla bloğu Robo’yu iki kare ileri taşır. İleri, Zıpla, İleri.'},
+  h:'Zıpla bloğu Robo’yu iki kare ileri taşır. İLERİ, Zıpla, İLERİ.'},
  {id:'k6', g:'kg', t:'Su Birikintisi', pal:PAL.kgC, best:4, dir:1,
   map:['R~.*~.G'],
   d:'Robo ıslanmayı sevmez. Suyun üstünden zıpla.',
-  h:'Zıpla, İleri, Zıpla, İleri.'},
+  h:'Zıpla, İLERİ, Zıpla, İLERİ.'},
  {id:'k7', g:'kg', t:'Tekrarla Sihri', pal:PAL.kgD, best:2, dir:1,
   map:['R.....G'],
   d:'Bayrak çok uzakta! Tekrarla bloğu aynı işi senin yerine yapar.',
-  h:'Tekrarla bloğunun içine bir İleri koy. Kaç kez tekrarlamalı? Kareleri say!'},
+  h:'Tekrarla bloğunun içine bir İLERİ koy. Kaç kez tekrarlamalı? Kareleri say!'},
  {id:'k8', g:'kg', t:'Merdiven', pal:PAL.kgD, best:5, dir:1,
   map:['R.###','#..##','##*.#','###.G'],
   d:'Merdivenden in! Aynı hareketler tekrar ediyor, fark ettin mi?',
-  h:'İleri, Sağa dön, İleri, Sola dön… Bu dördünü Tekrarla bloğunun içine koy.'},
+  h:'İLERİ, SAĞA DÖN, İLERİ, SOLA DÖN… Bu dördünü Tekrarla bloğunun içine koy.'},
  {id:'k9', g:'kg', t:'Yıldız Karesi', pal:PAL.kgD, best:5, dir:0,
   map:['*..*','.##.','.##.','R*.*'],
   d:'Bütün yıldızları topla. Robo bir kare çizerek dolaşacak.',
-  h:'Üç İleri ve bir Sağa dön. Bunları 4 kez tekrarla.'},
+  h:'Üç İLERİ ve bir SAĞA DÖN. Bunları 4 kez tekrarla.'},
  {id:'k10', g:'kg', t:'Büyük Macera', pal:PAL.kgD, best:10, dir:1,
   map:['R.h.*','####.','G~..*'],
   d:'Çit, su ve yıldızlar! Öğrendiğin her şeyi kullan.',
@@ -1015,106 +1022,106 @@ const LEVELS = [
  /* ---------------- İLKOKUL ---------------- */
  {id:'i1', g:'ilk', t:'Adım Sayacı', pal:PAL.ilkA, best:1, dir:1,
   map:['R....*....G'],
-  d:'İleri git bloğundaki sayıyı değiştirebilirsin. Tek blokla bayrağa ulaş!',
-  h:'Bayrak 10 kare uzakta. İleri git 10 adım.'},
+  d:'İLERİ git bloğundaki sayıyı değiştirebilirsin. Tek blokla bayrağa ulaş!',
+  h:'Bayrak 10 kare uzakta. İLERİ git 10 adım.'},
  {id:'i2', g:'ilk', t:'Orman Patikası', pal:PAL.ilkA, best:5, dir:1,
   map:['R...*','####.','G....'],
   d:'Patika kıvrılıyor. Az blokla bayrağa ulaşmaya çalış.',
-  h:'İleri 4, sağa dön, ileri 2, sağa dön, ileri 4.'},
+  h:'İLERİ 4, SAĞA DÖN, İLERİ 2, SAĞA DÖN, İLERİ 4.'},
  {id:'i3', g:'ilk', t:'Geri Vites', pal:PAL.ilkA, best:1, dir:1,
   map:['G.*.R#'],
   d:'Robo’nun önü kapalı. Dönmeden bayrağa ulaşabilir misin?',
-  h:'Geri git bloğunu dene.'},
+  h:'GERİ git bloğunu dene.'},
  {id:'i4', g:'ilk', t:'Döngü Ustası', pal:PAL.ilkB, best:3, dir:0,
   map:['*...*','.###.','.###.','.###.','R...*'],
   d:'Üç köşedeki yıldızları topla. Yalnızca 3 blok yeter!',
-  h:'Tekrarla 4: ileri git 4, sağa dön.'},
+  h:'Tekrarla 4: İLERİ git 4, SAĞA DÖN.'},
  {id:'i5', g:'ilk', t:'Çit Koşusu', pal:PAL.ilkB, best:4, dir:1,
   map:['Rh.*h.*h.*G'],
   d:'Engelli koşu başlıyor! Deseni bul ve döngü kullan.',
-  h:'Zıpla, ileri git 1 → bunu 3 kez tekrarla. Sonra bir adım daha.'},
+  h:'Zıpla, İLERİ git 1 → bunu 3 kez tekrarla. Sonra bir adım daha.'},
  {id:'i6', g:'ilk', t:'Akıllı Robo', pal:PAL.ilkC, best:4, dir:1,
   map:['R..h.h...h.G'],
   d:'Robo artık önüne bakabiliyor. Çit görünce zıplasın, görmezse ilerlesin.',
-  h:'“hedefteyim olana kadar tekrarla” içine “eğer önümde çit var ise zıpla, değilse ileri git 1” koy.'},
+  h:'“hedefteyim olana kadar tekrarla” içine “eğer önümde çit var ise zıpla, değilse İLERİ git 1” koy.'},
  {id:'i7', g:'ilk', t:'Duvara Kadar', pal:PAL.ilkC, best:4, dir:1,
   map:['R.*..','####.','G...*'],
   d:'Robo kaç adım gideceğini bilmiyor. Önü kapanana kadar ilerlesin.',
-  h:'Tekrarla 3: (önüm kapalı olana kadar tekrarla: ileri git 1), sağa dön.'},
+  h:'Tekrarla 3: (önüm kapalı olana kadar tekrarla: İLERİ git 1), SAĞA DÖN.'},
  {id:'i8', g:'ilk', t:'Ressam Robo', pal:PAL.ilkD, best:4, dir:1, paint:'r',
   map:['RPPP','...P','...P','...P'],
   d:'Robo’nun bir kalemi var! Kesikli kareleri kırmızıya boya.',
-  h:'Kalemi indir, ileri git 3, sağa dön, ileri git 3. Kalem baştan kırmızıdır.'},
+  h:'Kalemi indir, İLERİ git 3, SAĞA DÖN, İLERİ git 3. Kalem baştan kırmızıdır.'},
  {id:'i9', g:'ilk', t:'Mavi Çerçeve', pal:PAL.ilkD, best:5, dir:1, paint:'b',
   map:['RPPP','P..P','P..P','PPPP'],
   d:'Mavi bir kare çerçeve çiz.',
-  h:'Kalem rengini mavi yap, kalemi indir, sonra 4 kez: ileri git 3, sağa dön.'},
+  h:'Kalem rengini mavi yap, kalemi indir, sonra 4 kez: İLERİ git 3, SAĞA DÖN.'},
  {id:'i10', g:'ilk', t:'Renk Dedektörü', pal:PAL.ilkD, best:6, dir:1,
   map:['R..r##','###.##','###b.r','#####.','####Gr'],
-  d:'Kırmızı zemin “sağa dön”, mavi zemin “sola dön” demek. Robo işaretleri okusun!',
-  h:'Hedefteyim olana kadar: ileri git 1; eğer zemin kırmızı ise sağa dön; eğer zemin mavi ise sola dön.'},
+  d:'Kırmızı zemin “SAĞA DÖN”, mavi zemin “SOLA DÖN” demek. Robo işaretleri okusun!',
+  h:'Hedefteyim olana kadar: İLERİ git 1; eğer zemin kırmızı ise SAĞA DÖN; eğer zemin mavi ise SOLA DÖN.'},
  {id:'i11', g:'ilk', t:'Sonsuz Devriye', pal:PAL.ilkD, best:4, dir:0,
   map:['*....*','.####.','.####.','R.*..*'],
   d:'Robo bir bekçi. Sürekli dolaşsın, önü kapanınca dönsün. Tüm yıldızlar toplanınca durur.',
-  h:'Sürekli tekrarla: eğer önüm boş ise ileri git 1, değilse sağa dön.'},
+  h:'Sürekli tekrarla: eğer önüm boş ise İLERİ git 1, değilse SAĞA DÖN.'},
  {id:'i12', g:'ilk', t:'Kıvrımlı Tünel', pal:PAL.ilkD, best:6, dir:1,
   map:['R...##','###.##','#..*##','#.####','#*...G'],
   d:'Tünel sağa sola kıvrılıyor. Robo önü kapanınca hangi yana döneceğine kendisi karar versin.',
-  h:'Hedefteyim olana kadar: eğer önüm boş ise ileri; değilse (eğer sağım boş ise sağa dön, değilse sola dön).'},
+  h:'Hedefteyim olana kadar: eğer önüm boş ise İLERİ; değilse (eğer sağım boş ise SAĞA DÖN, değilse SOLA DÖN).'},
  {id:'i13', g:'ilk', t:'İç İçe Döngü', pal:PAL.ilkD, best:6, dir:0,
   map:['*.h.h.*','.     .','h     h','.     .','h     h','.     .','R.h.h.*'],
   d:'Her kenarda aynı desen var. Döngünün içine döngü koyabilirsin!',
-  h:'Tekrarla 4: ileri 1, (tekrarla 2: zıpla), ileri 1, sağa dön.'},
+  h:'Tekrarla 4: İLERİ 1, (tekrarla 2: zıpla), İLERİ 1, SAĞA DÖN.'},
  {id:'i14', g:'ilk', t:'Orman Finali', pal:PAL.ilkD, best:6, dir:1,
   map:['R.h*r','####.','####h','####.','Gh..r'],
   d:'Çitler ve kırmızı dönüş işaretleri. Tek bir akıllı döngüyle bitir!',
-  h:'Hedefteyim olana kadar: (eğer önümde çit var ise zıpla değilse ileri 1), eğer zemin kırmızı ise sağa dön.'},
+  h:'Hedefteyim olana kadar: (eğer önümde çit var ise zıpla değilse İLERİ 1), eğer zemin kırmızı ise SAĞA DÖN.'},
 
  /* ---------------- ORTAOKUL ---------------- */
  {id:'o1', g:'orta', t:'Büyüyen Adımlar', pal:PAL.orta, best:5, dir:0,
   map:['G    ','.    ','. ..*','. R .','.   .','*....'],
   d:'Her kenar bir öncekinden bir adım uzun: 1, 2, 3, 4, 5. Bir değişken kullan.',
-  h:'adım = 1; tekrarla 5: ileri git “adım”, sağa dön, adım değerini 1 artır.'},
+  h:'adım = 1; tekrarla 5: İLERİ git “adım”, SAĞA DÖN, adım değerini 1 artır.'},
  {id:'o2', g:'orta', t:'Yıldız Sayacı', pal:PAL.orta, best:2, dir:1, mustSay:4,
   map:['R*.*.**.G'],
   d:'Bayrağa varınca kaç yıldız topladığını söyle. Hazır değişken: toplanan.',
-  h:'ileri git 8, sonra söyle “toplanan”.'},
+  h:'İLERİ git 8, sonra söyle “toplanan”.'},
  {id:'o3', g:'orta', t:'Ultrasonik Göz', pal:PAL.orta, best:3, dir:1,
   map:['R....','####.','..G#.','.###.','....*'],
   d:'Robo’nun mesafe sensörü var: “mesafe” önündeki boş kare sayısını verir.',
-  h:'Tekrarla 5: ileri git “mesafe”, sağa dön.'},
+  h:'Tekrarla 5: İLERİ git “mesafe”, SAĞA DÖN.'},
  {id:'o4', g:'orta', t:'Kristal Tarlası', pal:PAL.orta, best:9, dir:1,
   map:['R****','*****','*****','*****'],
   d:'Tarladaki tüm kristalleri biçerek topla. Sıra sıra, bir sağa bir sola.',
-  h:'Tekrarla 2: ileri 4, sağa, ileri 1, sağa, ileri 4, sola, ileri 1, sola.'},
+  h:'Tekrarla 2: İLERİ 4, SAĞA, İLERİ 1, SAĞA, İLERİ 4, SOLA, İLERİ 1, SOLA.'},
  {id:'o5', g:'orta', t:'Sağ El Kuralı', pal:PAL.orta, best:7, dir:1,
   map:['R.#....','#.#.##.','#*..#..','###.#.#','G..*#..'],
   d:'Labirentten çıkmanın sırrı: sağ elini hep duvarda tut!',
-  h:'Hedefteyim olana kadar: eğer sağım boş ise (sağa dön, ileri 1) değilse (eğer önüm boş ise ileri 1 değilse sola dön).'},
+  h:'Hedefteyim olana kadar: eğer sağım boş ise (SAĞA DÖN, İLERİ 1) değilse (eğer önüm boş ise İLERİ 1 değilse SOLA DÖN).'},
  {id:'o6', g:'orta', t:'Fonksiyon Fabrikası', pal:PAL.orta, best:10, dir:1, paint:'g',
   map:['RPP.PPP','P.P.P.P','PPP.PPP'],
   d:'İki yeşil kare çiz. Kare çizmeyi bir fonksiyona öğret, iki kez çağır.',
-  h:'🧩 fonksiyon kare: tekrarla 4 (ileri 2, sağa dön). Ana program: kalem yeşil, indir, kare, kaldır, ileri 4, indir, kare.'},
+  h:'🧩 fonksiyon kare: tekrarla 4 (İLERİ 2, SAĞA DÖN). Ana program: kalem yeşil, indir, kare, kaldır, İLERİ 4, indir, kare.'},
  {id:'o7', g:'orta', t:'Engel Devriyesi', pal:PAL.orta, best:8, dir:1,
   map:['R.h.*.','~####h','.####.','*####*','..~.h.'],
   d:'Çitler ve havuzlar dolu bir pist. Robo her engelin türünü tanıyıp doğru hamleyi yapsın.',
-  h:'Sürekli: eğer önümde çit var → zıpla; değilse eğer önümde su var → zıpla; değilse eğer önüm boş → ileri 1; değilse sağa dön.'},
+  h:'Sürekli: eğer önümde çit var → zıpla; değilse eğer önümde su var → zıpla; değilse eğer önüm boş → İLERİ 1; değilse SAĞA DÖN.'},
  {id:'o8', g:'orta', t:'Kapı Şifresi', pal:PAL.orta, best:6, dir:1, mustSay:5,
   map:['R.r..rr.r..r.G'],
   d:'Kapının şifresi yoldaki kırmızı karelerin sayısı. Sayarak ilerle, bayrakta şifreyi söyle.',
-  h:'sayaç = 0; hedefteyim olana kadar: ileri 1, eğer zemin kırmızı ise sayaç 1 artır. Sonra söyle “sayaç”.'},
+  h:'sayaç = 0; hedefteyim olana kadar: İLERİ 1, eğer zemin kırmızı ise sayaç 1 artır. Sonra söyle “sayaç”.'},
  {id:'o9', g:'orta', t:'Spiral Galaksi', pal:PAL.orta, best:9, dir:0, paint:'b',
   map:spiralMap(),
   d:'Mavi bir spiral çiz: kenarlar 1, 1, 2, 2, 3, 3, 4, 4 adım.',
-  h:'Kalemi mavi yap ve indir. a = 1; tekrarla 4: ileri a, sağa, ileri a, sağa, a değerini 1 artır.'},
+  h:'Kalemi mavi yap ve indir. a = 1; tekrarla 4: İLERİ a, SAĞA, İLERİ a, SAĞA, a değerini 1 artır.'},
  {id:'o10', g:'orta', t:'Desen Ustası', pal:PAL.orta, best:6, dir:1,
   map:['R1212121212'],
   d:'Kırmızı–mavi–kırmızı–mavi… Deseni boya.',
-  h:'Kalemi indir. Tekrarla 5: kalem kırmızı, ileri 1, kalem mavi, ileri 1.'},
+  h:'Kalemi indir. Tekrarla 5: kalem kırmızı, İLERİ 1, kalem mavi, İLERİ 1.'},
  {id:'o11', g:'orta', t:'Mor Çiçek', pal:PAL.orta, best:8, dir:0, paint:'m',
   map:flowerMap(),
   d:'Bir kareyi dört kez, her seferinde sağa dönerek çizersen bir çiçek açar.',
-  h:'🧩 kare: tekrarla 4 (ileri 2, sağa). Ana program: kalem mor, indir, tekrarla 4 (kare, sağa dön).'},
+  h:'🧩 kare: tekrarla 4 (İLERİ 2, SAĞA). Ana program: kalem mor, indir, tekrarla 4 (kare, SAĞA DÖN).'},
  {id:'o12', g:'orta', t:'Büyük Labirent', pal:PAL.orta, best:7, dir:1,
   map:['R..#.....','##.#.###.','...#...#.','*###.#.#.','.....#...','##*###.##','G........'],
   d:'Uzay üssünün en büyük labirenti. İki kristali toplayıp çıkışı bul.',
@@ -1124,7 +1131,7 @@ const LEVELS = [
  {id:'m1', g:'muzik', kids:1, t:'Do Re Mi', pal:PAL.muzikK, best:2, dir:1, melody:['Do','Re','Mi'],
   map:['RCDEG'],
   d:'Renkli kareler notadır! Robo üstlerinden geçince Do, Re, Mi çalar. Bayrağa kadar yürü.',
-  h:'Dört kez İleri. Ya da Tekrarla 4 içine İleri.'},
+  h:'Dört kez İLERİ. Ya da Tekrarla 4 içine İLERİ.'},
  {id:'m2', g:'muzik', kids:1, t:'Nota Bloğu', pal:PAL.muzikK, best:4, dir:2, melody:['Do','Mi','Sol','İnce Do'],
   map:['R'],
   d:'Nota bloklarıyla Do – Mi – Sol – İnce Do çal. Robo sahnede şarkı söylesin!',
@@ -1132,7 +1139,7 @@ const LEVELS = [
  {id:'m3', g:'muzik', kids:1, t:'Gam Merdiveni', pal:PAL.muzikK, best:2, dir:1, melody:['Do','Re','Mi','Fa','Sol','La','Si','İnce Do'],
   map:['RCDEFJKLM'],
   d:'Do’dan İnce Do’ya bütün notalar sırayla! Buna “gam” denir.',
-  h:'Tekrarla 8: İleri.'},
+  h:'Tekrarla 8: İLERİ.'},
  {id:'m4', g:'muzik', t:'Küçük Yıldız', pal:PAL.muzikI, best:7, dir:2, melody:['Do','Do','Sol','Sol','La','La','Sol'],
   map:['R'],
   d:'Ünlü ninninin ilk cümlesi: Do Do Sol Sol La La Sol. Tekrar eden notaları döngüyle çal.',
@@ -1144,7 +1151,7 @@ const LEVELS = [
  {id:'m6', g:'muzik', t:'Müzikli Labirent', pal:PAL.muzikI, best:5, dir:1, melody:['Do','Re','Mi','Fa','Sol'],
   map:['RCD##','##E##','##FJG'],
   d:'Yol boyunca Do Re Mi Fa Sol çalarak bayrağa ulaş.',
-  h:'İleri 2, sağa dön, ileri 2, sola dön, ileri 2.'},
+  h:'İLERİ 2, SAĞA DÖN, İLERİ 2, SOLA DÖN, İLERİ 2.'},
  {id:'m7', g:'muzik', t:'Döngülü Beste', pal:PAL.orta, best:4, dir:2, melody:['Do','Re','Mi','Fa','Sol','La','Si','İnce Do','Si','La','Sol','Fa','Mi','Re','Do'],
   map:['R'],
   d:'Gamı önce yukarı, sonra aşağı çal. Sayan döngü ve “. notayı çal” bloğu seninle!',
@@ -1776,6 +1783,7 @@ function renderBlock(n, list, idx, script, pal){
   const d=BD[n.type];
   const b=el('div','block'+(d.hat?' hat':'')+(d.cb?' c':''));
   b.style.setProperty('--c', CATS[d.c].renk);
+  if(TB_YON_RENK[n.type]){ b.style.setProperty('--c', TB_YON_RENK[n.type]); if(n.type==='left') b.style.color='#422006'; b.title=TB_YON_AD[n.type]; }
   b.dataset.id=n.id; b.dataset.type=n.type;
   b.__node=n; b.__list=list; b.__idx=idx; b.__script=script;
   const row=el('div','row'); fillRow(row,n,pal); b.append(row);
@@ -1806,7 +1814,7 @@ function renderPalette(){
     L.pal.filter(t=>BD[t].c===c).forEach(t=>{ const b=renderBlock(newNode(t),null,0,null,true); list.append(b); });
   });
   if(cats.length<=3) bar.classList.add('hidden'); else bar.classList.remove('hidden');
-  const tip=el('div','paltip', isKG() ? '👆 Bir bloğa dokun, programına eklensin. 🚩 Başla’ya dokununca çalışır.' : 'Bloğu sürükle ya da dokunarak ekle. Silmek için buraya geri sürükle. 🚩 Başla bloğuna dokununca program çalışır.');
+  const tip=el('div','paltip', (isKG() ? '👆 Bir bloğa dokun, programına eklensin. 🚩 Başla’ya dokununca çalışır.' : 'Bloğu sürükle ya da dokunarak ekle. Silmek için buraya geri sürükle. 🚩 Başla bloğuna dokununca program çalışır.')+' 🟩 İLERİ (önüne) yeşil · 🟥 GERİ (arkasına) kırmızı · 🟨 SOLA DÖN sarı · 🟦 SAĞA DÖN mavi');
   list.prepend(tip);
 }
 
@@ -2628,8 +2636,8 @@ function pwaYukle(){
 }
 
 /* ---------- sürüm rozeti + açılış bildirimi + güncelleme uyarısı ---------- */
-const APP = {surum:'3.0', tarih:'30.09.2026', satir:2975, kb:270, onceki:{surum:'2.0', satir:2288, kb:207},
-  yenilikler:['☁️ Öğretmen paneli artık bulutta: öğrenci hangi cihazdan girerse girsin tahtadan da telefonundan da görürsün','🔑 Öğrenci kodu: evde/başka tablette kodla kaldığı yerden devam','🧒 Kayıt: anaokulu esnek, 1–8. sınıfta ad + soyad + sınıf zorunlu, şube seçimi','📏 Çocuk boyu: Çalıştır/Adım/Başa al düğmeleri ekranın altında, büyük','🚩 Başla bloğuna dokununca program çalışır','📣 Yeni olaylar: robota dokununca, tuşa basınca, yıldız toplayınca, mesaj yayınla','🎵 Müzik Adası: 8 yeni görev, notalı kareler, 6 çalgı, davul, şarkılar, tempo','🧩 20+ yeni blok: yüz ifadeleri, boyut, ışık gösterisi, el salla, düşün, yöne dön, sayan döngü, rastgele, bekle-kadar','🎨 Robotum: 6 robot türü, 7 şapka, 10 renk, robot adı','📚 Dersler: 11 ders anlatımı + sınıf etkinliği + tahtada sunum']};
+const APP = {surum:'4.0', tarih:'19.12.2026', satir:3009, kb:278, onceki:{surum:'3.0', satir:3001, kb:277},
+  yenilikler:['🎨 Yön blokları Tale-Bot renklerinde: İLERİ (önüne) yeşil, GERİ (arkasına) kırmızı, SOLA DÖN sarı, SAĞA DÖN mavi','☁️ Öğretmen paneli artık bulutta: öğrenci hangi cihazdan girerse girsin tahtadan da telefonundan da görürsün','🔑 Öğrenci kodu: evde/başka tablette kodla kaldığı yerden devam','🧒 Kayıt: anaokulu esnek, 1–8. sınıfta ad + soyad + sınıf zorunlu, şube seçimi','📏 Çocuk boyu: Çalıştır/Adım/Başa al düğmeleri ekranın altında, büyük','🚩 Başla bloğuna dokununca program çalışır','📣 Yeni olaylar: robota dokununca, tuşa basınca, yıldız toplayınca, mesaj yayınla','🎵 Müzik Adası: 8 yeni görev, notalı kareler, 6 çalgı, davul, şarkılar, tempo','🧩 20+ yeni blok: yüz ifadeleri, boyut, ışık gösterisi, el salla, düşün, yöne dön, sayan döngü, rastgele, bekle-kadar','🎨 Robotum: 6 robot türü, 7 şapka, 10 renk, robot adı','📚 Dersler: 11 ders anlatımı + sınıf etkinliği + tahtada sunum']};
 const MODULLER = ['World','Runner','evalExpr','E_init','E_play','E_build','E_setRobot','setMood','renderWS','renderPalette','genCode','runProgram','onWin','toggleRemote','syncWorld','releaseStep','initPWA','pwaYukle','teacherPanel','cloudPut','cloudList','cloudGet','robotumAc','derslerAc','playMelody','showKeyPad'];
 function modulKontrol(){ return MODULLER.map(n=>({n, ok: typeof window[n]==='function' || (n==='World'&&typeof World==='function') || (n==='Runner'&&typeof Runner==='function')})); }
 function veriKontrol(){ try{ return LEVELS.length===44 && LEVELS.every(L=>{ const w=new World(L); return w.W>0; }); }catch(e){ return false; } }
@@ -2823,7 +2831,7 @@ $('#btnRobotum').onclick=robotumAc;
 const LESSONS = [
   {ic:'🧭', t:'Algoritma nedir?', kd:'Anaokulu • 1. sınıf', gor:['k1','k2','k3','k4'],
    a:'Algoritma, bir işi yapmak için sıraya dizilmiş adımlardır. Diş fırçalamanın da, kek yapmanın da bir algoritması var. Robo da ancak adımları doğru sırada verirsek bayrağa ulaşır.',
-   u:'Robot Öğretmen oyunu: Bir öğrenci “robot” olur. Sınıf ona yalnızca “ileri, sağa dön, sola dön” komutlarıyla kapıya kadar yol tarif eder.'},
+   u:'Robot Öğretmen oyunu: Bir öğrenci “robot” olur. Sınıf ona yalnızca “İLERİ, SAĞA DÖN, SOLA DÖN” komutlarıyla kapıya kadar yol tarif eder.'},
   {ic:'🐞', t:'Hata ayıklama', kd:'Anaokulu • İlkokul', gor:['k5','k6','i2','i3'],
    a:'Program istediğimiz gibi çalışmazsa hata var demektir. Kodcular buna “bug” (böcek) der. Kırmızı yanan bloğa bak, hangi adımda şaşırdığını bul, düzelt ve yeniden dene!',
    u:'Tahtaya yanlış sıralanmış bir yol tarifi yaz. Öğrenciler “böceği” bulup düzeltsin.'},
@@ -2831,7 +2839,7 @@ const LESSONS = [
    a:'Aynı işi tekrar tekrar yazmak yerine “tekrarla” deriz. Merdiven çıkmak bir döngüdür: adım at, adım at, adım at… Şarkıların nakaratı da bir döngüdür!',
    u:'Dans döngüsü: “alkış, alkış, zıpla” hareketini 4 kez tekrarla. Sonra öğrencilere yeni bir döngü dansı yaptır.'},
   {ic:'🔢', t:'Sayılar ve parametreler', kd:'1–4. sınıf', gor:['i1','i2','i3'],
-   a:'Blokların içindeki sayılar bloğa ne kadar yapacağını söyler. “İleri git 3 adım” tek blokla üç adım demek. Az blokla çok iş yapmanın sırrı budur.',
+   a:'Blokların içindeki sayılar bloğa ne kadar yapacağını söyler. “İLERİ git 3 adım” tek blokla üç adım demek. Az blokla çok iş yapmanın sırrı budur.',
    u:'Sınıfta kareli zemin çiz ya da halıyı kullan. “3 ileri, 2 sağ” gibi sayılı komutlarla hazine avı yapın.'},
   {ic:'❓', t:'Koşullar: Eğer – Değilse', kd:'2–5. sınıf', gor:['i6','i7','i10','i12','i14'],
    a:'Robo artık etrafına bakıp karar verebilir. “Eğer önümde çit varsa zıpla, değilse ilerle.” Hayatta da hep koşullar var: Eğer yağmur yağıyorsa şemsiye al!',
