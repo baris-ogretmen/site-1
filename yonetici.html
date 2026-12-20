@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#1e3a8a"><title>Yönetici Paneli | Barış İlkan</title>
-<meta name="surum" content="42">
+<meta name="surum" content="43">
 <!-- v3 · Ayıklama Merkezi · Link Doktoru · Tanıtım Videosu · Gelişmiş İstatistik -->
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🛠️%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fredoka:wght@400;600&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -713,7 +713,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b
  else if(a==='new-game'){freshEditor();setCat('Oyunlar',true);$('#edit-embed').checked=true;chosenIcon='game';renderIcons();$('#edit-title').focus();toast('🎮 Oyun şablonu hazır: başlık, bağlantı ve sınıfları seç.')}
 });
 /* ---------- 14) SÜRÜM KONTROLÜ, SİSTEM DURUMU, HAFTALIK BAKIM, CANLI SİTEDE TEMA ---------- */
-const PANEL_SURUM='42';
+const PANEL_SURUM='43';
 const readSurum=t=>(String(t).match(/<meta name="surum" content="([^"]+)"/)||[])[1]||'';
 $('.sidebar-bottom')?.insertAdjacentHTML('afterbegin',`<div style="padding:6px 14px;color:#94a3b8;font-size:.72rem">Panel sürümü <b style="color:#e2e8f0">${PANEL_SURUM}</b> · <button type="button" data-x="cache-clear" style="background:none;border:0;color:#fbbf24;font:inherit;font-weight:700;cursor:pointer;padding:0">🧹 Önbelleği temizle</button></div>`);
 async function cacheClear(){try{if('caches' in window)for(const k of await caches.keys())await caches.delete(k);if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.update().catch(()=>{})}catch{}const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)}
@@ -1429,7 +1429,7 @@ function bmBasla(n=0){if(typeof db==='undefined'||!db||typeof currentUser==='und
   setInterval(bmCiz,60000)}
 bmBasla();
 /* ---------- Özet ekranı: sürüm uyarısı + “Bu sürümde neler var” ---------- */
-const SITE_GEREKEN='42';
+const SITE_GEREKEN='43';
 function surumBandi(){const yer=document.querySelector('#view-dashboard');if(!yer)return;let b=document.getElementById('sv-bant');const sv=v=>String(v||'').split('.').map(Number);const kucuk=(a,b)=>{a=sv(a);b=sv(b);for(let k=0;k<Math.max(a.length,b.length);k++){if((a[k]||0)!==(b[k]||0))return (a[k]||0)<(b[k]||0)}return false};const eski=BM.siteSurum&&kucuk(BM.siteSurum,SITE_GEREKEN);
   if(!eski){if(b)b.remove();return}if(!b){yer.insertAdjacentHTML('afterbegin','<div id="sv-bant" class="sv-bant"></div>');b=document.getElementById('sv-bant')}
   b.innerHTML=`<b>⚠️ Sitedeki index.html ${esc(BM.siteSurum)} sürümünde; bu panel en az ${esc(SITE_GEREKEN)} istiyor.</b><span>Yeni özelliklerin sitede görünmesi için <b>index.html</b> dosyasını GitHub’a yükle (Add file → Upload files → aynı adla → Commit). Yükledikten 1-3 dakika sonra bu uyarı kendiliğinden kalkar.</span>`}
@@ -2704,4 +2704,38 @@ setInterval(()=>{const k=document.getElementById('gz-kutu');if(k&&!document.getE
 })();
 </script>
 
+<script id="bo-v43-sifre-panel">
+/* v43 · 🔑 Şifreyle aç (Barış, 21 Ara): panel bir şifre üretir; "Şifre kutusunu sitede aç" denince sitede Paylaş penceresindeki QR'ın altında şifre kutusu çıkar.
+   Şifre girilen sekmede (yalnız o ekranda) gizliler görünür. Buluta şifrenin kendisi değil, tuzlu PBKDF2 özeti yazılır. */
+(function(){'use strict';
+try{
+const $q=s=>document.querySelector(s);const ITER=150000;const SURE=3*3600e3;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function turet(sifre,tuz,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sifre),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(tuz),iterations:iter},k,256))}
+const dref=()=>db.collection('site_ayarlari').doc('sadece_ben');
+let D={};
+async function oku(){try{const d=await dref().get();D=(d.exists&&d.data())||{}}catch(e){D={}}yaz()}
+function yaz(){const k=$q('#sbs-kart');if(!k)return;const sif=local.get('sbSifre','');const var_=D.sifre&&D.sifre.ozet;
+ const acik=D.kutu&&Number(D.kutuBitis||0)>Date.now();
+ $q('#sbs-sifre').textContent=sif&&var_?sif:(var_?'Başka cihazda üretildi — “Yeni şifre” ile burada yenile':'Henüz yok — “Yeni şifre”ye bas');
+ $q('#sbs-sifre').classList.toggle('sbs-buyuk',!!(sif&&var_));
+ $q('#sbs-durum').innerHTML=acik?`🟢 Şifre kutusu sitede <b>açık</b> · ${new Date(Number(D.kutuBitis)).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}'e kadar (sonra kendiliğinden kapanır)`:'⚪ Şifre kutusu sitede <b>kapalı</b> · ziyaretçiler hiçbir şey görmez';
+ $q('#sbs-ac').hidden=!!acik;$q('#sbs-kapa').hidden=!acik;$q('#sbs-ac').disabled=!var_}
+async function yeni(){requireDB();const s=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);const tuz=hex(crypto.getRandomValues(new Uint8Array(16)));
+ const oz=await turet(s,tuz,ITER);await dref().set({sifre:{tuz,ozet:oz,iter:ITER},guncellendi:stamp()},{merge:true});local.set('sbSifre',s);toast('🔑 Yeni şifre: '+s+' — eski şifre artık çalışmaz.');await oku()}
+async function kutu(ac){requireDB();await dref().set({kutu:ac,kutuBitis:ac?Date.now()+SURE:0,guncellendi:stamp()},{merge:true});toast(ac?'🔓 Şifre kutusu sitede açıldı: profildeki “Paylaş” → QR’ın altı.':'🔒 Şifre kutusu kapandı.');await oku()}
+function kur(n=0){const yer=document.querySelector('#view-sadeceben .panel.card');if(!yer){if(n<60)setTimeout(()=>kur(n+1),500);return}if($q('#sbs-kart'))return;
+ const st=document.createElement('style');st.textContent='#sbs-kart{border:1.5px solid #fdba74;background:#fff7ed;border-radius:14px;padding:12px;margin:0 0 12px}#sbs-kart h3{margin:0 0 6px;font-size:1rem}#sbs-sifre{font-weight:800;color:#9a3412}#sbs-sifre.sbs-buyuk{font-size:1.6rem;letter-spacing:.25em;font-family:monospace}#sbs-kart .sbs-dg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#sbs-durum{font-size:.86rem;margin-top:6px;color:#334155}.dark-mode #sbs-kart{background:#1c1208;border-color:#9a3412}.dark-mode #sbs-durum{color:#cbd5e1}';document.head.append(st);
+ yer.insertAdjacentHTML('afterbegin',`<div id="sbs-kart"><h3>🔑 Şifreyle aç (yalnız sen)</h3><div>Şifren: <span id="sbs-sifre">…</span></div><div id="sbs-durum"></div>
+ <p class="small muted" style="margin:6px 0 0">“Şifre kutusunu aç”a bas → sitede profildeki <b>Paylaş</b> düğmesine dokun → QR’ın altındaki kutuya şifreyi yaz. Gizliler yalnız o ekranda, o sekme açıkken görünür. Kutu 3 saat sonra kendiliğinden kapanır.</p>
+ <div class="sbs-dg"><button type="button" class="btn primary" id="sbs-ac">🔓 Şifre kutusunu sitede aç</button><button type="button" class="btn" id="sbs-kapa" hidden>🔒 Kutuyu kapat</button><button type="button" class="btn" id="sbs-yeni">🔁 Yeni şifre</button></div></div>`);
+ $q('#sbs-ac').onclick=e=>busy(e.currentTarget,()=>kutu(true));$q('#sbs-kapa').onclick=e=>busy(e.currentTarget,()=>kutu(false));
+ $q('#sbs-yeni').onclick=e=>{if(D.sifre&&D.sifre.ozet&&!confirm('Yeni şifre üretilsin mi? Eski şifre çalışmaz olur.'))return;busy(e.currentTarget,yeni)};
+ const bekle=(m=0)=>{if(typeof db!=='undefined'&&db&&typeof currentUser!=='undefined'&&currentUser)oku();else if(m<240)setTimeout(()=>bekle(m+1),500)};bekle();
+ const prev=showView;showView=function(id){prev(id);if(id==='sadeceben'&&typeof db!=='undefined'&&db)oku()};
+ setInterval(()=>{if(typeof activeView!=='undefined'&&activeView==='sadeceben')yaz()},30000)}
+kur();
+}catch(e){console.warn('Şifreyle aç kurulamadı',e)}
+})();
+</script>
 </body></html>
