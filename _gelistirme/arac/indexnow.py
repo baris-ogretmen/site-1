@@ -5,7 +5,7 @@ import json, os, re, sys, urllib.request
 
 KEY = "9205ff5f1bf7ba31bb999a324b9e4678"
 SITE = "https://baris-ogretmen.github.io/site-1/"
-KEY_URL = SITE + KEY + ".txt"
+KEY_URL = "https://baris-ogretmen.github.io/" + KEY + ".txt"  # kök sitede (baris-ogretmen.github.io deposu); site-1 kopyası da duruyor
 DURUM = "veri/indexnow.json"
 
 def main():
