@@ -27,6 +27,56 @@ vm.createContext(ctx);
 vm.runInContext(kod, ctx);
 const { dosyalar, sayi } = ctx.__uret();
 if (sayi < 50) throw new Error('Çok az içerik üretildi (' + sayi + ') — veri eksik olabilir, yükleme yapılmadı');
+// ── Google düzeltmeleri (20 Ara 2026, Barış'ın 10 madde kontrolü) ──
+// 1) Aynı bağlantı ve aynı başlıkla birden çok kez eklenmiş kayıtların sayfaları "asıl" sayfayı gösterir (canonical)
+//    ve site haritasından çıkar; böylece Google kopya içerik görmez. Hiçbir sayfa ve kayıt silinmez.
+// 2) Çok kısa açıklamalar (50 karakterden az) başlık + etiketlerle tamamlanır (Google sonucundaki gri yazı).
+(function googleDuzelt() {
+  const idOf = h => (h.match(/icerik=([a-z]+)%3A([A-Za-z0-9_-]+)/) || [])[2];
+  const kayit = {}; for (const r of records) kayit[r.id] = r;
+  const grup = {};
+  for (const p of Object.keys(dosyalar)) {
+    if (!/^sayfa\/[^/]+\.html$/.test(p) || /^sayfa\/(index|kademe-)/.test(p)) continue;
+    const h = dosyalar[p];
+    // kısa açıklama
+    const md = h.match(/<meta name="description" content="([^"]*)">/);
+    if (md && md[1].replace(/&[a-z#0-9]+;/gi, 'x').trim().length < 50) {
+      const bas = ((h.match(/<title>([^<]*)<\/title>/) || [])[1] || '').replace(/ · Barış Öğretmen$/, '').trim();
+      const et = [...((h.match(/<ul class="et">([\s\S]*?)<\/ul>/) || [])[1] || '').matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1].trim()).filter(Boolean);
+      const eski = md[1].trim();
+      let yeni = bas + (eski && eski.toLowerCase() !== bas.toLowerCase() ? ': ' + eski.replace(/[.\s]+$/, '') : '');
+      if (!/[.!?…]$/.test(yeni)) yeni += '.';
+      if (et.length) yeni += ' ' + et.join(' · ') + '.';
+      yeni += " Barış Öğretmen'in tarayıcıda ücretsiz açılan eğitsel çalışması.";
+      yeni = yeni.replace(/"/g, '&quot;');
+      let h2 = h.replace(md[0], `<meta name="description" content="${yeni}">`);
+      h2 = h2.replace(`<meta property="og:description" content="${md[1]}">`, `<meta property="og:description" content="${yeni}">`);
+      dosyalar[p] = h2;
+    }
+    const i = idOf(h), r = i && kayit[i];
+    if (!r || !r.link || r.arsivlendi) continue;
+    const bas = ((h.match(/<title>([^<]*)<\/title>/) || [])[1] || '').trim();
+    const k = r.col + '|' + String(r.link).trim().replace(/^\.\//, '').toLowerCase() + '|' + bas;
+    (grup[k] = grup[k] || []).push(p);
+  }
+  const cikar = new Set();
+  for (const ps of Object.values(grup)) {
+    if (ps.length < 2) continue;
+    const ekli = f => /-\d+\.html$/.test(f) ? 1 : 0; // '-2', '-3' ekli adlar kopya sayılır; asıl genelde eksiz olandır
+    ps.sort((a, b) => ekli(a) - ekli(b) || a.length - b.length || a.localeCompare(b));
+    const asil = SITE + ps[0];
+    for (const p of ps.slice(1)) {
+      dosyalar[p] = dosyalar[p].replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${asil}">`);
+      cikar.add(SITE + p);
+    }
+  }
+  if (cikar.size && dosyalar['sitemap.xml']) {
+    dosyalar['sitemap.xml'] = dosyalar['sitemap.xml'].split('\n').filter(l => {
+      const m = l.match(/<loc>([^<]+)<\/loc>/); return !(m && cikar.has(m[1]));
+    }).join('\n');
+  }
+  console.log('Google düzeltmeleri:', cikar.size, 'kopya sayfa asıl sayfaya bağlandı');
+})();
 // Değişiklik var mı? (yalnız tarih satırları farklıysa yazma)
 const tarihsiz = s => s.replace(/<lastmod>[^<]*<\/lastmod>/g, '').replace(/© \d{4}/g, '');
 let degisen = 0;
@@ -47,7 +97,9 @@ for (const f of yeniSayfalar) { try { const i = idBul(fs.readFileSync(path.join(
 for (const f of fs.readdirSync('sayfa')) if (f.endsWith('.html') && !yeniSayfalar.has(f)) {
   const yol = path.join('sayfa', f), eski = fs.readFileSync(yol, 'utf8');
   const i = idBul(eski) || (eski.match(/data-icerik="([^"]+)"/) || [])[1];
-  const hedef = (i && idSayfa[i]) || 'index.html';
+  let hedef = (i && idSayfa[i]) || 'index.html';
+  // hedef sayfa bir kopyaysa (canonical başka sayfayı gösteriyorsa) doğrudan asıl sayfaya yönlendir (zincir olmasın)
+  try { const c = (fs.readFileSync(path.join('sayfa', hedef), 'utf8').match(/<link rel="canonical" href="[^"]*\/sayfa\/([^"]+)">/) || [])[1]; if (c && c !== hedef && fs.existsSync(path.join('sayfa', c))) hedef = c; } catch (e) {}
   const yeni = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}sayfa/${hedef}"><meta http-equiv="refresh" content="0;url=${hedef}"><title>Barış Öğretmen</title></head><body data-yonlendirme="1" data-icerik="${i || ''}"><p><a href="${hedef}">Bu içerik taşındı — devam et</a></p></body></html>`;
   if (eski !== yeni) { fs.writeFileSync(yol, yeni); kalkan.push(f); }
 }
