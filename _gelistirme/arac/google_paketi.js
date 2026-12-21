@@ -76,6 +76,31 @@ if (sayi < 50) throw new Error('Çok az içerik üretildi (' + sayi + ') — ver
     }).join('\n');
   }
   console.log('Google düzeltmeleri:', cikar.size, 'kopya sayfa asıl sayfaya bağlandı');
+  // 3) Görsel site haritası (21 Ara 2026, Barış: "fotoğrafım bütün arama motorlarında görünsün"):
+  //    her sayfaya kapak görseli, ana sayfaya Barış'ın fotoğrafı eklenir (Google, Bing ve Yandex görsel aramaları okur).
+  if (dosyalar['sitemap.xml']) {
+    const xe = v => String(v).replace(/&(?!amp;|lt;|gt;|quot;|apos;)/g, '&amp;');
+    let sm = dosyalar['sitemap.xml'];
+    if (!sm.includes('xmlns:image=')) sm = sm.replace('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">');
+    let gorsel = 0;
+    sm = sm.split('\n').map(l => {
+      const m = l.match(/^<url><loc>([^<]+)<\/loc>(.*)<\/url>$/);
+      if (!m || l.includes('<image:image>')) return l;
+      let img = '';
+      if (m[1] === SITE) img = SITE + 'profil.jpg.jpeg';
+      else {
+        const p = m[1].startsWith(SITE) ? decodeURI(m[1].slice(SITE.length)) : '';
+        const h = dosyalar[p] || (p && fs.existsSync(p) ? fs.readFileSync(p, 'utf8').slice(0, 20000) : '');
+        img = ((h || '').match(/<meta property="og:image" content="([^"]+)"/) || [])[1] || '';
+      }
+      if (!/^https:\/\/baris-ogretmen\.github\.io\//.test(img)) return l;
+      gorsel++;
+      return `<url><loc>${m[1]}</loc>${m[2]}<image:image><image:loc>${xe(img)}</image:loc></image:image></url>`;
+    }).join('\n');
+    dosyalar['sitemap.xml'] = sm;
+    console.log('Görsel site haritası:', gorsel, 'sayfaya görsel eklendi');
+  }
+
 })();
 // Değişiklik var mı? (yalnız tarih satırları farklıysa yazma)
 const tarihsiz = s => s.replace(/<lastmod>[^<]*<\/lastmod>/g, '').replace(/© \d{4}/g, '');

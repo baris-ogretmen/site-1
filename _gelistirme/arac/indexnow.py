@@ -11,11 +11,13 @@ DURUM = "veri/indexnow.json"
 def main():
     sm = open("sitemap.xml", encoding="utf-8").read()
     simdi = dict(re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]*)</lastmod>)?", sm))
+    # Kök tanıtım sayfası (baris-ogretmen.github.io deposu) da bildirilir; o sayfa değişince bu etiket değiştirilir
+    simdi["https://baris-ogretmen.github.io/"] = "kok-2026-12-21"
     try:
         eski = json.load(open(DURUM, encoding="utf-8")).get("gonderilen", {})
     except Exception:
         eski = {}
-    yeni = [u for u, t in simdi.items() if u.startswith(SITE) and eski.get(u) != t]
+    yeni = [u for u, t in simdi.items() if u.startswith("https://baris-ogretmen.github.io/") and eski.get(u) != t]
     if not yeni:
         print("IndexNow: yeni sayfa yok"); return
     # Anahtar dosyası yayında mı? (ilk yüklemede Pages henüz yayınlamamış olabilir: sonraki tura kalır)
