@@ -1,0 +1,190 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hava Yazısı • Barış Öğretmen</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top left,#19365b,#0c1026 65%);min-height:100vh;color:#f3f7ff;font:16px/1.5 system-ui;margin:auto;width:min(1100px,95%);padding:18px 0}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between}b,small{color:#72f6d7}small{font-weight:800;letter-spacing:2px}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-2px;margin:0}p{color:#ccd8ee;margin:8px 0 15px}button,select{font:inherit;font-weight:650;border:1px solid #45547b;border-radius:13px;background:#233253;color:white;padding:11px 14px;cursor:pointer;min-height:46px}button:hover,button:focus-visible{border-color:#73f8e2}.active,.mint{color:#12233a;background:#71f5d4}.gold{background:#ffda8a;color:#251b36}main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin:15px 0}section,aside,details{border:1px solid #39486b;background:#151f3bea;border-radius:21px;padding:16px}.pad{position:relative;border-radius:16px;overflow:hidden;background:#090f24}canvas{display:block;width:100%;touch-action:none}#msg{min-height:52px;margin:10px 0;color:#9efbe7}#word{font-size:clamp(28px,4vw,48px);font-weight:850;letter-spacing:3px;overflow-wrap:anywhere;min-height:80px;margin:10px 0;border-bottom:1px solid #384867;white-space:pre-wrap}#guess{display:flex;gap:9px;margin:14px 0}#guess button{font-size:31px;flex:1}#guess button:first-child{background:#bfa4ff;color:#1c1435}#pick{display:flex;flex-wrap:wrap;gap:6px}#pick button{padding:6px;width:43px}summary{cursor:pointer;font-weight:700}details{margin:10px 0}#hint{margin:10px 0;color:#ffda8a}#guide{width:85px;background:#101930;border-radius:12px}.guide{display:flex;align-items:center;gap:12px;margin:12px 0}video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}footer{text-align:center;color:#b1bcda;font-size:14px;margin:22px 0}@media(max-width:760px){main{display:block}aside{margin-top:10px}section,aside{padding:10px}button,select{font-size:14px;padding:10px}nav{gap:5px}#msg{min-height:0}#word{min-height:48px}header{gap:0}.guide{margin:6px 0}}
+#word button{font-size:26px;background:#0b1731;padding:3px 8px;color:#88ffe3;margin:2px}#answer{font-size:32px;color:#ffda8a;font-weight:bold}#word{max-height:190px;overflow:auto}#guess button{font-size:24px}#pick{margin-top:12px}</style>
+<header><div><small>BARIŞ ÖĞRETMEN • GÖRÜNTÜ İŞLEME</small><h1>Hava <b>Yazısı</b></h1></div><select id="side" aria-label="Kamera"><option value="environment">Arka kamera</option><option value="user">Ön kamera</option></select></header>
+<p>Önce parmağını konumlandır, sonra çizimi başlat.</p>
+<nav><button id="hand">☝ Parmak takibi</button><button id="color">● Renkli uç</button><button id="touch" class="active">✎ Dokunarak çiz</button><button id="demo" class="gold">▶ Örnek tur</button></nav>
+<div class="row" style="margin-top:12px"><select id="scope" aria-label="Tanıma türü"><option value="digit" selected>Yalnız rakam • 0–9</option><option value="all">Karışık • ABC 123 ♥</option><option value="math">Sayı ve işlem</option><option value="letters">Türkçe yazı</option></select><select id="delay" aria-label="Bekleme"><option value="850">Hızlı • 0,85 sn</option><option value="1600" selected>Normal • 1,6 sn</option><option value="3000">Yavaş • 3 sn</option></select></div>
+<main><section><div id="msg" role="status"></div><div id="live" style="font-size:24px;font-weight:800;color:#ffda8a;overflow-wrap:anywhere"></div><div class="pad"><video id="v" playsinline autoplay muted></video><canvas id="c" width="640" height="480"></canvas></div><div id="controls" hidden><div class="row"><button id="pen" class="mint" style="flex:1;font-size:18px">● Çizimi başlat</button><button id="lift">Kalemi kaldır</button><label><input id="flip" type="checkbox" checked> Aynala</label></div></div><progress id="bar" max="1" value="0" style="width:100%;accent-color:#71f5d4"></progress><div id="hint">Çizimi bitirince kısa bir süre bekle.</div>
+<div class="row"><button id="predict" class="mint">Şimdi ekle</button><button id="clear">İzi sil</button><button id="pause" hidden>Beklet</button><button id="close" hidden>Kamerayı kapat</button></div></section>
+<aside><small>OKUDUĞUM SATIR</small><div id="word">…</div><div id="answer"></div><div class="row"><button id="undo">⌫ Sil</button><button id="space">Boşluk</button><button id="reset">Yeni satır</button></div>
+<p id="info">Net okunan işaretler satıra eklenir. Düzeltmek için satırdaki işarete dokun.</p><div id="guess"></div><button id="accept" class="gold" hidden>İlk tahmini ekle</button>
+<div class="guide"><canvas id="guide" width="120" height="120"></canvas><div><b>Örnek çizim</b><br><select id="letter" aria-label="Örnek harf"></select></div></div>
+<details><summary>Elle işaret ekle</summary><div id="pick"></div></details></aside></main>
+<details open><summary>Sınıfta nasıl oynanır?</summary><ol><li>Parmak takibi için kamera izni ver. Rakam çalışmasında Yalnız rakam seçili kalsın. Telefonu sabitle. Öğrenci kameraya dönükken Aynala açık olsun. Hareket ters görünüyorsa kapat.</li><li>Turuncu noktayı 3’ün sol üst başlangıcına götür. Öğretmen Çizimi başlat düğmesine bassın. Öğrenci iki yuvarlak kıvrımı büyük ve yavaş çizsin. Parmağı indirmeden Bitir ve oku düğmesine bas.</li><li>Birden çok çizgi için Kalemi kaldır ile dur. Parmağı ikinci çizginin başına getir ve Çizime devam düğmesine bas. İzi sil tüm çizimi temizler.</li><li>Renkli uç modunda pembe bir kapak kullan. Dokunarak çiz modunda ekrandan parmağını kaldırınca sayaç başlar. Yeni işaret için sayacın dolmasını bekle.</li><li>Yanlış bir sonuç için satırdaki işarete dokun ve alternatifini seç. İşlem yapmak için Sayı ve işlem moduna geç.</li></ol></details>
+<details><summary>Nasıl çalışıyor?</summary><p>Parmak takibi için MediaPipe Hands modeli internetten yüklenir. Elin 21 noktasından parmak duruşu ve işaret parmağının ucu belirlenir. Renkli uç seçeneği pembe alanın merkezini bulur. Şekil tanıma, her çizimi 54 işaretin örnek çizimleriyle karşılaştırır. Benzer işaretler karışabilir. Bitişik el yazısı desteklenmez.</p><p>Görüntüler tarayıcıda işlenir. Uygulama kamera görüntülerini kaydetmez veya sunucuya göndermez. Sadece izinli sınıf etkinliklerinde, boş bir arka plan önünde kullanın. Gerçek parolalar ve kişisel bilgiler kullanmayın.</p></details><footer>Barış Öğretmen • Yapay Zekâ Atölyesi</footer>
+<script>
+const $=x=>document.getElementById(x),c=$('c'),g=c.getContext('2d'),v=$('v'),base='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'
+const shapes={A:'08 40 88/26 66',B:'08 00 60 81 83 64 04/64 85 87 68 08',C:'81 60 20 02 06 28 68 87',Ç:'81 60 20 02 06 28 68 87/48 39',D:'00 08 58 86 82 50 00',E:'80 00 08 88/04 64',F:'80 00 08/04 64',G:'81 60 20 02 06 28 68 86 84 54',Ğ:'83 62 22 03 07 28 68 87 85 55/20 41 60',H:'00 08/80 88/04 84',I:'40 48',İ:'42 48/40 40',J:'00 80/60 66 48 28 06',K:'00 08/80 04 88',L:'00 08 88',M:'08 00 44 80 88',N:'08 00 88 80',O:'40 70 82 86 68 28 06 02 20 40',Ö:'42 62 83 87 68 28 07 03 22 42/20 20/60 60',P:'08 00 60 81 83 64 04',R:'08 00 60 81 83 64 04/44 88',S:'81 60 20 01 03 24 64 85 87 68 28 07',Ş:'81 60 20 01 03 24 64 85 87 68 28 07/48 39',T:'00 80/40 48',U:'00 06 28 68 86 80',Ü:'02 06 28 68 86 82/20 20/60 60',V:'00 48 80',Y:'00 44 80/44 48',Z:'00 80 08 88'}
+Object.assign(shapes,{'0':'40 60 72 76 68 28 16 12 20 40/17 71','1':'22 40 48/28 68','2':'02 20 60 82 83 08 88','3':'00 60 81 83 64 34 64 85 87 68 08','4':'60 05 85/60 68','5':'80 00 04 64 85 87 68 08','6':'70 30 12 16 38 68 86 84 63 33 14','7':'00 80 28','8':'44 12 20 60 72 44 16 28 68 76 44','9':'74 54 24 02 20 60 72 76 58 18','+':'04 84/40 48','−':'04 84','×':'00 88/08 80','÷':'04 84/41 41/47 47','=':'02 82/06 86','?':'02 20 60 82 44 45/48 48','!':'40 45/48 48','♥':'48 03 01 20 42 60 81 83 48','★':'40 68 03 83 28 40','△':'08 40 88 08','□':'00 80 88 08 00','→':'04 84/51 84 57','←':'04 84/31 04 37','↑':'48 40/13 40 73','↓':'40 48/15 48 75'})
+function parse(s){return s.split('/').map(l=>l.split(' ').map(x=>[+x[0],+x[1]]))}
+function normalize(lines){let pts=lines.flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,r=Math.max(w,h,1),out=[]
+for(let line of lines){let prev;for(let [a,b] of line){let p=[(a-x-w/2)/r,(b-y-h/2)/r];if(prev){let n=Math.ceil(Math.hypot(p[0]-prev[0],p[1]-prev[1])*32);for(let i=1;i<n;i++)out.push(p.map((z,j)=>prev[j]+(z-prev[j])*i/n))}out.push(p);prev=p}}
+return out}
+function dist(a,b){let sum=0;for(let [x,y] of a){let best=9;for(let j=0;j<b.length;j++){let d=(b[j][0]-x)**2+(b[j][1]-y)**2;if(d<best)best=d}sum+=best}return sum/a.length}
+const models=Object.entries(shapes).map(([k,s])=>[k,normalize(parse(s))])
+function rank(lines){let a=normalize(lines);return models.map(([k,b])=>[k,dist(a,b)+dist(b,a)]).sort((x,y)=>x[1]-y[1])}
+let lines=[],stroke=null,mode='touch',stream,token=0,model,busy=false,paused=false,word='',cursor=null,choice='',drawing=false,ready=false,filter=null
+function path(ctx,l){ctx.beginPath();ctx.moveTo(...l[0]);for(let p of l)ctx.lineTo(...p);if(l.length==1)ctx.lineTo(l[0][0]+.1,l[0][1]);ctx.stroke()}
+function example(){let a=$('guide').getContext('2d');a.clearRect(0,0,120,120);a.lineWidth=7;a.lineCap=a.lineJoin='round';a.strokeStyle='#74f6d7';for(let l of parse(shapes[$('letter').value]))path(a,l.map(([x,y])=>[20+x*10,15+y*10]))}
+for(let k in shapes){$('letter').add(new Option(k,k));let b=document.createElement('button');b.textContent=k;b.onclick=()=>append(k);$('pick').append(b)}$('letter').value='3';$('letter').onchange=example;example()
+let until=0,selected=-1,historyList=[],demoId=0,playing=false
+const mathKeys='0123456789+−×÷=',letters='ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'
+const variants={
+ '0':['40 60 72 76 68 28 16 12 20 40','40 71 83 86 68 28 06 02 20 40'],
+ '1':['22 40 48','12 40 48','40 48'],
+ '2':['02 11 30 60 71 72 63 08 78','02 20 50 71 73 08 88'],
+ '3':['01 20 50 71 72 63 34 64 75 76 67 48 18 07','00 70 34 54 75 77 58 18 07','01 20 50 71 72 63 44 65 76 67 48 18 07','00 70 34 64 85 86 68 28 07','00 40 62 34 66 48 08','00 60 72 64 24/24 64 76 68 08'],
+ '4':['50 05 85/60 68','00 05 85/60 68'],
+ '5':['70 10 14 33 63 75 77 58 28 07','70 10 13 53 74 76 68 18 07'],
+ '6':['60 21 04 06 28 58 77 75 63 33 04'],
+ '7':['00 70 28/14 64','00 60 18'],
+ '8':['40 20 02 14 64 76 58 18 06 14 64 72 60 40','44 13 11 30 60 72 63 44 15 06 18 58 77 75 44'],
+ '9':['64 14 02 20 60 68','63 34 14 02 20 50 72 58']
+}
+const extra=Object.entries(variants).flatMap(([k,list])=>list.map(s=>[k,normalize(parse(s))]))
+for(let waist of [.41,.5,.56])for(let inset of [.08,.26,.48]){
+ let arc=[]
+ for(let j=0;j<=48;j++){
+ let bottom=j>24,t=bottom?(j-24)/24:j/24
+ let x=Math.sin(t*Math.PI)**.69+(bottom?1-t:t)*inset*(1-Math.sin(t*Math.PI)**.69)
+ let y=(1-Math.cos(t*Math.PI))/2
+ arc.push([x,bottom?waist+y*(1-waist):waist*y])}
+ for(let width of [.44,.67,.92])extra.push(['3',normalize([arc.map(([x,y])=>[x*width*100,y*100])])])
+}
+function clean(ls){return ls.map(l=>{
+ if(l.length<16)return l
+ let out=[l[0]]
+ for(let i=1;i<l.length-1;i++){let p=l[i].map((v,j)=>(l[i-1][j]+v*3+l[i+1][j])/5)
+ if(Math.hypot(p[0]-out.at(-1)[0],p[1]-out.at(-1)[1])>3)out.push(p)}
+ out.push(l.at(-1));return out
+})}
+function candidates(ls,scope){
+ let a=normalize(clean(ls)),scores=new Map(),numeric=scope=='math'||scope=='digit'
+ let query=[a]
+ if(mode!='touch'&&numeric)query.push(a.map(([x,y])=>[-x,y]))
+ for(let [k,b] of models.concat(extra)){
+ if(scope!='all'&&!(scope=='digit'?'0123456789':scope=='math'?mathKeys:letters+'!?').includes(k))continue
+ if(!numeric&&['0','1'].includes(k)&&!models.some(e=>e[1]===b))continue
+ for(let q of query){let d=dist(q,b)+dist(b,q)+(q===a?0:.002)
+ if(d<(scores.get(k)??Infinity))scores.set(k,d)}
+ }
+ if(numeric&&Math.min(...scores.values())>.012){
+ for(let tilt of [-.2,.2]){
+ let q=normalize(ls.map(l=>l.map(([x,y])=>[x+tilt*y,y])))
+ let flipped=q.map(([x,y])=>[-x,y])
+ for(let [k,b] of models.concat(extra)){
+ if(!scores.has(k))continue
+ let d=dist(q,b)+dist(b,q)+.002
+ if(mode!='touch')d=Math.min(d,dist(flipped,b)+dist(b,flipped)+.004)
+ if(d<scores.get(k))scores.set(k,d)
+ }
+ }
+}
+return [...scores].sort((a,b)=>a[1]-b[1])
+}
+function calc(s){
+ s=s.replaceAll(' ','').replace(/=$/,'')
+ if(!/^−?\d+(?:[+−×÷]\d+)+$/.test(s))return ''
+ let tokens=s.match(/\d+|[+−×÷]/g),acc=0,term=0,op='+'
+ for(let t of tokens){if(isNaN(Number(t))){op=t;continue}let n=Number(t);if(n>99999999)return ''
+ if(op=='+'||op=='−'){acc+=term;term=op=='+'?n:-n}else if(op=='×')term*=n;else if(n==0)return 'Sıfıra bölünemez';else term/=n}
+ let total=acc+term;return Math.abs(total)<1e12?'= '+total.toLocaleString('tr-TR',{maximumFractionDigits:6}):''
+}
+function end(){if(stroke&&mode=='touch')until=performance.now()+Number($('delay').value);stroke=null;cursor=filter=null}
+function trace(p){if(!lines.length&&$('info').textContent=='Hangisini çizdin?')suggestions(-1);if(playing||(!stroke&&lines.length>=24))return;until=0;cursor=p;if(!stroke){stroke=[p];lines.push(stroke)}else if(stroke.length<500&&Math.hypot(...p.map((v,i)=>v-stroke.at(-1)[i]))>3)stroke.push(p)}
+function clearPad(){lines=[];if(mode!='touch')setPen(false);end();until=0;$('bar').value=0;if(mode!='touch')return;$('hint').textContent='Çizimi bitirince kısa bir süre bekle.'}
+function suggestions(i){
+ selected=i;$('guess').replaceChildren();$('info').textContent=i<0?'Düzeltmek için satırdaki işarete dokun.':'Alternatiflerden birini seç veya çizmeye devam et.'
+ for(let k of historyList[i]||[]){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{if(i>=word.length)return;word=word.slice(0,i)+k+word.slice(i+1);display();suggestions(-1)};$('guess').append(b)}
+}
+function display(){let w=$('word');w.replaceChildren();if(!word)w.textContent='…'
+ Array.from(word).forEach((k,i)=>{let b=document.createElement('button');b.textContent=k==' '?'␣':k;b.onclick=()=>suggestions(i);w.append(b)})
+ $('answer').textContent=calc(word);$('live').textContent=word.slice(-18)+' '+calc(word);w.scrollTop=w.scrollHeight
+}
+function append(k,alts=[k]){word+=k;historyList.push(alts);display();suggestions(word.length-1);clearPad();$('pick').parentElement.open=false}
+function commit(){let pts=lines.flat();if(!pts.length)return
+ if(mode!='touch'&&!playing&&pts.length<5){clearPad();$('hint').textContent='Çok kısa bir iz. Tekrar dene.';return}
+ if(!pts.some(([x,y])=>Math.hypot(x-pts[0][0],y-pts[0][1])>(mode=="touch"?32:66))){clearPad();$('hint').textContent='Daha büyük çiz.';return}
+ let r=candidates(lines,$('scope').value),alts=r.slice(0,3).map(e=>e[0]);if(!playing&&(r[0][1]>.026||(r[0][1]>.010&&r[1][1]-r[0][1]<.0015))){
+ until=0;$('hint').textContent='Net okuyamadım. İzi silip tekrar dene veya aşağıdan seç.';$('info').textContent='Hangisini çizdin?';$('guess').replaceChildren()
+ for(let k of alts){let b=document.createElement('button');b.textContent=k;b.onclick=()=>append(k,alts);$('guess').append(b)}return}
+ append(alts[0],alts)
+ $('hint').textContent=(r[0][1]>.028?'Emin değilim • ':'Okudum • ')+alts[0]+'   Yeni işareti çizebilirsin.'
+}
+function clock(){if(mode!="touch")return;if(until&&!paused&&!stroke&&!playing){let t=until-performance.now();$('bar').value=1-t/Number($('delay').value);if(t<=0)commit()}}
+function cancel(){suggestions(-1);demoId++;playing=false;clearPad()}
+$('undo').onclick=()=>{cancel();word=word.slice(0,-1);historyList.pop();display();suggestions(-1)}
+$('space').onclick=()=>{if(playing||recording)return;commit();if(word&&!word.endsWith(' '))append(' ')}
+$('reset').onclick=()=>{cancel();word='';historyList=[];display();suggestions(-1)}
+$('clear').onclick=cancel
+$('pause').onclick=()=>{end();paused=!paused;if(!paused&&lines.length)until=performance.now()+Number($('delay').value);$('pause').textContent=paused?'Devam':'Beklet'}
+$('predict').onclick=()=>{if(!playing)commit()}
+$('demo').onclick=async()=>{if(word&&!confirm('Örnek tur için mevcut satır silinsin mi?'))return
+ start('touch');$('reset').click();$('scope').value='math';let id=++demoId;playing=true
+ for(let k of '3+2'){if(k==' '){append(' ');continue}
+ for(let path of parse(shapes[k])){let l=[];lines.push(l);for(let [x,y] of path){if(id!=demoId)return;l.push([145+x*42,58+y*42]);await new Promise(r=>setTimeout(r,95));if(id!=demoId)return}}
+ commit();await new Promise(r=>setTimeout(r,200));if(id!=demoId)return}
+ playing=false;$('hint').textContent='Şimdi sıra sende! Yeni satırla başla.'}
+function touch(e){let r=c.getBoundingClientRect();trace([(e.clientX-r.x)*640/r.width,(e.clientY-r.y)*480/r.height])}
+c.onpointerdown=e=>{if(mode!='touch'||!e.isPrimary)return;if(playing)return;if(paused||$('info').textContent=='Hangisini çizdin?')cancel();drawing=true;c.setPointerCapture(e.pointerId);touch(e)}
+c.onpointermove=e=>{if(drawing&&e.isPrimary)touch(e)};c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>{drawing=false;end()}
+let recording=false,hover=null,lastSeen=0,lastPoint=null,lost=false,started=0
+const time=()=>performance.now()
+function setPen(on){
+ recording=on;end();until=0;lastPoint=null;lost=false;started=time()
+ $('pen').textContent=on?'■ Bitir ve oku':lines.length?'● Çizime devam':'● Çizimi başlat'
+ $('pen').className=on?'gold':'mint'
+ $('lift').disabled=!on
+ $('hint').textContent=on?'Çiziliyor • Parmağı indirmeden bitir.':'Beklemede • Turuncu işaret çizgi bırakmaz.'
+}
+function leave(){hover=null;if(recording&&time()-lastSeen>280){end();lost=true;until=0;$('hint').textContent='Takip kesildi. Elini göster veya izi sil.'}}
+function viewport(){
+ let w=v.videoWidth||640,h=v.videoHeight||480,r=Math.min(640/w,480/h)
+ return [(640-w*r)/2,(480-h*r)/2,w*r,h*r]
+}
+function follow(x,y){
+ let [ox,oy,w,h]=viewport();x=ox+x*w/640;y=oy+y*h/480
+ let p=[x,y],t=time();hover=p;lastSeen=t
+ if(!recording||paused||playing)return
+ if(lost){end();lastPoint=null;lost=false}
+ if(lastPoint&&Math.hypot(x-lastPoint[0],y-lastPoint[1])>140){end();lastPoint=null;return}
+ if(lastPoint&&Math.hypot(x-lastPoint[0],y-lastPoint[1])<3)return
+ lastPoint=p
+ filter=filter?filter.map((v,i)=>.24*v+.76*p[i]):p
+ trace(filter)
+}
+function hand(r){if(mode!='hand'||paused||!ready)return;let a=r.multiHandLandmarks?.[0];if(!a){leave();return}
+ follow((mirror()?1-a[8].x:a[8].x)*640,a[8].y*480)
+}
+function mirror(){return $('flip').checked}
+$('flip').onchange=()=>{cancel();hover=null}
+$('pen').onclick=()=>{
+ if(recording){setPen(false);commit();return}
+ if($('info').textContent=='Hangisini çizdin?'){cancel()}if(!ready||!hover||time()-lastSeen>500){$('hint').textContent='Önce parmak ucunu veya pembe ucu göster. Turuncu nokta gelince başlat.';return}
+ setPen(true);lastPoint=hover;filter=hover;trace(hover)
+}
+$('lift').onclick=()=>setPen(false)
+const sample=document.createElement('canvas');sample.width=160;sample.height=120;let sg=sample.getContext('2d',{willReadFrequently:true})
+function pink(){sg.drawImage(v,0,0,160,120);let p=sg.getImageData(0,0,160,120).data,n=0,x=0,y=0;for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2];if(r>130&&r>g*1.45&&b>g*1.25&&b>95&&r>b*.82){n++;x+=i/4%160;y+=Math.floor(i/640)}}
+if(n>=16&&n<2400)follow(mirror()?640-x/n*4:x/n*4,y/n*4);else leave()}
+function frame(){clock();requestAnimationFrame(frame);g.fillStyle='#0a1329';g.fillRect(0,0,640,480)
+if(ready&&v.readyState>=2){g.save();if(mirror()){g.translate(640,0);g.scale(-1,1)}g.globalAlpha=.65;g.drawImage(v,...viewport());g.restore()
+if(recording&&time()-lastSeen>1000){setPen(false);$('hint').textContent='Takip kesildi. Çizime devam edebilir veya izi silebilirsin.'}if(!paused&&mode=='color')pink();if(!paused&&mode=='hand'&&!busy&&model){busy=true;let id=token;model.send({image:v}).catch(()=>{if(id==token)fallback()}).finally(()=>busy=false)}}
+g.fillStyle='#b2cff844';for(let x=20;x<640;x+=40)for(let y=20;y<480;y+=40)g.fillRect(x,y,2,2)
+g.lineCap=g.lineJoin='round';g.strokeStyle='#66ffda';g.lineWidth=10;g.shadowBlur=10;g.shadowColor='#38ecce';for(let l of lines)path(g,l);g.shadowBlur=0;let dot=mode=='touch'?cursor:time()-lastSeen<480?hover:null
+if(dot){g.beginPath();g.arc(...dot,12,0,7);g.fillStyle=recording?'#71f5d4':'#ffb348';g.fill();g.strokeStyle='#111831';g.lineWidth=3;g.stroke()}
+if(mode!='touch'){g.fillStyle='#09142ad9';g.fillRect(8,8,210,38);g.fillStyle=recording?'#71f5d4':'#ffbf72';g.font='bold 18px system-ui';g.fillText(recording?'● ÇİZİLİYOR':dot?'● HAZIR':'○ UÇ ARANIYOR',20,34)}}
+function stopCam(){token++;ready=false;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;end()}
+function fallback(){start('touch');$('msg').textContent='El modeli yüklenemedi. İnterneti kontrol et veya Renkli uç modunu kullan.'}
+let loading
+function load(){if(window.Hands)return Promise.resolve();if(!loading)loading=new Promise((ok,bad)=>{let s=document.createElement('script');s.src=base+'hands.js';s.onload=ok;s.onerror=bad;document.head.append(s)}).catch(e=>{loading=null;throw e});return loading}
+async function start(m){stopCam();cancel();paused=false;$('pause').textContent="Beklet";mode=m;hover=null;setPen(false);let cam=m!='touch';$('controls').hidden=!cam;$('bar').hidden=$('delay').hidden=$('predict').hidden=cam;let id=token;for(let k of ['hand','color','touch'])$(k).className=k==m?'active':'';$('pause').hidden=true;$('close').hidden=m=='touch';$('hint').textContent='Çizimi bitirince kısa bir süre bekle.';$('msg').textContent='Aynı alana sırayla çiz. Çubuk dolunca yeni işarete geç.';if(m=='touch')return
+try{$('msg').textContent='Kamera izni bekleniyor…';let st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:$('side').value},width:{ideal:640},height:{ideal:480},aspectRatio:{ideal:4/3}}});if(id!=token){st.getTracks().forEach(t=>t.stop());return}stream=st;v.srcObject=st;await v.play();if(id!=token)return}catch{if(id==token){start('touch');$('msg').textContent='Kamera açılamadı. HTTPS bağlantısını ve kamera iznini kontrol et. Dokunarak çizebilirsin.'}return}
+if(m=='hand'){try{$('msg').textContent='El takip modeli yükleniyor…';await Promise.race([load(),new Promise((_,bad)=>setTimeout(bad,15000))]);if(id!=token)return;if(!model){model=new Hands({locateFile:f=>base+f});model.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.65,minTrackingConfidence:.65});model.onResults(hand)}
+$('msg').textContent='Turuncu nokta parmak ucunu izler. Başlat, çiz ve elini indirmeden bitir.'}catch{if(id==token)fallback();return}}else $('msg').textContent='Parmağındaki parlak pembe kâğıdı hareket ettir. Arka planda pembe olmasın.'
+ready=true;setPen(false)}
+for(let k of ['hand','color','touch'])$(k).onclick=()=>start(k)
+$('side').onchange=()=>start(mode);$('close').onclick=()=>start('touch');window.addEventListener('pagehide',stopCam);document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!='touch')start('touch')});$('scope').onchange=cancel;start('touch');frame()
+</script></html>
