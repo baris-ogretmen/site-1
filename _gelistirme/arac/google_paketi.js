@@ -119,10 +119,15 @@ let kalkan = [];
 const idBul = h => (h.match(/icerik=([a-z]+)%3A([A-Za-z0-9_-]+)/) || [])[2];
 const idSayfa = {};
 for (const f of yeniSayfalar) { try { const i = idBul(fs.readFileSync(path.join('sayfa', f), 'utf8')); if (i) idSayfa[i] = f; } catch (e) {} }
+// Gizlenen (Sadece ben) kopya kayıtların eski sayfaları, aynı bağlantıdaki asıl içeriğin sayfasına yönlensin (21 Ara 2026)
+const kayitById = {}; for (const r of records) kayitById[r.id] = r;
+const bagNorm = l => String(l || '').trim().replace(/^\.\//, '').toLowerCase();
+const linkSayfa = {};
+for (const [i, f] of Object.entries(idSayfa)) { const r = kayitById[i]; if (r && r.link && !linkSayfa[bagNorm(r.link)]) linkSayfa[bagNorm(r.link)] = f; }
 for (const f of fs.readdirSync('sayfa')) if (f.endsWith('.html') && !yeniSayfalar.has(f)) {
   const yol = path.join('sayfa', f), eski = fs.readFileSync(yol, 'utf8');
   const i = idBul(eski) || (eski.match(/data-icerik="([^"]+)"/) || [])[1];
-  let hedef = (i && idSayfa[i]) || 'index.html';
+  let hedef = (i && idSayfa[i]) || (i && kayitById[i] && kayitById[i].link && linkSayfa[bagNorm(kayitById[i].link)]) || 'index.html';
   // hedef sayfa bir kopyaysa (canonical başka sayfayı gösteriyorsa) doğrudan asıl sayfaya yönlendir (zincir olmasın)
   try { const c = (fs.readFileSync(path.join('sayfa', hedef), 'utf8').match(/<link rel="canonical" href="[^"]*\/sayfa\/([^"]+)">/) || [])[1]; if (c && c !== hedef && fs.existsSync(path.join('sayfa', c))) hedef = c; } catch (e) {}
   const yeni = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}sayfa/${hedef}"><meta http-equiv="refresh" content="0;url=${hedef}"><title>Barış Öğretmen</title></head><body data-yonlendirme="1" data-icerik="${i || ''}"><p><a href="${hedef}">Bu içerik taşındı — devam et</a></p></body></html>`;
