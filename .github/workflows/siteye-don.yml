@@ -1,0 +1,25 @@
+name: KURAL — her çalışmaya siteye dönüş düğmesi
+# Barış (21 Ara 2026): "Hangi oyunu yüklersen yükle, tekrar sitenin içinde gezme imkânı sağla."
+# Yeni ya da güncellenen her .html dosyasında 🏠 Site düğmesi yoksa kendiliğinden eklenir. Hiçbir şey silinmez.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**.html', '**.htm', '_gelistirme/arac/siteye_don*']
+permissions:
+  contents: write
+concurrency: { group: siteye-don, cancel-in-progress: false }
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eksik düğmeleri ekle
+        run: python3 _gelistirme/arac/siteye_don.py
+      - name: Kaydet
+        run: |
+          git config user.name "Barış Öğretmen (otomatik)"
+          git config user.email "barisilkan6534@gmail.com"
+          git add -A -- '*.html' '*.htm'
+          git diff --cached --quiet || (git commit -m "Otomatik: siteye dönüş düğmesi eklendi" && (git pull --rebase -X theirs || true) && git push)
