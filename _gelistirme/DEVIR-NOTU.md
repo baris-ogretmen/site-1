@@ -85,6 +85,7 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
   - Eskiden doğrulama dosyası yüklenirken bütün `sayfa/` dosyaları siliniyordu; düzeltildi, artık yalnızca `sitemap.xml` içeren tam pakette eski sayfalar temizlenir.
 - **📊 Site Karnesi (panel ana ekranı):** 10 üzerinden puan verir. İçerik bilgileri (açıklama, kapak, kademe, branş), kırık bağlantılar, kapak çakışması, Google doğrulaması, sayfaların güncelliği ve sürüm uyumunu ölçer; tek dokunuşla düzenlemeye götürür.
 - **Sitede Google için:** başlık ve açıklama robotik kodlama, yapay zekâ, satranç, akıl zekâ, okul öncesi ve özel eğitim odaklı; alt bilgide JavaScript'siz içerik dizini.
+- **v47 · 🆕 Yeni bandı** (`bo-v47-yeni-bant`): üst yazı şeridinin yerine açılışta 60 sn son 7 günün en yeni 6 içeriği (5'er sn, aşağıdan yukarı) gelir; sonra şerit eski hâline döner. Yeni içerik yoksa çıkmaz; ✕ sekme boyunca kapatır.
 
 ## 5. Google Search Console (22 Kasım 2026)
 - Mülk: **URL ön eki** `https://baris-ogretmen.github.io/site-1/`. Doğrulandı (HTML dosyası yöntemi).
