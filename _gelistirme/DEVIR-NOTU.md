@@ -87,6 +87,7 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 - **Sitede Google için:** başlık ve açıklama robotik kodlama, yapay zekâ, satranç, akıl zekâ, okul öncesi ve özel eğitim odaklı; alt bilgide JavaScript'siz içerik dizini.
 - **v47 · 🆕 Yeni bandı** (`bo-v47-yeni-bant`): üst yazı şeridinin yerine açılışta 60 sn son 7 günün en yeni 6 içeriği (5'er sn, aşağıdan yukarı) gelir; sonra şerit eski hâline döner. Yeni içerik yoksa çıkmaz; ✕ sekme boyunca kapatır.
 - **v48 · Uygulama simgesi + bant 5 dk:** BI simgesi yerine Barış'ın fotoğrafı (`simge-foto-*.png`; manifest, apple-touch, favicon, sayfa/*.html ve panelin ürettiği sayfalar). Eski `icon-*.png` dosyaları duruyor. Simge bir daha değişirse YENİ dosya adı ver (Chrome adresi değişmeyen simgeyi yenilemez). iPhone'da ana ekrandaki eski simge kendiliğinden değişmez. 🆕 Yeni bandı 60 sn → 5 dakika.
+- **22 Ara · Bütün oyunların taraması:** `_gelistirme/tarama/tara.js` (228 çalışmayı tahta 1920×1080 dokunmatik ve telefon boyutunda açar, düğmelere basar, hata + ekran görüntüsü toplar) ve `ic_baglantilar.py` (kırık iç bağlantılar). Ders: oyun dosyasının adı değişirse `baris ogretmen evreni.html` içindeki DUNYA listesi de güncellenir. Dışarıdan yüklenen dosyalar `veri/oyun/` ve `gorseller/satranc-taslari/` içine alındı.
 
 ## 5. Google Search Console (22 Kasım 2026)
 - Mülk: **URL ön eki** `https://baris-ogretmen.github.io/site-1/`. Doğrulandı (HTML dosyası yöntemi).
