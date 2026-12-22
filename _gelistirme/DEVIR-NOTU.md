@@ -55,6 +55,8 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 
 - **21 Aralık 2026:** 127 kopya kayıt Sadece ben'e alındı (claude-istekleri 2026-12-21-kopya-*, hepsi tamam; Bilgi Gezegeni A2Kje56iaJUDk2vY2ogh 10 bölümü tek kayıtta). Gizli kopyaların eski sayfaları aynı bağlantıdaki asıl sayfaya yönlenir. `googleDuzelt` site haritasına görsel ekler (ana sayfa = profil.jpg.jpeg, öbürleri og:image). Kök sitede (baris-ogretmen.github.io) fotoğraflı sitemap.xml + robots.txt satırı; IndexNow kök adresi de bildiriyor (etiket "kok-2026-12-21"; kök sayfa değişince değiştir). Bing'de site henüz yoktu (21 Ara); Bing Webmaster içe aktarma Barış'ın girişini ister.
 
+- **2. Yazılı Provası (22 Aralık 2026):** `yazili-provasi.html`, kaynak `_gelistirme/yazili-provasi/` (icerik/*.json soru bankası, iskelet.json = MEB senaryo tablosu, cekirdek/ekran/roller.js, stil.css). HTML elle düzeltilmez: JSON ya da JS düzeltilir → `python3 arac/denetle.py` (yolları içinde) → `python3 kur.py`. Bağlantı: `?sinif=6`, `?d=7-fen&s=2`, `?sn=5-mat.3,5-fen.2`. 7. sınıf Türkçe kılavuzu yayımlanınca 7-tur.json `sen` alanı güncellenecek.
+
 ## 3. Çalışma yöntemi (yama)
 - Dosyalar elle baştan yazılmaz. Canlı dosya okunur, küçük ve **tam bir kez eşleşen** metin değişiklikleri yapılır. Yeni özellikler `</body>`'den hemen önce ayrı `<script>` / `<style>` bloğu olarak eklenir.
 - Mevcut fonksiyonlar "sarmalanarak" genişletilir (ör. `applySettings`, `renderOriginalCollections`, `freshEditor`, `fillEditor`, `previewSpecial`).

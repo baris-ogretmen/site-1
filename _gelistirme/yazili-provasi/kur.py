@@ -2,11 +2,17 @@
 """Yazılı Provası üretici: icerik/*.json + iskelet.json + stil/js → site-1/yazili-provasi.html"""
 import json,os,re,base64
 K=os.path.dirname(os.path.abspath(__file__));KOK=os.path.dirname(os.path.dirname(K));o=lambda f:open(os.path.join(K,f),encoding='utf8').read()
+def kes(x,k=''):
+    # düz kesme işaretini tek biçime çevir (svg ve otomatik anahtarlar hariç)
+    if isinstance(x,dict): return {a:(b if a=='a' or (a=='k' and x.get('tip')=='svg') else kes(b,a)) for a,b in x.items()}
+    if isinstance(x,list): return [kes(b) for b in x]
+    return re.sub(r"(?<=[\w.)])'(?=\w)",'’',x) if isinstance(x,str) else x
 I=json.loads(o('iskelet.json'));V={};SN={}
 for id in I:
     y=os.path.join(K,'icerik',id+'.json')
     if not os.path.exists(y): print('EKSİK',id);continue
     D=json.load(open(y,encoding='utf8'));D.setdefault('metinler',{})
+    D=kes(D)
     V[id]={'metinler':D['metinler'],'kaz':D['kaz'],**({'sen':D['sen']} if D.get('sen') else {})}
     SN[id]={'n':I[id]['n'],'t':I[id]['toplam'],'d':{k['k']:k['d'] for k in I[id]['kaz']},'r':{k['k']:k['resmi'] for k in I[id]['kaz']}}
 n=sum(len(k['q']) for d in V.values() for k in d['kaz']);kz=sum(len(d['kaz']) for d in V.values());sn=sum(len(d.get('sen',[])) or SN[i]['n'] for i,d in V.items())
