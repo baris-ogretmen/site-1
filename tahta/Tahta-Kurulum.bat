@@ -23,7 +23,7 @@ exit /b
 
 ###AJAN###
 # Tahta Kilidi ajani - Baris Ogretmen (baris-ogretmen.github.io/site-1)
-# SURUM 7
+# SURUM 7.1
 # Kilitliyken: Edge/Chrome kiosk, tam ekran, en ustte; arkasinda masaustunu orten perde; kapatilirsa geri acilir.
 # Acikken: gizli dinleyici pencere; telefondan "Kilitle" gelince kiosk geri gelir.
 param([switch]$Kur, [switch]$Kaldir, [switch]$Kilitle)
@@ -37,6 +37,7 @@ $KENDI = Join-Path $D 'ajan.ps1'
 $VBS = Join-Path $D 'baslat.vbs'
 $PINDOSYA = Join-Path $D 'pin.txt'
 $KALDIRILDI = Join-Path $D 'kaldirildi.txt'
+$LNK = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Tahtayi Kilitle.lnk'
 $SERI = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'
 New-Item -ItemType Directory -Force -Path $D | Out-Null
 
@@ -84,10 +85,19 @@ function YetkiSor {
   return $false
 }
 # Acilista baslama + her dakika bekci (biri silinirse digeri geri yazar)
+# Masaustundeki "Tahtayi Kilitle" kisayolu (ajan calisiyorsa kilit ekranini getirir). Silinirse ajan bir dakika icinde geri koyar.
+function Kisayol {
+  try {
+    $w = New-Object -ComObject WScript.Shell
+    $k = $w.CreateShortcut($LNK)
+    $k.TargetPath = 'powershell.exe'; $k.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $KENDI + '" -Kilitle'; $k.IconLocation = 'shell32.dll,47'; $k.Save()
+  } catch {}
+}
 function Kalici([bool]$gorevDe) {
   if (Test-Path $KALDIRILDI) { exit }
   $v = 'Set s=CreateObject("WScript.Shell")' + "`r`n" + 's.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + $KENDI + '""", 0, False'
   foreach ($f in @($VBS, $BASLANGIC)) { if ($gorevDe -or -not (Test-Path $f)) { Set-Content -Path $f -Value $v -Encoding Unicode } }   # Turkce kullanici adlari icin UTF-16
+  if (-not (Test-Path $LNK)) { Kisayol; Gunluk 'kisayol yerine kondu' }
   if ($gorevDe) {
     & schtasks.exe /Create /F /TN 'TahtaKilit' /SC MINUTE /MO 1 /TR ('wscript.exe \"' + $VBS + '\"') 2>$null | Out-Null
     # Windows acilista baslangic programlarini bekletmesin (kilit hemen gelsin)
@@ -110,7 +120,7 @@ if ($Kaldir) {
   Remove-Item -Force $PINDOSYA
   Remove-ItemProperty -Path $SERI -Name 'StartupDelayInMSec'
   & schtasks.exe /Delete /TN 'TahtaKilit' /F 2>$null | Out-Null
-  Remove-Item -Force (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Tahtayi Kilitle.lnk')
+  Remove-Item -Force $LNK
   Gunluk 'kaldirildi'
   Write-Host ''; Write-Host '  Tahta Kilidi kaldirildi. Tahta artik kilitlenmeyecek.'; Write-Host ''
   exit
@@ -140,18 +150,13 @@ if ($Kur) {
   if (-not (Test-Path $VBS) -or -not (Test-Path $BASLANGIC)) { Write-Host '  Baslangic dosyalari yazilamadi.'; exit 4 }
   & schtasks.exe /Query /TN 'TahtaKilit' 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Write-Host '  Not: bekci gorevi kurulamadi (okul ayari olabilir). Kilit yine calisir.'; Gunluk 'bekci gorevi yok' }
-  # Masaustu: elle kilitleme kisayolu (ajan zaten calisiyorsa kilit ekranini getirir)
-  try {
-    $w = New-Object -ComObject WScript.Shell
-    $k = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Tahtayi Kilitle.lnk'))
-    $k.TargetPath = 'powershell.exe'; $k.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $KENDI + '" -Kilitle'; $k.IconLocation = 'shell32.dll,47'; $k.Save()
-  } catch {}
+  Kisayol
   AjanlariDurdur; Oldur
   Start-Process wscript.exe -ArgumentList ('"' + $VBS + '"')
   try { (Get-Item $D -Force).Attributes = 'Directory,Hidden' } catch {}
   $id = (Get-Content $idDosya | Select-Object -First 1).Trim()
   Gunluk ('kuruldu ' + $id)
-  Write-Host ''; Write-Host ('  Kurulum tamam (Surum 7). Bu tahta: ' + $id); Write-Host ''
+  Write-Host ''; Write-Host ('  Kurulum tamam (Surum 7.1). Bu tahta: ' + $id); Write-Host ''
   exit 0
 }
 
