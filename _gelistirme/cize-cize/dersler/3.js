@@ -1,0 +1,52 @@
+/* 3. SINIF */
+{
+const pizza=(cx,cy,r,n,al=1)=>{C(daire(cx,cy,r),'turuncu','sari');for(let i=0;i<n;i++){const a=90-i*360/n;if(n>1)C(dogru(cx,cy,...kut(cx,cy,r,a)),'kahve',null,{k:5});const[x,y]=kut(cx,cy,r*.62,a-180/n);C(daire(x,y,Math.min(18,r*.1)),'kirmizi','kirmizi',{k:4})}if(al)C(n>1?dilim(cx,cy,r,90-360/n,90):daire(cx,cy,r),'ak','pembe')};
+D({id:'3-birim-kesir',g:3,d:'Matematik',t:'Büyük payda, küçük dilim',kanca:'Pizzayı sekiz kişiyle mi paylaşmak istersin, iki kişiyle mi? Dilimin ne kadar olacak?',
+ kapak(){pizza(270,320,190,2);pizza(730,320,190,8)},
+ async anlat(){C(daire(320,300,210),'turuncu','sari');await soyle('Bu bir bütün pizza.');C(dogru(320,90,320,510),'kahve');await soyle('Ortadan ikiye böldük. İki parça da eşit.');C(dilim(320,300,210,-90,90),'ak','pembe');kesir(740,290,1,2,110,'pembe');await soyle('Boyalı parça, iki eş parçadan biri. [½|Bir bölü iki] diye yazarız.');Y(740,540,'payda: kaç eş parça',42,'mavi',{en:420});C(ok(740,505,740,440),'mavi');await soyle('Alttaki sayı payda. Bütünü kaç eş parçaya böldüğümüzü söyler.');temizle();
+  await kaydir({gorev:'Pizzayı daha çok parçaya böl. Bir dilim ne kadar kalacak?',min:2,max:10,bas:2,ciz:v=>{pizza(320,300,215,v);kesir(740,290,1,v,120,'pembe')},etiket:v=>`${v} eş parça`,hedef:v=>v===8,tamam:'Sekiz parça! Payda büyüdü ama dilim küçüldü.'});temizle();
+  pizza(250,250,150,2);pizza(750,250,150,8);kesir(250,490,1,2,56,'pembe');kesir(750,490,1,8,56,'pembe');
+  await sor({s:'Hangisi daha büyük?',sik:['[1/2|bir bölü iki]','[1/8|bir bölü sekiz]'],ipucu:'Dilimlere bak. Hangisi daha çok doyurur?',acik:'Evet! Aynı pizzada yarım, sekizde birden büyüktür.'});temizle();
+  await sor({s:'Bir bütünü dört eş parçaya böldük, birini aldık. Hangi kesir?',sik:['1/4','4/1','1/3'],ipucu:'Payda: kaç eş parça var?',acik:'Doğru! Buna çeyrek de denir.'})},
+ ozet:['Payda: kaç eş parça','Pay: kaçını aldık','Payda büyür, dilim küçülür'],son:'Bir parça alıyorsan payda büyüdükçe dilim küçülür.',
+ merak:[['Parçalar eşit olmazsa?',async()=>{C(daire(500,280,200),'turuncu','sari');C(dogru(420,97,420,463),'kahve');await soyle('Bir parça küçük, bir parça büyük. Bu yarım değildir!');Y(500,540,'Eş parça olmalı',56,'pembe');await soyle('Kesir diyebilmemiz için parçaların hepsi eş olmalı.')}],
+ ['Müzikte kesir mi var?',async()=>{for(let i=0;i<4;i++){C(oval(230+i*180,380,34,24),'mavi','mavi');C(dogru(262+i*180,376,262+i*180,200),'mavi')}await soyle('Var! Dörtlük nota, birlik notanın dörtte biri kadar sürer. Dört dörtlük, bir birlik eder.')}]]});
+
+const kar=(x,y,d=0)=>{const g=grup(()=>{C(daire(-17,0,11),'kirmizi','kirmizi',{k:4});C(daire(2,0,9),'kirmizi','kirmizi',{k:4});C(daire(19,-1,10),'kirmizi','kirmizi',{k:4});C('M-10-8L-16-20M2-8L2-20M12-8L16-20M-10 8L-16 20M2 8L2 20M12 8L16 20M26-8L36-18M28-3L40-8','kirmizi',null,{k:3})},{x,y,d});return g};
+const u=70,yer=(t,a,b,x0,y0)=>{const P=2*(a+b);t=((t%P)+P)%P;return t<a?[x0+t*u,y0,0]:t<a+b?[x0+a*u,y0+(t-a)*u,90]:t<2*a+b?[x0+(a-(t-a-b))*u,y0+b*u,180]:[x0,y0+(b-(t-2*a-b))*u,270]};
+const bahce=(a,b,x0,y0)=>{C(dikd(x0,y0,a*u,b*u),'gri','yesil',{k:4});Y(x0+a*u/2,y0-38,a+' m',42);Y(x0+a*u+56,y0+b*u/2,b+' m',42)};
+D({id:'3-cevre',g:3,d:'Matematik',t:'Karınca bahçeyi dolaşıyor',kanca:'Karınca bahçenin kenarından bir tur atacak. Kaç metre yürür dersin?',
+ kapak(){C(dikd(200,150,600,330),'gri','yesil');kar(330,142);kar(800,300,90);kar(520,488,180)},
+ async anlat(){bahce(6,4,240,140);await soyle('Bahçenin uzun kenarı altı metre, kısa kenarı dört metre.');const k=kar(240,140);const s=[[660,140,0,6],[660,420,90,10],[240,420,180,16],[240,140,270,20]],m=['Altı metre gitti.','Dört daha, on.','Altı daha, on altı.','Dört daha, yirmi metre!'];let x=240,y=140;
+  for(let i=0;i<4;i++){const[a,b,dn]=s[i];k&&hareket(k,{d:dn},120);const X=x,Yy=y;paralel(()=>{C(dogru(X,Yy,a,b),'sari',null,{sure:900,k:9});hareket(k,{x:a,y:b},900)});x=a;y=b;await soyle(m[i])}
+  Y(500,520,'6 + 4 + 6 + 4 = 20 m',66,'sari');await soyle('Bütün kenarları topladık. Buna çevre uzunluğu denir.');temizle();
+  await kaydir({gorev:'Şimdi sen yürüt! Karıncayı başladığı yere getir.',min:0,max:16,bas:0,ciz:v=>{bahce(5,3,325,130);const P=[[325,130]];for(const c of[5,8,13])if(v>c)P.push(yer(c,5,3,325,130).slice(0,2));const q=yer(v===16?15.999:v,5,3,325,130);P.push(q.slice(0,2));if(v)C(kirik(P),'sari',null,{k:9});kar(...q);Y(500,470,v+' metre',70,'sari')},etiket:v=>v+' m',hedef:v=>v===16,tamam:'Bir tur tamam! Beş, üç, beş, üç. Çevre on altı metre.'});temizle();
+  C(cokgen([[500,110],[690,420],[310,420]]),'mavi','mavi');Y(672,235,'5 cm',46);Y(328,235,'5 cm',46);Y(500,470,'5 cm',46);await sor({s:'Bu üçgenin çevresi kaç santimetre?',sik:['15','10','25'],ipucu:'Üç kenarı da topla.',acik:'Doğru! Beş, beş, beş: on beş.'})},
+ ozet:['Çevre: bir turun uzunluğu','Bütün kenarları topla'],son:'Çevre uzunluğu, kenarların toplamıdır.',
+ merak:[['Bu nerede işime yarar?',async()=>{C(dikd(280,150,440,290),'kahve','mavi',{k:16});await soyle('Bir resme çerçeve yapacaksın. Ne kadar çıta gerekir?');C(ok(280,500,720,500),'sari');await soyle('Çevresi kadar! Bahçeye çit çekerken de çevreyi ölçersin.')}],
+ ['Karenin kısa yolu var mı?',async()=>{C(dikd(350,130,300,300),'sari','sari');Y(500,90,'6 cm',46);await soyle('Karenin dört kenarı da eşit.');Y(500,510,'4 × 6 = 24 cm',72,'sari');await soyle('Tek tek toplamak yerine dörtle çarparsın. Dört kere altı, yirmi dört!')}]]});
+
+const kediAgac=()=>{C(egri([[60,430],[340,418],[660,434],[940,420]]),'yesil');K.agac(690,265,3,{m:1});K.kedi(560,250,.85);K.kus(800,75,.75);C('M120 420L120 350M230 420L230 350M100 350L250 350M100 325L250 325','kahve')};
+const cum=['Dün','parkta','Duman','kuşu merak ettiği için','usulca','ağaca tırmandı.'];
+D({id:'3-5n1k',g:3,d:'Türkçe',t:'5N 1K dedektifi',kanca:'Bir cümlenin içinde altı ipucu saklı. Dedektif, büyütecini al!',
+ kapak(){K.buyutec(300,320,3.6);['Ne?','Kim?','Nerede?'].forEach((m,i)=>Y(720,190+i*130,m,84,['sari','mavi','pembe'][i]))},
+ async anlat(){paralel(kediAgac);await soyle('Dün parkta bir şey oldu. Kedi Duman, kuşu merak ettiği için usulca ağaca tırmandı.');const L=cumle(cum,520,42);await soyle('Cümleyi yazdım. Şimdi sorularla ipuçlarını toplayalım.');
+  const q=[[2,'Kim? Cevabın üstüne dokun!','Bu işi yapan kim?','sari','Duman! Kim sorusu, işi yapanı bulur.'],[1,'Nerede oldu?','Olayın yerini ara.','mavi','Parkta! Nerede sorusu, yeri bulur.'],[0,'Ne zaman oldu?','Bugün mü, dün mü?','pembe','Dün! Ne zaman sorusu, zamanı bulur.'],[5,'Ne yaptı?','İşi, hareketi ara.','yesil','Tırmandı! Ne yaptı sorusu, olayı bulur.'],[4,'Nasıl tırmandı?','Gürültüyle mi, sessizce mi?','turuncu','Usulca! Nasıl sorusu, biçimi bulur.'],[3,'Neden tırmandı?','Hangi söz sebebi söylüyor?','mor','Kuşu merak ettiği için! Neden sorusu, sebebi bulur.']];
+  for(const[h,s,i,r,a]of q)await bul(L,h,s,i,async(_,g)=>{altCiz(g,r);await soyle(a)});temizle();
+  Y(500,150,'Elif sabah okula yürüdü.',66);await sor({s:'Bu cümlede hangi sorunun cevabı yok?',sik:['Neden?','Kim?','Ne zaman?'],ipucu:'Elif, sabah, okula… Sebebi yazıyor mu?',acik:'Doğru! Neden yürüdüğünü bilmiyoruz.'})},
+ ozet:['Ne, nerede, ne zaman,','nasıl, neden, kim'],son:'Beş N, bir K: ne, nerede, ne zaman, nasıl, neden ve kim.',
+ merak:[['Bu soruları kim kullanır?',async()=>{C(dikd(270,110,460,350),'ak');Y(500,165,'HABER',62,'sari');for(let i=0;i<5;i++)C(dogru(310,235+i*42,i===4?560:690,235+i*42),'gri');await soyle('Gazeteciler! Bir haberde kimin, neyi, nerede, ne zaman, nasıl ve neden yaptığı yazar.')}],
+ ['Hikâye yazarken işe yarar mı?',async()=>{K.kitap(500,250,3.2);await soyle('Çok! Yazmadan önce altı soruyu cevapla. Hikâyenin iskeleti hazır olur.')}]]});
+
+const itme=v=>{C(dogru(60,440,940,440),'ak');const x=500+v*52;K.araba(x,372,2,{r:'mavi'});const a=Math.abs(v);if(a){const y=v>0?1:-1;K.cocuk(x-y*185,352,1.75,{kol:.55,r:'pembe'});C(ok(x-y*(150-0),220,x-y*(150-a*50),220,24),'sari',null,{k:12});Y(x-y*70,150,v>0?'itme':'geriye itme',50,'sari')}else K.cocuk(200,352,1.75,{r:'pembe'})};
+D({id:'3-itme-cekme',g:3,d:'Fen Bilimleri',t:'İt ya da çek!',kanca:'Oyuncak araba kendi kendine neden gitmiyor? Ona ne vermemiz gerekiyor?',
+ kapak(){C(dogru(60,450,940,450),'ak');K.araba(620,365,2.6);K.cocuk(330,335,2.3,{kol:.55,r:'yesil'});C(ok(440,160,640,160,28),'sari',null,{k:13})},
+ async anlat(){C(dogru(60,440,940,440),'ak');const a=K.araba(500,372,2,{r:'mavi'});await soyle('Araba duruyor. Kimse dokunmazsa durmaya devam eder.');const c=K.cocuk(300,352,1.75,{kol:.55,r:'pembe'});C(ok(330,220,480,220,24),'sari',null,{k:12});await soyle('Çocuk arabayı itiyor. İtme bir kuvvettir.');paralel(()=>{hareket(a,{x:760},900);hareket(c,{x:560},900)});await soyle('Araba hareket etti!');temizle();
+  await kaydir({gorev:'Çizime dokunup kaydır. Arabayı en güçlü biçimde ileri it!',min:-4,max:4,bas:0,ciz:itme,etiket:v=>v===0?'Kuvvet yok':Math.abs(v)<3?'Az kuvvet':'Çok kuvvet',hedef:v=>v===4,tamam:'Kuvvet artınca araba daha uzağa gitti.'});temizle();
+  C(dogru(60,440,940,440),'ak');K.cocuk(720,352,1.75,{kol:.4,r:'pembe'});C(egri([[670,360],[560,372],[440,378]]),'kahve');K.araba(350,372,2,{r:'mavi'});await soyle('Şimdi çocuk ipi tuttu, arabayı kendine getiriyor.');
+  await sor({s:'Çocuk ne yapıyor?',sik:['Çekiyor','İtiyor'],ipucu:'Araba ona yaklaşıyor mu, uzaklaşıyor mu?',acik:'Doğru! Kendimize doğru getirmek çekmedir.'});temizle();
+  C(dikd(300,100,400,360),'kahve','kahve');C(dikd(335,130,330,90),'kahve');C(daire(500,175,11),'sari','sari');C(cokgen([[335,250],[665,250],[700,330],[300,330]]),'kahve','ak');C(dikd(300,330,400,85),'kahve','turuncu');C(daire(500,372,13),'sari','sari');await sor({s:'Odadasın. Çekmeceyi açmak için ne yaparsın?',sik:['Çekerim','İterim'],ipucu:'Çekmece sana doğru gelir.',acik:'Evet! Açarken çeker, kapatırken itersin.'})},
+ ozet:['İtme ve çekme: kuvvet','Kuvvet hareket ettirir,','durdurur, yön değiştirir'],son:'İtme ve çekme birer kuvvettir. Kuvvet, cisimleri hareket ettirir, durdurur ya da yönünü değiştirir.',
+ merak:[['Top oynarken kuvvet nerede?',async()=>{const t=K.top(230,430,1.2);C(ok(150,350,215,385,20),'sari');await soyle('Topa vurunca itersin, top hareket eder.');hareket(t,{x:760,y:300},900);C(dikd(815,170,20,300),'ak','ak');await soyle('Kaleci tutunca yine kuvvet uygular. Top durur.')}],
+ ['İterken şekil de değişir mi?',async()=>{C(oval(300,300,120,120),'turuncu','turuncu');await soyle('Bir oyun hamurun var.');C(oval(720,350,170,60),'turuncu','turuncu');C(ok(720,150,720,270,24),'sari',null,{k:11});await soyle('Üstünden bastırırsan yassılaşır. Kuvvet şekli de değiştirebilir!')}]]});
+}
