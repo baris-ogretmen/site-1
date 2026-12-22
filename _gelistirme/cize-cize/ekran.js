@@ -9,7 +9,7 @@ if(!S.ad){const z=kay.al('zirve_ogrenci',null);if(z&&z.ad)S.ad=adTemiz(z.ad);con
 function yuzeyAyarla(y){T.yuzey=y;document.documentElement.dataset.yuzey=y;const m=$('meta[name=theme-color]');if(m)m.content=RENK[y].zemin}
 function durdur(){T.no++;T.dur=false;T.atla=true;T.sozBitir&&T.sozBitir('iptal');T.kir&&T.kir();T.kir=T.gec=null;sus();clearTimeout(T._h);T.sira=Promise.resolve();T.paket=null;T.hedef=null;T.hizli=false;T.olcek=1}
 /* ---- ana ekran ---- */
-function anaEkran(g){durdur();document.body.className='ana';if(g==null)g=S.sinif??0;S.sinif=g;sakla();T.g=g;yuzeyAyarla(yuzeyi(g));
+function anaEkran(g){durdur();document.body.className='evde';if(g==null)g=S.sinif??0;S.sinif=g;sakla();T.g=g;yuzeyAyarla(yuzeyi(g));
  $('#ders').hidden=true;$('#ev').hidden=false;
  const s=$('#siniflar');s.textContent='';for(let i=0;i<9;i++){const b=dug(i?String(i):'Anaokulu',i===g?'secili':'',()=>{sTik();anaEkran(i)});b.setAttribute('aria-label',AD(i));b.setAttribute('aria-pressed',i===g);s.append(b)}
  const son=s.querySelector('.secili');if(son.offsetLeft+son.offsetWidth>s.clientWidth+s.scrollLeft||son.offsetLeft<s.scrollLeft)s.scrollLeft=son.offsetLeft-40;
@@ -21,7 +21,7 @@ function anaEkran(g){durdur();document.body.className='ana';if(g==null)g=S.sinif
 const CB=new URLSearchParams(location.search).get('bo_cb')?'bo_cb='+new URLSearchParams(location.search).get('bo_cb'):'';
 /* ---- ders ekranı ---- */
 function tahtaKur(){const y=$('#tahta');y.textContent='';T.svg=el('svg',{viewBox:'0 0 1000 600',id:'cizim',role:'img'},y);T.kat=el('g',{},T.svg);T.ogr=el('g',{class:'ogr'},T.svg);T.hedef=null;ucKur();kalemKur()}
-async function dersAc(d){durdur();ac();T.ders=d;T.g=d.g;S.sinif=d.g;yuzeyAyarla(yuzeyi(d.g));document.body.className='derste';$('#ev').hidden=true;$('#ders').hidden=false;$('#dersAd').textContent=AD(d.g)+' · '+d.d;kapan0();tahtaKur();T.svg.setAttribute('aria-label',d.t);T.atla=false;T.dogru=T.soruN=0;durDug();window.scrollTo(0,0);
+async function dersAc(d){durdur();ac();T.ders=d;T.g=d.g;S.sinif=d.g;yuzeyAyarla(yuzeyi(d.g));document.body.className='derste';$('#ev').hidden=true;$('#ders').hidden=false;$('#dersAd').textContent=AD(d.g)+' · '+d.d;kapan0();tahtaKur();T.svg.setAttribute('aria-label',d.t);T.atla=false;T.dogru=T.soruN=0;durDug();$('#sesYok').hidden=!(T.ses&&(!SS||SS.getVoices().length&&!trSes));window.scrollTo(0,0);
  try{history.replaceState(null,'','?ders='+d.id+(CB?'&'+CB:''))}catch(e){}
  const no=T.no;try{
   Y(500,62,d.t,60,'sari');grup(d.kapak,{x:100,y:118,s:.8});
@@ -34,7 +34,7 @@ async function dersAc(d){durdur();ac();T.ders=d;T.g=d.g;S.sinif=d.g;yuzeyAyarla(
 const kapan0=()=>{T.svg&&kapan();$('#altyazi').textContent=''};
 async function bitis(d){const sorulan=new Set();for(;;){const sec=await bekleSec(bit=>{const p=panel();$('#altyazi').textContent=T.g?'Aklına takılan var mı?':'Bir şey daha göstereyim mi?';p.className='son';
   const m=document.createElement('div');m.className='merak';d.merak.forEach(([s],i)=>{const b=dug(s,'soru'+(sorulan.has(i)?' soruldu':''),()=>bit(i));m.append(b)});
-  const a=document.createElement('div');a.className='gec';const L=DERS.filter(x=>x.g===d.g),s=L[(L.indexOf(d)+1)%L.length];a.append(dug('Baştan','',()=>bit('bas')),dug('Bütün dersler','',()=>bit('ev')),dug('Sıradaki: '+s.t,'ana',()=>bit(s)));p.append(m,a);T.gec=null});
+  const a=document.createElement('div');a.className='gec';const L=DERS.filter(x=>x.g===d.g),s=L[(L.indexOf(d)+1)%L.length];a.append(dug('Baştan','',()=>bit('bas')),dug('Bütün dersler','',()=>bit('ev')),dug('Sıradaki: '+s.t,'ana',()=>bit(s)));p.append(m,a);T.gec=null});if(T.dur){T.dur=false;durDug()}
   if(sec==='bas'){dersAc(d);return}if(sec==='ev'){anaEkran(d.g);return}if(typeof sec==='object'&&sec){dersAc(sec);return}
   if(typeof sec==='number'){sorulan.add(sec);temizle();await bekle();await d.merak[sec][1]()}}}
 /* sevinç: tahtaya küçük yıldızlar saçılır */

@@ -110,14 +110,14 @@ function canli(fn){const g=el('g',{},T.kat);return v=>{g.textContent='';const s=
 /* küçük resim (kart kapağı, şık) */
 function mini(fn,yuzey,kutu='0 0 1000 600',s=1){const v=el('svg',{viewBox:kutu,class:'mini','aria-hidden':'true'});const e=[T.hizli,T.hedef,T.olcek,T.yuzey];T.hizli=true;T.hedef=el('g',{},v);T.olcek=s;T.yuzey=yuzey||T.yuzey;try{fn()}finally{[T.hizli,T.hedef,T.olcek,T.yuzey]=e}return v}
 /* ---- ses ---- */
-let AC;const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+let AC;const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC};
 function nota(f,t=0,s=.16,v=.07){if(!T.ses||!ac())return;const o=AC.createOscillator(),g=AC.createGain(),z=AC.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,z);g.gain.exponentialRampToValueAtTime(.0008,z+s);o.connect(g).connect(AC.destination);o.start(z);o.stop(z+s)}
 const sDogru=()=>[523,659,784,1047].forEach((f,i)=>nota(f,i*.09,.25)),sTik=()=>nota(620,0,.07,.04),sYok=()=>{nota(300,0,.16,.05);nota(250,.13,.2,.05)};
 let gur,gurS=0;function cizSesi(){if(!T.ses||!AC||AC.state!=='running')return;const n=AC.currentTime;if(n<gurS)return;gurS=n+.09;if(!gur){gur=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate);const d=gur.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)}
  const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=gur;f.type='bandpass';f.frequency.value=T.yuzey==='tebesir'?3400:T.yuzey==='boya'?1700:5200;f.Q.value=.8;g.gain.value=T.yuzey==='isik'?.012:.03;b.connect(f).connect(g).connect(AC.destination);b.start(n,0,.11)}
 let trSes=null;const SS=window.speechSynthesis;
 const sesBul=()=>{try{const v=SS.getVoices().filter(v=>/^tr/i.test(v.lang));trSes=v.find(x=>/enhanced|premium|natural|online|google/i.test(x.name))||v[0]||null}catch(e){}};if(SS){sesBul();try{SS.addEventListener('voiceschanged',sesBul)}catch(e){}}
-function tekSoyle(m){return new Promise(r=>{let bit=false,z;const son=k=>{if(bit)return;bit=true;clearTimeout(z);T.sozBitir=null;r(k)};T.sozBitir=son;
+function tekSoyle(m){return new Promise(r=>{let bit=false,z;const son=k=>{if(bit)return;bit=true;clearTimeout(z);if(T.sozBitir===son)T.sozBitir=null;r(k)};T.sozBitir=son;
  const okuma=m.length*66+700;
  if(!T.ses||!SS||(!trSes&&SS.getVoices().length)){z=setTimeout(()=>son('ok'),okuma);return}
  try{SS.cancel();const u=T._u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=T.g<2?.88:.97;const t0=performance.now();u.onend=()=>{const e=performance.now()-t0;e<m.length*18?z=setTimeout(()=>son('ok'),okuma):son('ok')};u.onerror=()=>{if(!bit){clearTimeout(z);z=setTimeout(()=>son('ok'),okuma)}};SS.speak(u);z=setTimeout(()=>son('ok'),m.length*120+3500)}catch(e){z=setTimeout(()=>son('ok'),okuma)}})}
@@ -131,7 +131,7 @@ async function soyle(m){const a=$('#altyazi');a.textContent=gorunen(m);a.classLi
 const panel=()=>$('#panel');
 function kapan(){const p=panel();p.textContent='';p.className='';T.svg.onpointerdown=T.svg.onpointermove=T.svg.onpointerup=T.svg.onpointercancel=null;T.svg.classList.remove('tut')}
 const dug=(m,s,f)=>{const b=document.createElement('button');b.type='button';b.className=s;if(m instanceof Node)b.append(m);else b.textContent=m;b.onclick=f;return b};
-function bekleSec(kur){const no=T.no;return new Promise((r,x)=>{T.kir=()=>x(IPTAL);const bit=v=>{if(no!==T.no)return;T.kir=T.gec=null;kapan();r(v)};T.gec=()=>bit(null);kur(bit)})}
+function bekleSec(kur){const no=T.no;return new Promise((r,x)=>{T.kir=()=>x(IPTAL);let bitti=false;const bit=v=>{if(bitti||no!==T.no)return;bitti=true;T.kir=T.gec=null;kapan();r(v)};const z=performance.now();T.gec=()=>{if(performance.now()-z>600)bit(null)};kur(bit)})}
 const svgNokta=e=>{const p=T.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(T.svg.getScreenCTM().inverse())};
 const gorevYaz=m=>{const d=document.createElement('p');d.className='gorev';d.textContent=gorunen(m);panel().append(d);$('#altyazi').textContent='';sus();const no=T.no;oku(okunan(m)).catch(()=>{});return d};
 /* kaydırıcı: tahtadaki çizimi parmakla sürüklemek de aynı işi yapar */
@@ -153,7 +153,7 @@ async function dokun(o){await bekle();const kalan=new Set(o.ogeler.map((_,i)=>i)
  const temiz=()=>o.ogeler.forEach((g,i)=>{g.classList.remove('dokunmali');g.removeAttribute('tabindex');g.onclick=g.onkeydown=null;alan[i].remove()});
  try{await bekleSec(bit=>{gorevYaz(o.gorev);let mes=false;o.ogeler.forEach((g,i)=>{g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();g.onclick()}};
    g.onclick=async()=>{if(T.kalem||mes||!kalan.has(i))return;if(o.uygun&&!o.uygun(i)){sYok();const p=panel().querySelector('.gorev');if(p&&o.ipucu){p.textContent=gorunen(o.ipucu);sus();oku(okunan(o.ipucu)).catch(()=>{})}return}
-    mes=true;kalan.delete(i);g.classList.remove('dokunmali');sTik();n++;sus();try{await o.olay(i,g);await bekle()}catch(e){return}mes=false;if(!kalan.size||n>=(o.kac||99))bit(1)}})})}finally{temiz()}}
+    mes=true;const eskiGec=T.gec;T.gec=null;kalan.delete(i);g.classList.remove('dokunmali');sTik();n++;sus();try{await o.olay(i,g);await bekle()}catch(e){return}mes=false;T.gec=eskiGec;if(!kalan.size||n>=(o.kac||99))bit(1)}})})}finally{temiz()}}
 const karis=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* soru: sik ilk eleman DOĞRU yazılır, ekranda karışır (sirali:true ise d dizini kullanılır) */
 async function sor(o){await bekle();T.soruN++;let ilk=true;const L=o.sik.map((s,i)=>({s,d:i===(o.d||0)})),sira=o.sirali?L:karis(L);
@@ -168,4 +168,5 @@ const kesir=(x,y,a,b,s=60,r='ak')=>grup(()=>{Y(0,-s*.62,a,s,r);C(dogru(-s*.55,0,
 /* cümleden parça buldurma: parçalar tahtada, doğru olana dokunulur */
 function cumle(parcalar,y=300,b=46,renk='ak'){const L=parcalar.map(p=>Y(0,y,p,b,renk,{hiza:'sol',en:9999})),t=L.map(g=>g.querySelector('text')),w=t.map(e=>e.getBBox().width),ar=b*.42,top=w.reduce((a,c)=>a+c,0)+ar*(w.length-1),k=Math.min(1,950/top);let x=500-top*k/2;t.forEach((e,i)=>{e.setAttribute('font-size',b*k);e.setAttribute('x',n1(x));x+=(w[i]+ar)*k});return L}
 async function bul(L,hedef,soru,ipucu,olay){T.soruN++;let ilk=true;await dokun({gorev:soru,ogeler:L,kac:1,uygun:i=>{const d=[].concat(hedef).includes(i);if(!d)ilk=false;return d},ipucu,olay:async(i,g)=>{if(ilk)T.dogru++;sDogru();await olay(i,g)}})}
-const altCiz=(g,r)=>{const b=g.getBBox();return C(egri([[b.x,b.y+b.height+4],[b.x+b.width*.4,b.y+b.height-1],[b.x+b.width,b.y+b.height+5]]),r)};
+const yaziKutu=g=>(g.querySelector('text')||g).getBBox();
+const altCiz=(g,r)=>{const b=yaziKutu(g);return C(egri([[b.x,b.y+b.height-3],[b.x+b.width*.4,b.y+b.height-8],[b.x+b.width,b.y+b.height-2]]),r)};

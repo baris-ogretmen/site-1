@@ -57,6 +57,8 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 
 - **2. Yazılı Provası (22 Aralık 2026):** `yazili-provasi.html`, kaynak `_gelistirme/yazili-provasi/` (icerik/*.json soru bankası, iskelet.json = MEB senaryo tablosu, cekirdek/ekran/roller.js, stil.css). HTML elle düzeltilmez: JSON ya da JS düzeltilir → `python3 arac/denetle.py` (yolları içinde) → `python3 kur.py`. Bağlantı: `?sinif=6`, `?d=7-fen&s=2`, `?sn=5-mat.3,5-fen.2`. 7. sınıf Türkçe kılavuzu yayımlanınca 7-tur.json `sen` alanı güncellenecek.
 
+- **Çize Çize (22 Aralık 2026):** `oyunlar/cize-cize.html`, kaynak `_gelistirme/cize-cize/` (BENIOKU.md). HTML elle düzeltilmez; `python3 kur.py`.
+
 ## 3. Çalışma yöntemi (yama)
 - Dosyalar elle baştan yazılmaz. Canlı dosya okunur, küçük ve **tam bir kez eşleşen** metin değişiklikleri yapılır. Yeni özellikler `</body>`'den hemen önce ayrı `<script>` / `<style>` bloğu olarak eklenir.
 - Mevcut fonksiyonlar "sarmalanarak" genişletilir (ör. `applySettings`, `renderOriginalCollections`, `freshEditor`, `fillEditor`, `previewSpecial`).

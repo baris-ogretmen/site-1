@@ -24,18 +24,18 @@ D({id:'0-oruntu',g:0,d:'Matematik',t:'Sırada ne var?',kanca:'Resimler sıraya g
   await sor({s:'Şimdi kim gelecek?',sik:[{ciz:()=>K.gunes(),ad:'Güneş'},{ciz:()=>K.bulut(),ad:'Bulut'}],ipucu:'Güneş, bulut, bulut. Sonra hep kim geliyordu?',acik:'Harika! Güneş geldi.'});temizle();
   await kaydir({gorev:'Artıya dokun, sırayı sen uzat!',min:2,max:8,bas:2,ciz:v=>{C(egri([[60,330],[300,345],[620,325],[940,340]]),'gri');for(let i=0;i<v;i++)K[i%2?'cicek':'kalp'](110+i*112,260,.95)},etiket:v=>v%2?'Kalp':'Çiçek',hedef:v=>v===8,tamam:'Kocaman bir sıra yaptın! Kalp, çiçek, kalp, çiçek.'})},
  son:'Sıranın sırrını çözdün. Buna örüntü denir.',
- merak:[['Örüntü başka nerede var?',async()=>{for(let i=0;i<7;i++)C(dikd(130+i*108,170,96,250),'ak',i%2?null:'ak');await soyle('Yaya geçidine bak! Beyaz, boş, beyaz, boş. O da bir örüntü.')}]]});
+ merak:[['Örüntü başka nerede var?',async()=>{for(let i=0;i<7;i++)C(dikd(130+i*108,170,96,250),'ak',i%2?null:'ak');await soyle('Yaya geçidine bak! Bir çizgi, bir boşluk, bir çizgi, bir boşluk. O da bir örüntü.')}]]});
 
 const hece=async(kalip,heceler,ad)=>{temizle();K[kalip](500,190,2.4);await soyle(`Bu ne? ${ad}!`);const x0=500-(heceler.length-1)*85,L=[];paralel(()=>heceler.forEach((h,i)=>L.push(grup(()=>C(daire(0,0,46),'turuncu','sari'),{x:x0+i*170,y:460}))));await bekle();return[L,x0]};
 D({id:'0-hece-alkis',g:0,d:'Türkçe',t:'Kelimeleri alkışla!',kanca:'Kelimelerin içinde minik parçalar saklı. Alkışlayınca ortaya çıkıyorlar!',
  kapak(){K.araba(500,200,3);for(let i=0;i<3;i++)C(daire(300+i*200,470,52),'turuncu','sari')},
- async anlat(){const oyna=async(k,h,a,son)=>{const[L]=await hece(k,h,a);await dokun({gorev:'Yuvarlaklara sırayla dokun, sen de alkışla!',ogeler:L,adlar:h,uygun:i=>i===L.filter(g=>g._ok).length,ipucu:'Baştan başlayalım. En soldakine dokun.',olay:async(i,g)=>{g._ok=1;nota(440+i*110,0,.12,.12);zipla(g);await soyle(h[i]+'.')}});await soyle(son)};
+ async anlat(){const oyna=async(k,h,a,son)=>{const[L]=await hece(k,h,a);await dokun({gorev:'Yuvarlaklara sırayla dokun, sen de alkışla!',ogeler:L,adlar:h,uygun:i=>i===L.filter(g=>g._ok).length,ipucu:'Soldan sağa gidelim. Sıradaki yuvarlağa dokun.',olay:async(i,g)=>{g._ok=1;nota(440+i*110,0,.12,.12);zipla(g);await soyle(h[i]+'.')}});await soyle(son)};
   await oyna('elma',['El','ma'],'Elma','El, ma. İki alkış!');await oyna('araba',['A','ra','ba'],'Araba','A, ra, ba. Üç alkış!');temizle();
   K.kus(500,200,2.6);const nk=n=>()=>{for(let i=0;i<n;i++)C(daire((i-(n-1)/2)*56,0,22),'turuncu','sari')};
   await sor({s:'Kuş! Kaç kere alkışlarsın?',sik:[{ciz:nk(1),ad:'Bir alkış'},{ciz:nk(2),ad:'İki alkış'}],ipucu:'Yavaşça söyle: kuş. Parçalanıyor mu?',acik:'Doğru! Kuş, tek alkış.'});temizle();
   K.kedi(500,200,2.6);await sor({s:'Kedi! Kaç kere alkışlarsın?',sik:[{ciz:nk(2),ad:'İki alkış'},{ciz:nk(3),ad:'Üç alkış'}],ipucu:'Alkışlayalım: ke, di.',acik:'Evet! Ke, di. İki alkış.'})},
  son:'Bravo! Kelimeleri parçalarına ayırdın.',
- merak:[['Adımı da alkışlar mıyım?',async()=>{K.cocuk(500,270,3.6,{kol:1});await soyle('Tabii! Adını yavaşça söyle ve her parçada bir kez alkışla.');ara(1200);await soyle('Kaç kez alkışladın? Şimdi annenin adını dene.')}]]});
+ merak:[['Adımı da alkışlar mıyım?',async()=>{K.cocuk(500,270,3.6,{kol:1});await soyle('Tabii! Adını yavaşça söyle ve her parçada bir kez alkışla.');ara(1200);await soyle('Kaç kez alkışladın? Şimdi sevdiğin birinin adını dene.')}]]});
 
 const su=()=>{C(egri([[90,250],[230,238],[370,254],[510,240],[650,254],[790,240],[910,250]]),'mavi');C(kirik([[90,190],[90,560],[910,560],[910,190]]),'ak');};
 const suDolgu=()=>C('M90 250L910 250L910 560L90 560Z','mavi','mavi',{k:1});
