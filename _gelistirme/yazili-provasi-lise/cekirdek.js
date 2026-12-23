@@ -49,7 +49,8 @@ function pay(w,t){const s=w.reduce((a,b)=>a+b,0),h=w.map(x=>x*t/s),f=h.map(Math.
 function puanla(L){pay(L.map(x=>[0,5,6,7][x.q.z]),100).forEach((p,i)=>{L[i].p=p;L[i].op=pay(L[i].q.olcut.map(o=>o.p),p)})}
 /* akıllı ön puanlama: örnek anahtar kavramları cevapta arar */
 const sade=t=>String(t).replace(/I/g,'ı').replace(/İ/g,'i').toLowerCase().replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[’‘`]/g,"'");
-const gecer=(alt,c)=>{const a=sade(alt);if(/^[\d.,/]+$/.test(a)){const r=a.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&');return new RegExp('(^|[^\\d.,/])'+r+'(?![\\d/]|[.,]\\d)').test(c)}return c.includes(a)};
+const gecer=(alt,c)=>{const a=sade(alt);if(/^[\d.,/]+$/.test(a)){const r=a.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&');return new RegExp('(^|[^\\d.,/])'+r+'(?![\\d/]|[.,]\\d)').test(c)}/* anahtarın başındaki/sonundaki boşluk = sözcük sınırı (" sempatik" → "parasempatik" tutmaz) */
+const b0=/^\s/.test(alt),b1=/\s$/.test(alt),k=a.trim();if(!b0&&!b1)return c.includes(a);const H=/[a-zçğıöşüâîû0-9]/;for(let i=c.indexOf(k);k&&i>=0;i=c.indexOf(k,i+1))if((!b0||!H.test(c[i-1]||''))&&(!b1||!H.test(c[i+k.length]||'')))return true;return false};
 /* soru metnini aynen kopyalayan cümleler sayılmaz */
 const onPuan=(q,cv)=>{const s0=sade(q.s).replace(/\s+/g,' '),c=sade(cv||'').split(/(?<=[.?!])\s+|\n/).filter(t=>{const u=t.replace(/\s+/g,' ').trim();return u&&!(u.length>14&&s0.includes(u))}).join('\n');return q.olcut.map(o=>!!(c.trim().length&&o.a&&o.a.length&&o.a.every(g=>g.some(x=>gecer(x,c)))))};
 /* ilerleme */
