@@ -13,6 +13,7 @@ def main():
     simdi = dict(re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]*)</lastmod>)?", sm))
     # Kök tanıtım sayfası (baris-ogretmen.github.io deposu) da bildirilir; o sayfa değişince bu etiket değiştirilir
     simdi["https://baris-ogretmen.github.io/"] = "kok-2026-12-21"
+    simdi["https://baris-ogretmen.github.io/degisim-koleji/"] = "dk-2026-12-23"  # kök depodaki okul tanıtım sayfası
     try:
         eski = json.load(open(DURUM, encoding="utf-8")).get("gonderilen", {})
     except Exception:
