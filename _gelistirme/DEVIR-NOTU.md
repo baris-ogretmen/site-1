@@ -59,6 +59,8 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 
 - **Çize Çize (22 Aralık 2026):** `oyunlar/cize-cize.html`, kaynak `_gelistirme/cize-cize/` (BENIOKU.md). HTML elle düzeltilmez; `python3 kur.py`.
 
+- **Uyanan Meydan (23 Aralık 2026):** `oyunlar/uyanan-meydan.html`, kaynak `_gelistirme/uyanan-meydan/` (BENIOKU.md). HTML elle düzeltilmez; `python3 kur.py`.
+
 ## 3. Çalışma yöntemi (yama)
 - Dosyalar elle baştan yazılmaz. Canlı dosya okunur, küçük ve **tam bir kez eşleşen** metin değişiklikleri yapılır. Yeni özellikler `</body>`'den hemen önce ayrı `<script>` / `<style>` bloğu olarak eklenir.
 - Mevcut fonksiyonlar "sarmalanarak" genişletilir (ör. `applySettings`, `renderOriginalCollections`, `freshEditor`, `fillEditor`, `previewSpecial`).
