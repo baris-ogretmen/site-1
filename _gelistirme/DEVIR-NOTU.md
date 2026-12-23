@@ -115,3 +115,4 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 - Firestore'a bu ortamdan erişilemiyor (ağ izin listesi). İçerik verisini yalnızca panel okur.
 - `baris-ogretmen.github.io` adresine bu ortamın kabuğundan ulaşılamıyor. Testler yerel harness ile yapılır; GitHub API'nin `pages/builds` yolu da kapalı.
 - Panelde birden fazla eski yama katmanı var (v10.x). Bir şeyi değiştirmeden önce `grep` ile aynı işi yapan eski kod var mı bak; çift iş olmasın.
+- **v51 · Lise 2. Yazılı Provası (23 Ara):** `yazili-provasi-lise.html` (9-10-11), kaynak `_gelistirme/yazili-provasi-lise/` → `python3 kur.py`. 5-6-7 sayfasından bağımsız kopya. İçeriğin esası `icerik/*.json` (üretici betikler çalıştırılmaz). Kart TYT+AYT'de. TYT/AYT kutusu kart yokken doğrudan `ozel-ders/ornek-ogrenci-2.html`e gidiyordu; artık alan listesi açılır, o sayfa `areaDefinitions` içinde `page` olarak “Alan sayfasını aç”ta durur.
