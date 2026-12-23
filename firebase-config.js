@@ -36,6 +36,9 @@ function sorgu(ad,asil,f){return {
  doc:function(id){var r=id?asil().doc(id):asil().doc();return {id:r.id,get:function(){return liste().then(function(d){return belge(r.id,(d[ad]||{})[r.id])})},onSnapshot:function(a,h){var self=this,acik=true;self.get().then(function(s){if(acik)(typeof a==='function'?a:a.next)(s)},function(e){if(acik&&h)h(e)});return function(){acik=false}},set:function(){return r.set.apply(r,arguments)},update:function(){return r.update.apply(r,arguments)},collection:function(c){return r.collection(c)}}}
 }}
 var _c=db.collection.bind(db);
-db.collection=function(ad){return KOL[ad]===1?sorgu(ad,function(){return _c(ad)},[]):_c(ad)};db.__guvenli=true;
+/* Ana sayfa ayarları (duyuru, vitrin, haftanın oyunu, bağlantılar) da listeden; yalnız sayaç ve oturum kayıtları canlı kalır */
+var CANLI={begeniler:1,populer:1,sadece_ben:1,bildirim_okundu:1,veli_paylasim:1,anaokulu_robotik:1};
+function ayar(){var c=_c('site_ayarlari'),g=sorgu('site_ayarlari',function(){return _c('site_ayarlari')},[]);return new Proxy(c,{get:function(t,k){if(k==='doc')return function(id){return !id||CANLI[id]===1?t.doc(id):g.doc(id)};var v=t[k];return typeof v==='function'?v.bind(t):v}})}
+db.collection=function(ad){return KOL[ad]===1?sorgu(ad,function(){return _c(ad)},[]):ad==='site_ayarlari'?ayar():_c(ad)};db.__guvenli=true;
 window.boGuvenli=true;
 })();

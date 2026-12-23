@@ -10,7 +10,7 @@ def koru(yeni, eski):
     ist = oku("veri/claude-istekleri.json", {}).get("istekler", []); uyg = oku("veri/claude-istekleri-uygulanan.json", {}); isl = set(oku(ISL, []))
     simdi = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     for s in ist:                                   # yalnız bizim isteklerimiz listeyi değiştirir
-        if s["id"] in isl or s["koleksiyon"] not in KOL: continue
+        if s["id"] in isl or s["koleksiyon"] not in KOL + ["site_ayarlari"]: continue
         b = s.get("belge") or (uyg.get(s["id"]) or {}).get("belge")
         if not b: continue                          # kimliği henüz belli değil; sonraki tur
         al = {k: ((simdi if v["__zaman__"] == "simdi" else v["__zaman__"]) if isinstance(v, dict) and "__zaman__" in v else v) for k, v in s.get("alanlar", {}).items()}
@@ -32,6 +32,10 @@ def koru(yeni, eski):
     json.dump(sorted(isl), open(ISL, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("🛡️ Güvenli liste korundu · veritabanında farklı:", len(fark))
     for k in KOL: yeni[k] = eski.get(k, {})
+    # ana sayfa ayarları da korunur; yalnız sayaç/oturum kayıtları tazelenir
+    CANLI = {"begeniler", "populer", "sadece_ben", "bildirim_okundu", "veli_paylasim", "anaokulu_robotik"}
+    Y, E = yeni.get("site_ayarlari", {}), eski.get("site_ayarlari", {})
+    if "_hata" not in Y and Y is not E: yeni["site_ayarlari"] = {**E, **{i: v for i, v in Y.items() if i in CANLI}}
     return yeni
 def gizle(kol, i):                                  # Barış: "tankı da sil" → sitede yok, kayıtta gizli (silmek oturum ister)
     try:
