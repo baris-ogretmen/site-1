@@ -42,6 +42,10 @@ for k in KOL:
     if "_hata" in out[k] and isinstance(eski.get(k), dict) and "_hata" not in eski[k]:
         print("UYARI:", k, "okunamadı, eski yedek korunuyor:", out[k]["_hata"])
         out[k] = eski[k]
+# 🛡️ Güvenli liste (Barış, 23 Ara 2026): veritabanı dışarıdan yazılabildiği için oradaki kart değişiklikleri siteye KENDİLİĞİNDEN geçmez.
+# Liste yalnız GitHub'daki veri/claude-istekleri.json ile değişir. Farklar veri/bekleyen-degisiklikler.json'a yazılır; Barış onaylarsa istekle eklenir.
+import guvenli_liste
+out = guvenli_liste.koru(out, eski)
 with open("veri/icerik-yedek.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
 print({k: len(v) for k, v in out.items()})
