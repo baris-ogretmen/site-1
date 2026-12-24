@@ -1,0 +1,14 @@
+const {JSDOM,VirtualConsole}=require('/home/claude/test/node_modules/jsdom'),fs=require('fs'),COZ=require('./coz.js');
+const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented|Could not load/.test(e.message))console.log('JSDOM',e.message,(e.detail&&e.detail.stack||'').split('\n').slice(0,4).join('\n'))});vc.on('error',(...a)=>console.log('ERR',...a));
+const d=new JSDOM(fs.readFileSync('/home/claude/site-1/yapay-zeka-atolyesi.html','utf8'),{url:'https://baris-ogretmen.github.io/site-1/yapay-zeka-atolyesi.html?girissiz=1',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.ResizeObserver=class{observe(){}};w.matchMedia=()=>({matches:true});const P=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:P,apply:()=>P,set:()=>true});w.HTMLCanvasElement.prototype.getContext=()=>P;w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};w.Element.prototype.scrollIntoView=()=>{};w.document.elementsFromPoint=()=>[]}});
+setTimeout(async()=>{const w=d.window;const r=await COZ(w,()=>{},{jsdom:true,ara:1});console.log(r.n,'tur');r.hata.forEach(x=>console.log(' -',x));
+// blok kurucu
+const YZ=w.eval('YZ'),KUR=w.eval('KUR'),hub=w.document.querySelector('#hub'),bas=t=>{const b=[...hub.querySelectorAll('button')].find(x=>x.textContent.includes(t));if(!b)throw Error('yok '+t);b.click()};
+for(const n of [1,2,3,4]){YZ.sinif(n);bas('Sitemi Kur');bas('Uzay');for(const t of ['Başlık','Resim','Düğme'].concat(n>1?['Yazı']:[],n>2?['Liste']:[],n>3?['Soru kartı']:[])){bas('➕ Ekle');bas(t)}
+ if(n>1){for(let k=1;k<(n>2?3:2);k++){bas('Sayfalar');bas('Yeni sayfa');bas('➕ Ekle');bas('Başlık')}bas('Sayfalar');bas('Menü ekle')}if(n>2){bas('➕ Ekle');bas('Bağlantı')}
+ if(n>3){const A=KUR.acik;A.sayfalar[0].b.forEach(b=>{if(b.t==='resim')b.alt='halkalı gezegen'})}
+ bas('Hazır mı');bas('▶ Göster');const t=w.document.querySelector('#tam');console.log(n,'göster',!!t,w.document.querySelector('#tam iframe').srcdoc.length);[...t.querySelectorAll('button')][0].click();console.log([...hub.querySelectorAll('.olc li:not(.ok)')].map(x=>x.textContent).join('|')||'hepsi ✅',YZ.ILR()['kur'+n])}
+const C=w.eval('CALIS');console.log(C.kisisel('Ben 0532 123 45 67'),C.kisisel('Papatya Sokak No 5'),C.kisisel('Güneşin çevresinde 8 gezegen döner. 2027'),C.kisisel('Atatürk İlkokulu'),C.kisisel('ali@x.com'));
+console.log(C.etiket('<h1>a<p>b</h1>'),'|',C.etiket('<h1>a</h1\n<p>b</p>'),'|',C.etiket('<ul><li>a</li></ul><img src=x>')||'ok','|',C.js('if(a{'),'|',C.koru('for(let i=0;i<3;i++){a()} while (f("(")) { b() }'));
+for(const n of[5,6,7,8])for(const s of w.eval('VERI').sablonlar[n]){const e=C.etiket(s.html)||C.denet('css',s.css||'')||C.js(s.js||'');if(e)console.log('ŞABLON',n,s.ad,e)}
+process.exit()},900);
