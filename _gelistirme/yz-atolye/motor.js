@@ -1,3 +1,5 @@
+/* eski tablet ve tahtalar için */
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...c){while(this.firstChild)this.removeChild(this.firstChild);this.append(...c)};
 /* ============================================================
    SINIF ATÖLYELERİ (v2) · 1–8. sınıf · istasyon motoru
    İçerik: _gelistirme/yz-atolye/icerik/*.json → VERI
@@ -7,6 +9,7 @@ const el=(t,o,...c)=>{const e=document.createElement(t);for(const k in o||{}){co
 const kar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const PAD={baslik:['🔤','Başlık'],resim:['🖼️','Resim'],yazi:['📝','Yazı'],dugme:['🔘','Düğme'],menu:['☰','Menü'],link:['🔗','Bağlantı'],liste:['📋','Liste'],altbilgi:['📎','Alt bilgi'],arama:['🔎','Arama kutusu'],kod:['⌨️','Kod'],soru:['❓','Soru kartı']};
 const PNE={baslik:'Başlık, sitenin adını söyler. Gelen ilk onu okur.',resim:'Resim, konuyu bir bakışta gösterir.',yazi:'Yazı, bilgi verir.',dugme:'Düğmeye basınca bir şey olur.',menu:'Menü, sitenin bütün sayfalarını gösterir. Kimse kaybolmaz.',link:'Bağlantı, başka bir sayfaya götürür.',liste:'Liste, bilgileri alt alta sıralar. Okumak kolaylaşır.',altbilgi:'Alt bilgi, en altta durur. Siteyi kimin hazırladığını ya da kaynağı yazar.',arama:'Arama kutusu, aradığını yazıp bulmanı sağlar.',soru:'Soru kartı, ziyaretçiyi düşündürür. Site ona cevap verir.'};
+const FAZ={baslik:'Yeni sayfam',resim:'⭐',yazi:'Bugün hava güzel.',dugme:'Tıkla',menu:'Ana Sayfa|Hakkında',link:'Devamını oku',liste:'Birinci|İkinci',altbilgi:'Son güncelleme: bugün',arama:'Sitede ara'};
 let EK='',ILR={},SN=0,I=null,TN=0;
 const kay=()=>yaz('yzs'+EK,ILR);
 /* ses */
@@ -33,7 +36,7 @@ const hub=el('div',{id:'hub'});
 function ust(ad,alt,ek){return el('div',{cls:'ust'},el('div',0,el('h2',0,ad,alt?el('small',0,alt):null)),ek||null)}
 function alt(...b){return el('nav',{cls:'alt'},b)}
 const dg=(t,f,c,o)=>el('button',{...(o||{}),cls:c||'',onclick:f},t);
-function ekran(...c){sus();hub.className=SN&&SN<3?'k12':'';hub.replaceChildren(...c)}
+function ekran(...c){sus();hub.className=SN&&SN<3?'k12':'';hub.replaceChildren(...c.filter(Boolean));const y=hub.querySelector('.ust h2');if(y){y.tabIndex=-1;y.style.outline='none';y.focus({preventScroll:true})}}
 const ayarla=()=>$('#bay').click();
 const IS=n=>VERI.s[n].istasyonlar,bitt=i=>!!(ILR[i.id]&&ILR[i.id].b),kurB=n=>!!(ILR['kur'+n]&&ILR['kur'+n].b);
 const say=n=>IS(n).filter(bitt).length+(kurB(n)?1:0);
@@ -47,16 +50,17 @@ function mini(n){const k=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" he
  if(n===8)s+=k(28,29,164,8,K)+k(28,42,70,40,V,8)+k(106,42,86,6,'#b9afd6')+k(106,52,86,6,'#b9afd6')+k(106,64,40,16,M,6)+k(152,64,40,16,'#3c9d63',6)+`<path d="M52 62l8 9 17-19" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  return `<svg class="mini" viewBox="0 0 220 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`}
 function sinifim(){const o=ogr(),n=o&&parseInt(o.sinif);return n>=1&&n<=8?n:0}
-function ana(){hub.hidden=false;SN=0;I=null;const ben=sinifim();
+const arka=v=>{$('#menu').inert=v;$('#altbar').inert=v};
+function ana(){hub.hidden=false;arka(true);SN=0;I=null;const ben=sinifim();
  ekran(el('div',{cls:'govde',stil:'padding-top:max(16px,env(safe-area-inset-top))'},el('div',{cls:'icrk'},
   el('div',{cls:'giris'},el('h1',0,'Yapay Zekâ Atölyesi'),el('p',0,'Sınıfını seç, istasyonları gez, sonunda kendi siteni kur. Robi yardım eder, son kararı sen verirsin.')),
   el('div',{cls:'snf'},[1,2,3,4,5,6,7,8].map(n=>{const t=IS(n).length+1;return el('button',{cls:n===ben?'ben':'',onclick:()=>sinif(n),html:mini(n)+`<div class="yz"><b>${n}. Sınıf</b><span>${esc(VERI.s[n].slogan)}</span><em>${n===ben?'Senin sınıfın · ':''}${say(n)} / ${t} tamam</em></div>`})})),
   el('button',{cls:'genis',onclick:eski,html:'<i>🧠</i><b>Kendi Modelini Eğit</b><span>5–8. sınıf için altı istasyon: çizerek eğit, karar ağacı, kelime tahmini, yapay nöron, yanlı veri, güvenli kullanım.</span>'}))),
   alt(dg('📁 Sitelerim',()=>KUR.liste(ana),'ana'),dg('⚙️ Ayarlar',ayarla),dg('❔ Yardım',yardim),dg('🏠 Siteye Dön',don)))}
-function eski(){hub.hidden=true;sus();if(!oku(KEY0+'_hos',0)){yaz(KEY0+'_hos',1);$('#dyr').showModal()}}
+function eski(){hub.hidden=true;arka(false);sus();if(!oku(KEY0+'_hos',0)){yaz(KEY0+'_hos',1);$('#dyr').showModal()}}
 function yardim(){pencereAc('Yapay Zekâ Atölyesi',el('ol',{html:'<li><b>Sınıfını seç.</b> Her sınıfın istasyonları farklıdır.</li><li><b>İstasyonları gez.</b> Sırayla gitmek kolay olur, istersen istediğinden başla.</li><li><b>Sitemi Kur.</b> Öğrendiğin parçalarla kendi siteni yap.</li><li><b>Göster ya da indir.</b> Siten internete çıkmaz; yalnız bu cihazda durur.</li><li><b>Kişisel bilgi yazma.</b> Soyadı, adres, telefon ve okul adı sende kalsın.</li>'}),el('p',{cls:'msj',stil:'margin-top:12px'},'Robi gerçek bir yapay zekâ sohbeti değildir. “Örnekle öğret” istasyonunda tahminini gerçekten senin örneklerinden hesaplar; öbür sayfaları önceden hazırlanmıştır. İstem istasyonundaki usta da kurallarla çalışan bir taklittir.'))}
 function pencereAc(bas,...ic){const d=el('dialog',0,el('h2',0,bas),ic,el('div',{cls:'dug'},el('button',{cls:'ana','data-kapat':''},'Tamam')));document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();return d}
-function sinif(n){SN=n;I=null;const L=IS(n),kt=KUR.ad(n);
+function sinif(n){hub.hidden=false;arka(true);SN=n;I=null;const L=IS(n),kt=KUR.ad(n);
  ekran(ust(n+'. Sınıf Atölyesi',VERI.s[n].slogan),el('div',{cls:'govde'},el('div',{cls:'icrk yol'},
   L.map((i,k)=>el('button',{cls:'dur',onclick:()=>istasyon(i),html:`<i>${i.ik}</i><b>${k+1}. ${esc(i.ad)}</b><span>${esc(i.kisa)}</span>${bitt(i)?'<em aria-label="tamam">✓</em>':''}`})),
   el('button',{cls:'dur kur',onclick:()=>KUR.basla(n),html:`<i>🏗️</i><b>Sitemi Kur</b><span>${esc(kt)}</span>${kurB(n)?'<em aria-label="tamam">✓</em>':''}`}),
@@ -65,13 +69,13 @@ function sinif(n){SN=n;I=null;const L=IS(n),kt=KUR.ad(n);
  kendi(n+'. sınıf atölyesi. '+VERI.s[n].slogan)}
 /* ---------- istasyon çatısı ---------- */
 let X=null;
-function istasyon(i,t){I=i;const r=ILR[i.id]=ILR[i.id]||{t:[]};TN=t!=null?t:Math.max(0,i.turlar.findIndex((_,k)=>!r.t[k]));tur()}
+function istasyon(i,t){I=i;const r=ILR[i.id]=ILR[i.id]||{};r.t=Array.isArray(r.t)?r.t:[];TN=t!=null?t:Math.max(0,i.turlar.findIndex((_,k)=>!r.t[k]));tur()}
 function tur(){const T=I.turlar[TN],r=ILR[I.id];
  const nok=el('div',{cls:'nok','aria-hidden':'true'},I.turlar.map((_,k)=>el('i',{cls:(r.t[k]?'d ':'')+(k===TN?'s':'')})));
  const yon=el('div',{cls:'yon'},T.yonerge,T.istek&&I.tur!=='av'?el('span',{cls:'istek'},'📌 '+T.istek):T.istek?el('span',{cls:'istek'},'📌 Robi’den istenen: '+T.istek):null);
  const s=el('div',{cls:'sahne2'}),pi=el('div',{cls:'ic'}),p=el('div',{cls:'pnl'},pi),kodlu=I.tur==='kod'||I.tur==='istem';
  const c=X={s,p:pi,T,bit:false,
-  msj(t,k){let m=pi.querySelector('.msj');if(!m){m=el('div',{role:'status'});pi.prepend(m)}m.className='msj '+(k||'');m.textContent=t;p.scrollTop=0;if(k)kendi(t)},
+  msj(t,k){let m=pi.querySelector('.ana1');if(!m){m=el('div',{role:'status'});pi.prepend(m)}m.className='msj ana1 '+(k||'');m.textContent=t;p.scrollTop=0;if(k)kendi(t)},
   yanlis(t,e){bip([330]);if(e){e.classList.remove('salla');void e.offsetWidth;e.classList.add('salla')}c.msj(t,'tek')},
   dogru(t){bip([660,880]);if(t)c.msj(t,'iyi')},
   bitti(t){if(c.bit)return;c.bit=true;r.t[TN]=1;const hep=I.turlar.every((_,k)=>r.t[k]),ilk=hep&&!r.b;if(hep)r.b=1;kay();bip([523,659,784]);if(ilk)konfeti();[...nok.children][TN].classList.add('d');
@@ -83,7 +87,7 @@ function tur(){const T=I.turlar[TN],r=ILR[I.id];
  TUR[I.tur](T,c);kendi(T.yonerge+' '+(T.istek||''))}
 /* ---------- türler ---------- */
 const TUR={
-parca(T,c){let sec=null;const Y=T.yuvalar.map(y=>({...y,d:false}));const tep=kar(Y.map((y,k)=>({p:y.p,ic:y.ic,k})).concat((T.fazla||[]).map(p=>({p,ic:'',k:-1}))));
+parca(T,c){let sec=null;const Y=T.yuvalar.map(y=>({...y,d:false}));const tep=kar(Y.map((y,k)=>({p:y.p,ic:y.ic,k})).concat((T.fazla||[]).map(p=>({p,ic:FAZ[p]||'',k:-1}))));
  const yer=(k)=>{if(!sec)return c.msj('Önce aşağıdan bir parça seç.');const y=Y[k];if(y.d)return;if(sec.p===y.p&&sec.ic===y.ic){y.d=true;tep.splice(tep.indexOf(sec),1);const p=sec.p;sec=null;ciz();if(Y.every(q=>q.d)){c.bitti((tep.length?'Sayfa hazır! '+tep.map(t=>PAD[t.p][1]).join(', ')+' artık gerekmedi. ':'Sayfa hazır! ')+(T.soz||''))}else c.dogru(PNE[p])}
   else c.yanlis(sec.p===y.p?'İpucuna bak: başka bir '+PAD[y.p][1].toLocaleLowerCase('tr')+' olmalı.':PNE[sec.p]+' Bu yuva başka bir iş istiyor.',c.s.querySelectorAll('.sy>*')[k])};
  function ciz(){c.s.replaceChildren(pencere(T.baslik,T.renk,Y.map((y,k)=>y.d?parca(y.p,y.ic):el('button',{cls:'yuva'+(sec?' acik':''),'data-yuva':k,onclick:()=>yer(k)},y.ipucu))));
@@ -157,14 +161,14 @@ function yazdir(T,c){let dn=0,gos=false;const dil=T.dil,ta=el('textarea',{spellc
  c.s.replaceChildren(el('div',{cls:'ikili'},el('div',{cls:'kodk'},sk,ta,pr),fr));sec(dil);
  const ol=el('ul',{cls:'olc'},T.kontrol.map(k=>el('li',0,'☐ '+k.ad)));
  let z;if(dil!=='js')ta.addEventListener('input',()=>{clearTimeout(z);z=setTimeout(()=>CALIS.koy(fr,kod()),450)});
- const dene=()=>{dn++;ta.blur();const h=CALIS.denet(dil,ta.value);CALIS.koy(fr,kod(),T.kontrol,(s,ht)=>{if(X!==c)return;s.forEach((x,k)=>{const li=ol.children[k];li.className=x?'ok':'';li.textContent=(x?'✅ ':'☐ ')+T.kontrol[k].ad});
+ const dene=()=>{clearTimeout(z);dn++;ta.blur();const h=CALIS.denet(dil,ta.value);CALIS.koy(fr,kod(),T.kontrol,(s,ht)=>{if(X!==c)return;s.forEach((x,k)=>{const li=ol.children[k];li.className=x?'ok':'';li.textContent=(x?'✅ ':'☐ ')+T.kontrol[k].ad});
    if(s.every(Boolean)&&!h){c.bitti((gos?'Çözüme baktın, sorun değil. Şimdi kodu değiştirip kendin de dene. ':'')+T.soz);c.p.append(ol)}else c.yanlis(h||ht||(dn>1?'Az kaldı. İpucuna bakabilirsin.':'İşaretsiz ölçütlere bak, kodu düzelt, yeniden dene.'));if(dn>1)cz.hidden=false})};
  const cz=dg('👀 Çözüme bak',()=>{gos=true;ta.value=T.cozum;sec(dil);CALIS.koy(fr,kod());c.msj('Bu bir örnek çözüm. Satır satır oku, sonra ▶ Dene’ye bas.')});cz.hidden=true;let ip=0;
  c.p.append(ol,el('div',{cls:'dug'},dg('▶ Dene',dene,'ana'),dg('💡 İpucu',()=>c.msj('💡 '+T.ipucu[ip++%T.ipucu.length])),dg('↺ Başa al',()=>{ta.value=T.basla;sec(dil);CALIS.koy(fr,kod())}),cz));CALIS.koy(fr,kod());c.msj('Kodu değiştir, sonra ▶ Dene’ye bas.')}
 function sekme(t){t.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ekle(t,'  ')}})}
 function ekle(t,m){const a=t.selectionStart,b=t.selectionEnd;t.setRangeText(m,a,b,'end');t.dispatchEvent(new Event('input'))}
 /* giriş */
-function girdi(){EK=KEY.slice(KEY0.length);ILR=oku('yzs'+EK,{});KUR.yukle(EK);const q=new URLSearchParams(location.search),n=+q.get('sinif');if(q.get('bolum')==='model')eski();else if(n>=1&&n<=8)sinif(n);else ana();
+function girdi(){EK=KEY.slice(KEY0.length);ILR=oku('yzs'+EK,{});if(!ILR||typeof ILR!=='object'||Array.isArray(ILR))ILR={};KUR.yukle(EK);const q=new URLSearchParams(location.search),n=+q.get('sinif');if(q.get('bolum')==='model')eski();else if(n>=1&&n<=8)sinif(n);else ana();
  if(!oku('yzs_hos',0)){yaz('yzs_hos',1);yardim()}}
 function hazir(){document.body.append(hub);hub.append(el('div',{cls:'govde'}));const a=$('#altbar');a.prepend(dg('◀ Sınıflar',ana,'ana'))}
 return {el,dg,esc,kar,parca,pencere,pencereAc,surukle,konfeti,oku2,sus,kendi,ekran,ust,alt,ana,sinif,girdi,hazir,istasyon,PAD,PNE,sekme,ekle,ILR:()=>ILR,kay,hub,kurBitti(n){const r=ILR['kur'+n]=ILR['kur'+n]||{};const ilk=!r.b;r.b=1;kay();return ilk},get SN(){return SN},set SN(v){SN=v},tahminler:TUR,robiDe}})();
