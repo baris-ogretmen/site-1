@@ -17,6 +17,7 @@ assert h.count(E_AD) == 2 and h.count(E_AC) == 2
 h = h.replace(E_AD, AD).replace(E_AC, AC)
 deg('<meta name="surum" content="1">', '<meta name="surum" content="2">')
 deg('</style></head><body>', '\n' + o('ek.css') + '</style></head><body>')
+assert h.count('gorseller/yapay-zeka-atolyesi-kapak.png') >= 1; h = h.replace('gorseller/yapay-zeka-atolyesi-kapak.png', 'gorseller/yapay-zeka-atolyesi-v2-kapak.png')
 # giriş bitince eski karşılama yerine sınıf seçimi açılır; eski karşılama eski bölüme girince gelir
 deg("menu()}if(!oku(KEY0+'_hos',0)){yaz(KEY0+'_hos',1);$('#dyr').showModal()}};", "menu()}YZ.girdi()};YZ.hazir();")
 V = {'s': {}, 'temalar': json.loads(o('icerik/temalar.json')), 'konular': json.loads(o('icerik/konular.json')), 'sablonlar': json.loads(o('icerik/sablonlar.json'))}
