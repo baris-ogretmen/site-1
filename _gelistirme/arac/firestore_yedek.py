@@ -17,8 +17,13 @@ def coz(v):
     return str(v)
 
 out = {}
+# Kota tasarrufu (24 Ara 2026): her yüklemede ~430 belge okunuyordu (günde ~30 tur). Yüklemede veritabanı okunmaz, istekler yine listeye işlenir;
+# tam okuma yalnız zamanlanmış turlarda (günde 2) ve elle çalıştırmada yapılır.
+OKUMA = os.environ.get("GITHUB_EVENT_NAME") != "push"
 for k in KOL:
     out[k] = {}
+    if not OKUMA:
+        out[k]["_hata"] = "yükleme turu: okuma atlandı"; continue
     tok = ""
     while True:
         q = {"key": KEY, "pageSize": 300}
