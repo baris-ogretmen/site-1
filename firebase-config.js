@@ -19,7 +19,7 @@ if (!firebase.apps.length) {
    Yönetici paneli, hikâye yükleme ve tamir sayfası gerçek veritabanıyla çalışmaya devam eder. */
 (function(){'use strict';
 if(/\/(yonetici|hikaye-yukle|tamir)\.html$/.test(location.pathname)||!firebase.firestore)return;
-var KOL={projeler:1,videolar:1,kitaplar:1,yazilar:1,kaynaklar:1,duyurular:1,tavsiyeler:1},ZAMAN=['tarih','guncellendi','olusturma','baslangic','bitis'],P=null,db;
+var KOL={projeler:1,videolar:1,kitaplar:1,yazilar:1,kaynaklar:1,duyurular:1,tavsiyeler:1,dijital_kitaplar:1},ZAMAN=['tarih','guncellendi','olusturma','baslangic','bitis'],P=null,db;
 try{db=firebase.firestore()}catch(e){return}
 if(db.__guvenli)return;
 function zaman(v){if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT/.test(v))return v;var ms=Date.parse(v);return {seconds:Math.floor(ms/1000),nanoseconds:0,toMillis:function(){return ms},toDate:function(){return new Date(ms)},valueOf:function(){return ms}}}
