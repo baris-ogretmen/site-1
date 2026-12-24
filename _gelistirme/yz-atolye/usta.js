@@ -26,7 +26,7 @@ function coz(t){const k=K(t),w0=' '+k.replace(harfsiz,' ').trim()+' ',w=w0.repla
 function kur(t){const c=coz(t),n=[],s=c.kn,r0=a=>a[Math.floor(Math.random()*a.length)];let A=s,b;
  if(!c.kn&&!c.oz){A=r0(VERI.konular);n.push(`Konu yoktu, usta kendi seçti: ${A.baslik}`)}if(!A){b=c.oz.charAt(0).toLocaleUpperCase('tr')+c.oz.slice(1);n.push('Usta bu konuyu bilmiyor; bilgi uydurmak yerine yerini boş bıraktı. Orayı sen dolduracaksın.')}else b=A.baslik;
  let R=c.R;if(!R){R=r0(RENK.slice(0,8));if(!c.ol.gorunum)n.push('Renk söylenmedi, rastgele seçti')}if(!c.ol.kime)n.push('Kim okuyacak belli değil, herkese göre yazdı');
- let P=c.pr.slice();if(P.length<2){if(!P.length)n.push('Parça söylenmedi: yalnız başlık ve bir yazı koydu');P.push('baslik')}if(!c.ol.kural)n.push('Kural yoktu, istediği kadar uzun yazdı');
+ let P=c.pr.slice();if(P.length<2){if(!P.length)n.push('Parça söylenmedi, hangilerini koyacağını kendi seçti');P.push('baslik')}if(!c.ol.kural)n.push('Kural yoktu, istediği kadar uzun yazdı');
  const e=esc,M=A?A.maddeler.slice(0,c.kisa?3:5):['Buraya araştırdığın bir bilgi yaz.','İkinci bilgini ekle.','Üçüncü bilgini ekle.'],em=A?A.emoji:['⭐','📌','💡'],V=x=>P.includes(x),bl=[],mn=[];
  const bk=(id,h,ic)=>{mn.push([id,h]);bl.push(`<section id="${id}">\n  <h2>${e(h)}</h2>\n${ic}\n</section>`)};
  const gr=A?(c.kucuk?A.kucuk:A.giris):`Bu sayfa ${c.oz} hakkında. Girişi sen yaz.`;let js='';

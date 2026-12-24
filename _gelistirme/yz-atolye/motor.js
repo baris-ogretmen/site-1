@@ -80,7 +80,7 @@ function tur(){const T=I.turlar[TN],r=ILR[I.id];
   dogru(t){bip([660,880]);if(t)c.msj(t,'iyi')},
   bitti(t){if(c.bit)return;c.bit=true;r.t[TN]=1;const hep=I.turlar.every((_,k)=>r.t[k]),ilk=hep&&!r.b;if(hep)r.b=1;kay();bip([523,659,784]);if(ilk)konfeti();[...nok.children][TN].classList.add('d');
    const son=TN===I.turlar.length-1,L=IS(SN),k=L.indexOf(I);
-   pi.replaceChildren(el('div',{cls:'msj iyi',role:'status'},'⭐ '+(t||T.soz||'Tamam!')),son&&hep?el('div',{cls:'msj'},'🏗️ '+I.neden):null,
+   pi.replaceChildren(el('div',{cls:'msj iyi',role:'status'},'⭐ '+(t||T.soz||'Tamam!')),son&&hep?el('div',{cls:'msj'},'🏗️ '+I.neden):'',
     el('div',{cls:'dug',stil:'justify-content:center'},dg('↺ Yeniden',tur),!son?dg('Devam ▶',()=>{TN++;tur()},'ana'):k<L.length-1?dg('Sıradaki istasyon ▶',()=>istasyon(L[k+1]),'ana'):dg('🏗️ Sitemi Kur',()=>KUR.basla(SN),'ana')));p.scrollTop=0;kendi((t||T.soz||'')+(son&&hep?' '+I.neden:''))}};
  ekran(ust(I.ik+' '+I.ad,(TN+1)+' / '+I.turlar.length,nok),yon,el('div',{cls:'calis'+(kodlu?' kodlu':'')},s,p),
   alt(dg('◀ Geri',()=>sinif(SN)),dg('🔊 Dinle',()=>oku2(T.yonerge+' '+(T.istek||'')+' '+(T.senaryo||''))),TN?dg('◀ Önceki',()=>{TN--;tur()}):null));
