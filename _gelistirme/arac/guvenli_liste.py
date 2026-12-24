@@ -15,6 +15,7 @@ def koru(yeni, eski):
         if not b: continue                          # kimliği henüz belli değil; sonraki tur
         al = {k: ((simdi if v["__zaman__"] == "simdi" else v["__zaman__"]) if isinstance(v, dict) and "__zaman__" in v else v) for k, v in s.get("alanlar", {}).items()}
         K = eski.setdefault(s["koleksiyon"], {})
+        if s.get("tur") != "ekle" and b not in K: isl.add(s["id"]); continue   # listede olmayan (yabancı) kayıt listeye girmez
         if s.get("tur") == "ekle" and b in K: al.pop("tarih", None)
         K.setdefault(b, {}).update(al); isl.add(s["id"])
     fark, taze = [], False

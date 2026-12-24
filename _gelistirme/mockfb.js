@@ -33,7 +33,7 @@ class Col{constructor(p,q=[]){this.path=p;this.q=q}
  onSnapshot(cb,err){const f=()=>{const docs=this._docs();cb({docs,size:docs.length,empty:!docs.length,forEach:g=>docs.forEach(g),docChanges:()=>[]})};subs.add(f);setTimeout(f,0);return ()=>subs.delete(f)}}
 const db={collection:p=>new Col(p),doc:p=>{const a=p.split('/');return new Doc(a.slice(0,-1).join('/'),a.at(-1))},batch(){const ops=[];return {set:(r,v,o)=>ops.push(()=>r.set(v,o)),update:(r,v)=>ops.push(()=>r.update(v)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const o of ops)await o()}}},runTransaction:async fn=>fn({get:r=>r.get(),set:(r,v,o)=>r.set(v,o),update:(r,v)=>r.update(v),delete:r=>r.delete()}),enablePersistence:async()=>{},settings(){}};
 const fs=()=>db;fs.FieldValue={increment:n=>({[INC]:n}),serverTimestamp:()=>SRV,delete:()=>DEL,arrayUnion:(...a)=>a,arrayRemove:()=>[]};fs.Timestamp=TS;
-const user={uid:'test-uid',email:'baris@test'};let cbs=[];
+const user=window.__ANONIM?{uid:'anon',isAnonymous:true,email:null}:{uid:'test-uid',email:window.__EPOSTA||'barilkay466@gmail.com'};let cbs=[];
 const auth={currentUser:window.__GIRIS?user:null,onAuthStateChanged(cb){cbs.push(cb);setTimeout(()=>cb(this.currentUser),0);return ()=>{}},async signInWithEmailAndPassword(){this.currentUser=user;cbs.forEach(c=>c(user));return {user}},async signOut(){this.currentUser=null;cbs.forEach(c=>c(null))},async setPersistence(){},async signInAnonymously(){return {user}}};
 const au=()=>auth;au.Auth={Persistence:{LOCAL:'local',SESSION:'session'}};au.GoogleAuthProvider=function(){};
 window.firebase={__mock:true,apps:[],initializeApp(c){const a={options:c,name:'[DEFAULT]'};this.apps.push(a);return a},app(){return this.apps[0]||{options:{projectId:'test'}}},firestore:fs,auth:au};
