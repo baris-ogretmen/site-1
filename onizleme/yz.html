@@ -724,9 +724,11 @@ function belge(k,no,kn){const js=(k.js||'').replace(/<\/script/gi,'<\\/script'),
 /* çerçeveye koy; ölçütler verilirse cb(sonuçlar, hataMetni) */
 function koy(f,k,kn,cb,ol){f.setAttribute('sandbox','allow-scripts');const no=++NO;for(const x in bek)if(bek[x].f===f)delete bek[x];
  const L=kn||[],son=L.map(()=>false),tk=L.map((q,i)=>i).filter(i=>L[i].tikla||L[i].ozel==='degisir'),dz=L.map((q,i)=>tk.includes(i)?{sec:'__yok'}:q);
- const B=belge(k,no,dz);let ht='';
- bek[no]={f,cb:d=>{if(d.t==='hata'&&d.h){ht=cevir(d.h.m,d.h.s-B.s+1);ol&&ol(d,ht)}else if(d.t==='son'){if(!cb){ol&&ol(d);return}d.s.forEach((x,i)=>{if(!tk.includes(i))son[i]=x});kodOlc(L,son,k);sira(0)}else ol&&ol(d)}};
- f.srcdoc=B.b;
+ const B=belge(k,no,dz);let ht='',geldi=false,kez=0;
+ /* art arda yüklemede tarayıcı bazen son sayfayı atlıyor: cevap gelmezse yeniden yükle */
+ const izle=()=>{if(geldi||!bek[no]||!f.isConnected)return;if(kez++<3){f.srcdoc=B.b;setTimeout(izle,2000)}else{geldi=true;cb&&cb(son,ht||'Sayfa yanıt vermedi. Bir daha dene.')}};
+ bek[no]={f,cb:d=>{if(d.t==='hata'&&d.h){ht=cevir(d.h.m,d.h.s-B.s+1);ol&&ol(d,ht)}else if(d.t==='son'){if(geldi)return;geldi=true;if(!cb){ol&&ol(d);return}d.s.forEach((x,i)=>{if(!tk.includes(i))son[i]=x});kodOlc(L,son,k);sira(0)}else ol&&ol(d)}};
+ f.srcdoc=B.b;setTimeout(izle,2000);
  function sira(n){if(n>=tk.length){cb(son,ht);return}const g=document.createElement('iframe');g.style.cssText='position:fixed;left:-2000px;top:0;width:420px;height:700px;border:0';g.setAttribute('sandbox','allow-scripts');g.setAttribute('aria-hidden','true');const y=++NO,bit=v=>{if(!bek[y])return;delete bek[y];clearTimeout(z);g.remove();son[tk[n]]=v&&(!L[tk[n]].kod||kodTut(L[tk[n]],k));sira(n+1)},z=setTimeout(()=>bit(false),4000);bek[y]={f:g,cb:d=>{if(d.t==='son')bit(d.s[0])}};g.srcdoc=belge(k,y,[L[tk[n]]]).b;document.body.append(g)}}
 const tum=k=>(k.yazilan!=null?k.yazilan:[k.html,k.css,k.js].filter(Boolean).join('\n'));
 const kodTut=(q,k)=>{try{return new RegExp(q.kod).test(tum(k))}catch(e){return false}};
