@@ -4,22 +4,24 @@ import json, html, sys
 SIRA = [  # (no, kısa ad, belge id ya da None=yakında)
  (1,'Dirilten Eğitim','Wfg2fsDuvhdJ7wMx13rH'),(2,'Nebevi Eğitim Modeli','POXJB8GBaLEutQdL80Ey'),
  (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','GoQcW6JSjYtPs00HP5Yr'),(7,'Vefa','saSdYKTIv07tVPMH93Nt'),
- (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP')]
-SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim'}
-def seri_of(n): return 1 if n<=7 else 2
+ (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP'),
+ (12,"Evler Dâru'l-Erkam",'YENI-12'),(13,'Düşünen Çocuk',None)]
+SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim',3:"Dâru'l-Erkam İlkeleri"}
+def seri_of(n): return 1 if n<=7 else (2 if n<=11 else 3)
 
 def sirasi(n, renk):
     def li(no,ad,bid):
         if no==n: return f'<b style="background:{renk};color:#fff;padding:2px 8px;border-radius:8px;white-space:nowrap;">{no}. {ad}</b>'
         if bid is None: return f'<span style="color:#94a3b8;white-space:nowrap;">{no}. {ad} 🔒</span>'
         return f'<span style="color:#334155;white-space:nowrap;">{no}. {ad}</span>'
-    g1=' · '.join(li(*x) for x in SIRA if x[0]<=7); g2=' · '.join(li(*x) for x in SIRA if x[0]>7)
+    g1=' · '.join(li(*x) for x in SIRA if x[0]<=7); g2=' · '.join(li(*x) for x in SIRA if 7<x[0]<=11); g3=' · '.join(li(*x) for x in SIRA if x[0]>11)
     sonraki=[x for x in SIRA if x[0]==n+1]
     s = f'<span style="color:#64748b;">Sıradaki yazı: <b style="color:{renk};">{sonraki[0][1]}</b>{" (yakında)" if sonraki[0][2] is None else ""}</span>' if sonraki else '<span style="color:#64748b;">Sırada: Dâru\'l-Erkam ilkeleri (yakında)</span>'
     return f'''    <div style="margin-top: 35px; background: rgba(255,255,255,0.75); border-radius: 16px; padding: 14px 16px; font-size: 0.85rem; line-height: 1.9; color: #334155;">
         <div style="font-weight: 800; margin-bottom: 4px;">📚 Okuma sırası</div>
         <div><span style="font-weight:700;color:#64748b;">{SERI[1]}:</span> {g1}</div>
         <div><span style="font-weight:700;color:#64748b;">{SERI[2]}:</span> {g2}</div>
+        <div><span style="font-weight:700;color:#64748b;">{SERI[3]}:</span> {g3}</div>
         <div style="margin-top:6px;">{s}</div>
     </div>
 '''
@@ -78,6 +80,7 @@ R = {
  'mavi':  dict(c1='#2563eb',c2='#1d4ed8',koyu='#1e3a8a',bg1='#eff6ff',bg2='#dbeafe',bg3='#f0f9ff',cer='#93c5fd'),
  'camgobegi':dict(c1='#0891b2',c2='#0e7490',koyu='#164e63',bg1='#ecfeff',bg2='#cffafe',bg3='#f0f9ff',cer='#67e8f9'),
  'limon': dict(c1='#65a30d',c2='#4d7c0f',koyu='#365314',bg1='#f7fee7',bg2='#ecfccb',bg3='#fefce8',cer='#bef264'),
+ 'kahve': dict(c1='#8b5e34',c2='#6f4422',koyu='#3f2414',bg1='#fdf8f3',bg2='#f3e6d8',bg3='#fffbeb',cer='#d6b48c'),
  'kirmizi':dict(c1='#dc2626',c2='#b91c1c',koyu='#7f1d1d',bg1='#fef2f2',bg2='#fee2e2',bg3='#fff7ed',cer='#fca5a5'),
 }
 cikti = {}
@@ -195,5 +198,17 @@ cikti['PU3WknnXFwzXEu5K3WPP']=yazi(11,r,'Çocuk Duyduğunu Değil, <br>Gördüğ
  (a2(r,'Anlatıyoruz','yaşatmıyoruz'),a2(r,'Öğütlüyoruz','örnek olmuyoruz'),'DOĞRUYU','KOLAYI','seçiyoruz.'),
  'Hakka saygı duyulan, izin istenen, emeğe değer verilen bir ev; dürüstlüğü ders anlatmadan öğretir.',
  "Ebû Dâvûd, Edeb 88 (no. 4991; hasen) · Bandura, A. (1977). <i>Social Learning Theory</i>. Prentice Hall. · Hays, C. ve Carver, L. J. (2014). Follow the liar: The effects of adult lies on children's honesty. <i>Developmental Science</i>, 17(6), 977–983.")
+# 12
+r=R['kahve']
+_id12=[x for x in SIRA if x[0]==12][0][2] or 'YENI-12'
+cikti[_id12]=yazi(12,r,"Evler <br>Dâru'l-Erkam Olabilir",
+ p(f'Mekke\'nin ilk yıllarında Müslümanların bir okulu yoktu; bir {v(r,"evleri")} vardı. Safâ tepesinin eteğindeki bu ev Erkam b. Ebi\'l-Erkam\'ındı ve tarihe {v(r,"Dâru\'l-Erkam")}, yani “Erkam\'ın evi” diye geçti. İlk Müslümanlar burada toplanır, Peygamberimizden (s.a.v) Kur\'an\'ı ve imanı öğrenirdi. Yani İslam\'ın ilk okulu sıradan bir evdi.')+
+ p(f'Bu yazıyla başlayan serinin sorusu şu: Bizim evlerimiz de böyle bir yer olabilir mi? Bunun için büyük bir program gerekmiyor; Peygamberimizin evdeki hâline bakmak iyi bir başlangıçtır. Hz. Âişe\'ye, “Peygamberimiz evinde ne yapardı?” diye sorulduğunda şöyle cevap verdi:')+
+ kutu(r,'📜 Hz. Âişe anlatıyor','“Ev halkının işlerine yardım ederdi; namaz vakti gelince namaza çıkardı.”','Buhârî, Ezân 44 (no. 676)',
+      '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Evin okulu önce bir derste değil, birlikte yapılan işte ve sofradaki sohbette başlar.</div>')+
+ p(f'Bilim de evdeki sohbeti önemsiyor: 4–6 yaşındaki 36 çocukla yapılan bir çalışmada, evde yetişkinle karşılıklı konuşma (sırayla söz alma) sayısı yüksek olan çocukların beyninde dil bölgesinin (Broca alanı) daha etkin çalıştığı ve dil becerilerinin daha iyi olduğu görüldü; bu bağ, duydukları kelime sayısından daha güçlüydü (Romeo vd., 2018). Bu bir ilişki bulgusudur; sebep-sonuç göstermez ve küçük bir çalışmadır. Yine de düşündürücü: {v(r,"Çocukla karşılıklı konuşmak, ona yalnızca bir şeyler anlatmaktan daha değerli olabilir.")}'),
+ (a2(r,'Eve geliyoruz','aklımız bazen işte kalıyor'),a2(r,'Çok anlatıyoruz','dinlemeye sıra gelmiyor'),'NASİHATİ','SOHBETİ','çoğaltalım.'),
+ "İslam'ın ilk okulu bir evdi; çocuğumuzun ilk okulu da evimizdir.",
+ "Buhârî, Ezân 44 (no. 676) · TDV İslâm Ansiklopedisi, “Dârülerkam” · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam: Vahyin Nüzul Sürecinde Şahsiyet Eğitimi</i>, Siyer Yayınları · Romeo, R. R., Leonard, J. A., Robinson, S. T., West, M. R., Mackey, A. P., Rowe, M. L. ve Gabrieli, J. D. E. (2018). Beyond the 30-million-word gap: Children's conversational exposure is associated with language-related brain function. <i>Psychological Science</i>, 29(5), 700–710.")
 json.dump(cikti, open(sys.argv[1] if len(sys.argv)>1 else 'yazilar.json','w'), ensure_ascii=False, indent=1)
 print(len(cikti),'yazı üretildi')

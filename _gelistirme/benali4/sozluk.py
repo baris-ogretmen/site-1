@@ -91,6 +91,21 @@ SOZ = {
    ('Huzur', "İçimizin rahat ve sakin olması.")],
   [('Kubâ', "Medine'nin hemen yanındaki köy. Peygamberimiz hicrette önce burada konakladı.")],
  ],
+ 'ben-ali-8.html': [
+  [('Dam', "Evin düz çatısı. Medine'de evlerin damına çıkılabiliyordu."),
+   ('Yâ Resûlallah', "“Ey Allah'ın elçisi!” Peygamberimize böyle seslenilirdi.")],
+  [('Yetim', "Babası ölmüş çocuk. Peygamberimizin babası da o doğmadan önce ölmüştü; Peygamberimiz yetimleri çok sever, korurdu."),
+   ('Mescid', "Müslümanların birlikte namaz kıldığı yer."),
+   ('Kerpiç', "Çamurla saman karıştırılıp kalıba dökülür, güneşte kurutulur. Böyle yapılan, fırında pişirilmemiş tuğlaya kerpiç denir.")],
+  [('Muhacir', "Göç eden. Mekke'den Medine'ye göç eden Müslümanlar."),
+   ('Ensâr', "Yardım edenler. Muhacirlere kapılarını açan Medineli Müslümanlar."),
+   ('Fâtıma bint Esed', "Ali'nin annesi. Peygamberimizin kızı Fâtıma'dan başka biridir.")],
+  [('Kardeşleştirme', "Peygamberimizin bir Mekkeliyi bir Medineliyle kardeş yapması. Arapçası: Muâhât.")],
+  [('Bereket', "Bir şeyin bol, hayırlı ve faydalı olması."),
+   ('Çarşı', "Dükkânların bulunduğu, alışveriş yapılan yer."),
+   ('Emek', "Bir iş için harcanan çaba.")],
+  [('Siyer', "Peygamberimizin hayatını anlatan bilgiler ve kitaplar.")],
+ ],
 }
 CSS = """        .sozluk { align-self:flex-end; margin-top:auto; max-width:92%; background:#fffbeb; border:2px dashed #fbbf24; border-radius:16px; padding:10px 14px; font-size:.92rem; line-height:1.45; color:#78350f; }
         .sozluk b.sz-bas { display:block; font-size:.85rem; color:#b45309; margin-bottom:4px; }
