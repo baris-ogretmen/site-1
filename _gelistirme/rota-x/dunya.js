@@ -196,7 +196,7 @@ izgaraKur(w);for(let e of esyalar)anim.push((dt,t)=>{if(!e.o.visible)return;if(e
 gorevYaz()}
 function izgaraKur(w){let p=[],q=(SINIR+.5)*HK;for(let i=-SINIR;i<=SINIR+1;i++){let a=(i-.5)*HK;for(let j=-SINIR*3-1;j<=SINIR*3+1;j++){let b=j,c=j+1;if(abs(b)>q||abs(c)>q)continue;p.push(a,yuk(a,b,w)+.07,b,a,yuk(a,c,w)+.07,c,b,yuk(b,a,w)+.07,a,c,yuk(c,a,w)+.07,a)}}
 let g=new R3.BufferGeometry();g.setAttribute('position',new R3.Float32BufferAttribute(p,3));izgara=new R3.LineSegments(g,new R3.LineBasicMaterial({color:w==3||w==2?'#06324a':'#ffffff',transparent:true,opacity:.38}));izgara.visible=kodAcik;grup.add(izgara)}
-const gorevMetin=()=>{let v=veri[kur];if(!v)return '';return gorev.asama==0?'<b>'+gorev.sayi+' / 5</b> '+v.esya+' topla':gorev.asama==1?fenerR.map((f,i)=>'<i class="nokta'+(fenerler[i]?.yan?' yan':'')+(i==gorev.sayi?' simdi':'')+'" style="--r:'+f[1]+'"></i>').join('')+' Işıkları sırayla yak':gorev.asama==2?(kodAcik?'Üsse giden yolu kodla':'<b>Kodla</b> düğmesine bas, üsse git'):'★ Görevler tamam, serbest gez'};
+const gorevMetin=()=>{let v=veri[kur];if(!v||transitioning)return '';return gorev.asama==0?'<b>'+gorev.sayi+' / 5</b> '+v.esya+' topla':gorev.asama==1?fenerR.map((f,i)=>'<i class="nokta'+(fenerler[i]?.yan?' yan':'')+(i==gorev.sayi?' simdi':'')+'" style="--r:'+f[1]+'"></i>').join('')+' Işıkları sırayla yak':gorev.asama==2?(kodAcik?'Üsse giden yolu kodla':'<b>Kodla</b> düğmesine bas, üsse git'):'★ Görevler tamam, serbest gez'};
 function gorevYaz(){let e=$('gorevK');if(e)e.innerHTML=gorevMetin();$('kodDug')?.classList.toggle('parla',gorev.asama==2&&!kodAcik)}
 function asamaBit(){P.kesif=P.kesif||{};let n=++gorev.asama;gorev.sayi=0;P.kesif[kur]=max(P.kesif[kur]||0,n);save();s.kutla=1.6;patlat(s.x,s.z,60);beep(4);
 if(n==1){fenerler.forEach(f=>f.o.visible=true);speak('Harika! Şimdi ışıkları sırayla yak. Yeşil, sarı, mavi.')}
@@ -245,7 +245,7 @@ function hizOlc(dt){if(document.hidden||dt>=.089&&T<4)return;yavas=mix(yavas,dt,
 function engelBul(x,z,ek=.95){if(s.yuk>2.3){for(let e of engeller)if(e.h>20&&Math.hypot(e.x-x,e.z-z)<e.r+ek)return e;return null}for(let e of engeller)if(Math.hypot(e.x-x,e.z-z)<e.r+ek)return e;return null}
 const yaz=t=>{let e=$('promptK');if(e)e.textContent=t};
 function komut(a,oto=false){ // düğme, klavye, el ve kod aynı yerden geçer
-if(kodAcik&&!oto){held=-1;kodEkle(a);return true}if(s.adim||kosuyor>=0&&!oto)return false;
+if(kur<0)return false;if(kodAcik&&!oto){held=-1;kodEkle(a);return true}if(s.adim||kosuyor>=0&&!oto)return false;
 if(istek>=0)return false;s.hedef=null;s.surukle=false;s.bos=0;serbestKam=false;s.d=round(s.d);
 if(a>1){s.adim={t:T,sr:oto?.55:.5,x0:s.x,z0:s.z,x1:s.x,z1:s.z,d0:s.d,d1:s.d+(a==2?-1:1),a};bitti(a);return true}
 let [fx,fz]=yon(s.d),k=a?-1:1,x=s.x+fx*HK*k,z=s.z+fz*HK*k;if(kodAcik){x=round(x/HK)*HK;z=round(z/HK)*HK}
