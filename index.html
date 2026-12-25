@@ -286,7 +286,7 @@ header.ucb-sahne{position:relative;isolation:isolate;overflow:hidden}
 .nehir-soz.gor{opacity:.95;transform:none}
 @media(prefers-reduced-motion:reduce){.nehir-soz{transition:none}}
 </style>
-<meta name="surum" content="54">
+<meta name="surum" content="55">
 <script>(function(){try{var q=(location.search.match(/[?&]tema=([a-z]+)/)||[])[1],t=q||localStorage.getItem("bi_tema");var h=document.documentElement;if(/^(sinematik|pastel|dogal|sade|robotik|okyanus|gunbatimi|kraft|defter|uzay|orman|lavanta|sakura|limon|neon|gecealtin)$/.test(t)){h.classList.add("tema-m","tema-"+t);if(/^(robotik|uzay|neon|gecealtin)$/.test(t)&&!h.classList.contains("dark-mode")){h.classList.add("dark-mode");h.dataset.temaDark="1"}}var st=(location.search.match(/[?&]stil=([a-z]+)/)||[])[1]||localStorage.getItem("bi_stil");if(/^(keskin|cam|kabarcik)$/.test(st))h.classList.add("stil-"+st);}catch(e){}})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,500&family=Space+Grotesk:wght@600;700&display=swap" media="print" onload="this.media='all'"><style>.ft-dizin{font-size:.78em;opacity:.8;margin:8px auto 4px;max-width:900px;line-height:1.9}.ft-dizin a{color:inherit;text-decoration:underline;text-underline-offset:2px}</style>
 <style id="bo-v19-dar">@media(max-width:600px){html.sade-doklu main{padding-left:78px!important}.sade-dok{left:4px}.sade-dok.etiketli .dk{width:52px}html.sade-doklu footer{padding-left:80px!important;padding-bottom:96px!important}}</style>
@@ -3315,25 +3315,28 @@ try{
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function turet(s,tuz,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(tuz),iterations:iter},k,256))}
 const acikMi=()=>{try{return sessionStorage.getItem('bo_sadeceben')==='1'}catch(e){return false}};
-const kilit=()=>{try{return Number(localStorage.getItem('bo_sbs_kilit')||0)}catch(e){return 0}};
-async function ayar(){try{if(typeof db==='undefined'||!db)return null;const d=await db.collection('site_ayarlari').doc('sadece_ben').get();return d.exists?d.data():null}catch(e){return null}}
+try{localStorage.removeItem('bo_sbs_kilit');localStorage.removeItem('bo_sbs_yanlis')}catch(e){} /* v55 (Barış, 25 Ara): deneme sınırı yok; eski bekletme kaydı da silinir */
+async function ayar(){try{if(typeof db==='undefined'||!db)return null;const d=await db.collection('site_ayarlari').doc('sadece_ben').get({source:'server'});return d.exists?d.data():null}catch(e){return null}}
 const _osm=openShareModal;
 try{const U=new URL(location.href);if(U.searchParams.get('paylas')==='1'){U.searchParams.delete('paylas');history.replaceState(history.state,'',U.pathname+(U.searchParams.toString()?'?'+U.searchParams:'')+U.hash);const ac=(n=0)=>{if(typeof db!=='undefined'&&db){setTimeout(()=>openShareModal(),400)}else if(n<60)setTimeout(()=>ac(n+1),250);else openShareModal()};if(document.readyState==='complete')ac();else addEventListener('load',()=>ac())}}catch(e){} /* v44: panelden gelince Paylaş penceresi kendiliğinden açılır */
 openShareModal=function(){const r=_osm.apply(this,arguments);ekle();return r};
 async function ekle(){const kutu=document.querySelector('#copy-site-link');if(!kutu)return;
  if(acikMi()){kutu.insertAdjacentHTML('afterend','<div id="sbs-blok" style="margin:16px auto 0;max-width:260px;text-align:center"><button type="button" class="btn" id="sbs-kapat">🔒 Gizlileri bu ekranda kapat</button></div>');
   document.getElementById('sbs-kapat').onclick=()=>{try{sessionStorage.setItem('bo_sadeceben','0')}catch(e){}location.reload()};return}
- const A=await ayar();if(!A||!A.kutu||!(Number(A.kutuBitis||0)>Date.now())||!A.sifre||!A.sifre.ozet)return;
+ const gecerli=A=>!!(A&&A.kutu&&Number(A.kutuBitis||0)>Date.now()&&A.sifre&&A.sifre.ozet);if(!gecerli(await ayar()))return;
  if(!document.querySelector('#copy-site-link')||document.getElementById('sbs-blok'))return;
  document.querySelector('#copy-site-link').insertAdjacentHTML('afterend',`<form id="sbs-blok" autocomplete="off" style="margin:16px auto 0;max-width:260px;display:flex;gap:8px;align-items:center;justify-content:center"><input id="sbs-g" type="password" inputmode="numeric" maxlength="12" placeholder="Şifre" aria-label="Şifre" style="flex:1;min-width:0;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:1.05rem;text-align:center"><button class="btn primary" type="submit">Aç</button></form><p id="sbs-m" class="small" style="text-align:center;min-height:1.2em;margin:6px 0 0"></p>`);
  const m=document.getElementById('sbs-m');
  document.getElementById('sbs-blok').onsubmit=async e=>{e.preventDefault();const g=document.getElementById('sbs-g').value.trim();if(!g)return;
-  if(kilit()>Date.now()){m.textContent='Çok fazla deneme. Biraz sonra tekrar dene.';return}
-  m.textContent='Kontrol ediliyor…';
+  const dg=e.target.querySelector('button');if(dg.disabled)return;dg.disabled=true;
+  try{m.textContent='Kontrol ediliyor…';
+  const A=await ayar(); /* v55: şifre her açılışta değişir; her denemede en yenisi okunur, eskisi kabul edilmez */
+  if(!A){m.textContent='Bağlantı kurulamadı, tekrar dene.';return}
+  if(!gecerli(A)){m.textContent='Kutu kapanmış. Panelden yeniden aç.';return}
   const oz=await turet(g,A.sifre.tuz,Number(A.sifre.iter)||150000);
-  if(oz===A.sifre.ozet){try{localStorage.removeItem('bo_sbs_yanlis')}catch(e){}if(typeof window.BO_sbAc==='function'){window.BO_sbAc();m.textContent='✅ Açıldı. Gizliler bu ekranda 🔒 ile görünüyor.';setTimeout(()=>{try{closeModal()}catch(e){}},900)}else m.textContent='Açılamadı, sayfayı yenileyip tekrar dene.'}
-  else{let n=0;try{n=Number(localStorage.getItem('bo_sbs_yanlis')||0)+1;localStorage.setItem('bo_sbs_yanlis',String(n));if(n>=5){localStorage.setItem('bo_sbs_kilit',String(Date.now()+10*60e3));localStorage.setItem('bo_sbs_yanlis','0')}}catch(e){}
-   m.textContent='Şifre yanlış.';document.getElementById('sbs-g').value=''}}}
+  if(oz===A.sifre.ozet){if(typeof window.BO_sbAc==='function'){window.BO_sbAc();m.textContent='✅ Açıldı. Gizliler bu ekranda 🔒 ile görünüyor.';setTimeout(()=>{try{closeModal()}catch(e){}},900)}else m.textContent='Açılamadı, sayfayı yenileyip tekrar dene.'}
+  else{m.textContent='Şifre yanlış. Paneldeki en son şifreyi yaz.';document.getElementById('sbs-g').value=''}
+  }catch(x){m.textContent='Olmadı, tekrar dene.'}finally{dg.disabled=false}}}
 }catch(e){console.warn('Şifreyle aç (site) kurulamadı',e)}
 })();
 </script>
