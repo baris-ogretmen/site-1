@@ -86,7 +86,7 @@ function Y(x,y,m,b=44,r='ak',o={}){
  const g=el('g',{},taban());g._t={x:0,y:0,s:1,d:0};
  const t=el('text',{x,y:y+b*.35,'font-size':b,fill:RENK[T.yuzey][r],'text-anchor':o.hiza==='sol'?'start':o.hiza==='sag'?'end':'middle',class:o.temel?'yazi temel':'yazi'},g);
  m=String(m).replace(/\{ad\}/g,T.ad||'');if(/[_^]\{/.test(m)){/* alt/üst simge: H_{2}O, 10^{5} */let kay=0;for(const q of m.split(/([_^]\{[^}]*\})/)){if(!q)continue;const u=/^[_^]\{/.test(q),e=u?(q[0]==='^'?-b*.36:b*.2):0,s=el('tspan',{dy:n1(e-kay)},t);if(u)s.setAttribute('font-size','62%');s.textContent=u?q.slice(2,-1):q;kay=e}}else t.textContent=m;
- const en=o.en||960/T.olcek;let B;const olc=()=>{try{B=t.getBBox();if(B.width>en){t.setAttribute('font-size',b*en/B.width);B=t.getBBox()}}catch(e){}};olc();
+ const en=o.en||960/T.olcek;let B;const olc=()=>{try{B=t.getBBox();if(B.width>en+.5){t.setAttribute('font-size',(+t.getAttribute('font-size'))*en/B.width);B=t.getBBox()}}catch(e){}};olc();
  if(T.hizli)return g;
  g.style.opacity=0;
  ekle(async()=>{ if(!g.isConnected)return;olc();if(!B||!B.width){g.style.opacity='';return}
