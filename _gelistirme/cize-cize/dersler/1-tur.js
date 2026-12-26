@@ -20,7 +20,7 @@ D({id:'1-tur-grup1',g:1,d:'Türkçe',t:'Altı ses, ilk anahtarlar',kanca:'Altı 
  kapak(){['a','n','e','t','i','l'].forEach((h,i)=>hz(h,120+(i%3)*290,250+(i/3|0)*270,1.9,['mavi','pembe','yesil','turuncu','mor','kirmizi'][i]))},
  async anlat(){
   await tanit('a',()=>K.araba(X,Z,3),'araba','Araba. Arı. Armut. Hepsi aynı sesle başlıyor: a.','Kalemi izle! Önce yuvarlak, sonra dik çizgi aşağı iner.');
-  await tanit('n',()=>nar(X,Z,2.8),'nar','Nar. Nane. Nine. Dudaklarını dinle, hepsi aynı sesle başlıyor.','Yukarıdan aşağı in. Sonra bir köprü yap.');
+  await tanit('n',()=>nar(X,Z,2.8),'nar','Nar. Nane. Nine. İlk sesi dinle, hepsi aynı sesle başlıyor.','Yukarıdan aşağı in. Sonra bir köprü yap.');
   await tanit('e',()=>K.elma(X,Z,2.8),'elma','Elma. Ekmek. Ev. Hepsi aynı sesle başlıyor: e.','Ortadan sağa git, sonra yukarıdan dolan.');
   await tanit('t',()=>K.top(X,Z,2.8),'top','Top. Tavşan. Tarak. Başlarındaki sesi duydun mu?','Yukarıdan in, ucunu kıvır. Sonra kemerini tak.');
   await tanit('i',()=>ip(X,Z,2.2),'ip','İp. İnek. İncir. Hepsi aynı sesle başlıyor: i.','Kısa bir çizgi in. En son noktasını koy.');
@@ -50,10 +50,10 @@ D({id:'1-tur-grup2',g:1,d:'Türkçe',t:'Hece treni kalkıyor',kanca:'Yeni sesler
   await tanit('m',()=>mum(X,Z,2.7),'mum','Mum. Masa. Mavi. Dudakların kapandı, değil mi?','Aşağı in. Bir köprü, bir köprü daha!');
   C(dogru(40,512,960,512),'gri');loko(860,440);Ys(500,60,'Tekerlek treni',50,'gri');let L;paralel(()=>{L=[vagon('lek',200,190,'turuncu'),vagon('te',460,190),vagon('ker',720,190,'yesil')]});const sira=[1,2,0];let n=0;
   await dokun({gorev:'Heceleri sırayla trene bağla: te, ker, lek!',ogeler:L,adlar:['lek','te','ker'],uygun:i=>i===sira[n],ipucu:'Tekerlek derken önce hangi heceyi söylüyorsun?',olay:async(i,g)=>{const yer=[190,375,560][n];n++;hareket(g,{x:yer,y:440},600);await soyle(['te','ker','lek'][n-1]+'.')}});await soyle('Tekerlek! Üç hece birleşti, tren kalktı.');temizle();
-  mum(500,220,3);await sor({s:'Bu resmin adını bul!',sik:['mum','kum','muz'],ipucu:'İlk ses de son ses de aynı.',acik:'Mum! Başı da sonu da aynı ses.'});temizle();
-  const Q=['Anne','kek','al.'];await kaydir({gorev:'Kelimeleri aç, ilk cümleni oku!',min:0,max:3,bas:0,ciz:v=>{Q.forEach((m,i)=>{const x=[190,490,760][i];i<v?Ys(x,260,m,120,'mavi',{temel:1}):C(dogru(x-90,320,x+90,320),'gri')})},etiket:v=>v+' kelime',hedef:v=>v===3,tamam:'Anne, kek al. İlk cümleni okudun!'});temizle();
-  Ys(500,250,'Anne kek al.',130,'mavi',{temel:1});await sor({s:'Anne ne alacak?',sik:['kek','kalem','et'],ipucu:'Ortadaki kelimeyi oku.',acik:'Evet, kek! Okudun ve anladın.'})},
- ozet:['o  k  u  r  ı  m','te-ker-lek: üç hece','Anne kek al. (ilk cümle)'],son:'Yeni seslerle hece, kelime ve ilk cümleyi kurdun.',
+  mum(500,220,3);await sor({s:'Bu resmin adını bul!',sik:['mum','kum','mor'],ipucu:'İlk ses de son ses de aynı.',acik:'Mum! Başı da sonu da aynı ses.'});temizle();
+  const Q=['Anne,','kek','al.'];await kaydir({gorev:'Kelimeleri aç, ilk cümleni oku!',min:0,max:3,bas:0,ciz:v=>{Q.forEach((m,i)=>{const x=[190,490,760][i];i<v?Ys(x,260,m,120,'mavi',{temel:1}):C(dogru(x-90,320,x+90,320),'gri')})},etiket:v=>v+' kelime',hedef:v=>v===3,tamam:'Anne, kek al. İlk cümleni okudun!'});temizle();
+  Ys(500,250,'Anne, kek al.',130,'mavi',{temel:1});await sor({s:'Anne ne alacak?',sik:['kek','kalem','et'],ipucu:'Ortadaki kelimeyi oku.',acik:'Evet, kek! Okudun ve anladın.'})},
+ ozet:['o  k  u  r  ı  m','te-ker-lek: üç hece','Anne, kek al. (ilk cümle)'],son:'Yeni seslerle hece, kelime ve ilk cümleyi kurdun.',
  merak:[['ı ile i neden ayrı?',async()=>{Ys(280,240,'ılık',150,'mavi',{temel:1});await soyle('Ilık. Noktasız.');Ys(720,240,'ilik',150,'pembe',{temel:1});await soyle('İlik. Noktalı. Düğmenin geçtiği delik.');Ys(500,460,'nokta kelimeyi değiştirir',50,'turuncu');await soyle('Küçücük nokta, kelimeyi bambaşka yapar. O yüzden noktayı unutma.')}]]});
 
 const uzum=(x,y,s=1)=>grup(()=>{[[-22,-14],[0,-14],[22,-14],[-11,5],[11,5],[0,24]].forEach(([a,b])=>C(daire(a,b,12),'mor','mor',{k:4}));C(egri([[0,-26],[2,-40],[12,-50]]),'kahve')},{x,y,s});
@@ -76,7 +76,7 @@ D({id:'1-tur-grup3',g:1,d:'Türkçe',t:'Bir harf değişince',kanca:'Bir kelimen
   saat(500,210,3.4);Ys(500,480,'_aat',150,'mavi',{temel:1});await sor({s:'Boş yere hangi harf gelecek?',sik:['s','z','d'],ipucu:'Süt ve simit kelimeleri gibi başlıyor.',acik:'Doğru! Saat.'});temizle();
   C(egri([[80,330],[250,310],[420,332],[600,310],[780,332],[930,312]]),'mavi',null,{k:10});K.ordek(500,240,2.3);const q=cumT(['Ördek','suda','yüzdü.'],490,96);await soyle('Resme bak, sonra cümleyi oku.');
   await bul(q,0,'Kim yüzdü? Kelimesine dokun!','Resimde suda kim var?',async(_,g)=>{altCiz(g,'turuncu');await soyle('Ördek! Ördek suda yüzdü.')});temizle();
-  uzum(500,230,3.4);await sor({s:'Hangisi üzüm ile aynı sesle başlar?',sik:[{ciz:()=>grup(()=>{C(egri([[-50,30],[-44,-4],[-10,-26],[46,-26],[56,30]])+'L-50 30','mavi','mavi');C(egri([[-24,-24],[-10,-50],[30,-48],[38,-26]]),'ak')}),ad:'ütü'},{ciz:()=>K.kus(0,0,1.1),ad:'kuş'},{ciz:()=>K.elma(0,0,1.1),ad:'elma'}],ipucu:'Annenin kırışık gömleği düzelttiği şey!',acik:'Ütü! Ütü ve üzüm aynı sesle başlar.'})},
+  uzum(500,230,3.4);await sor({s:'Hangisi üzüm ile aynı sesle başlar?',sik:[{ciz:()=>grup(()=>{C(egri([[-50,30],[-44,-4],[-10,-26],[46,-26],[56,30]])+'L-50 30','mavi','mavi');C(egri([[-24,-24],[-10,-50],[30,-48],[38,-26]]),'ak')}),ad:'ütü'},{ciz:()=>K.kedi(0,0,1.1),ad:'kedi'},{ciz:()=>K.elma(0,0,1.1),ad:'elma'}],ipucu:'Kırışık gömleği düzelten sıcak şey!',acik:'Ütü! Ütü ve üzüm aynı sesle başlar.'})},
  ozet:['ü  s  ö  y  d  z','dal, sal, nal','Bir harf kelimeyi değiştirir'],son:'Bir harf değişince kelime de anlamı da değişir.',
  merak:[['Başka hangi kelimeler çıkar?',async()=>{['yaz','kaz','saz','az'].forEach((m,i)=>Ys(250+(i%2)*500,180+(i/2|0)*220,m,130,['mavi','pembe','yesil','turuncu'][i],{temel:1}));await soyle('Yaz. Kaz. Saz. Bir harf çıkınca az! Sen de at kelimesinin başına harf eklemeyi dene.')}]]});
 
@@ -95,7 +95,7 @@ D({id:'1-tur-grup4',g:1,d:'Türkçe',t:'Kuyruklu harfler',kanca:'Bazı harflerin
   await kaydir({gorev:'Kuyruğu yukarı kaydır, harfe tak. Bak ne olacak!',min:0,max:5,bas:0,ciz:v=>{(v<5?cam:cam2)();Ys(500,430,v<5?'cam':'çam',190,'mavi',{temel:1});if(v<5)C(egri([[0,0],[12,6],[8,20],[-8,24]].map(([a,b])=>[372-a+v*4,570+b-v*8])),'turuncu',null,{k:12})},etiket:v=>v<5?'cam':'çam',hedef:v=>v===5,tamam:'Cam, çam oldu! Kuyruk sesi de kelimeyi de değiştirdi.'});temizle();
   const D_='bddbdb'.split('');let L;paralel(()=>{L=D_.map((h,i)=>hz(h,180+(i%3)*270,260+(i/3|0)*240,1.9,'ak',14))});
   await dokun({gorev:'Bütün b harflerine dokun. Balığın b harfi!',ogeler:L,adlar:D_,kac:3,uygun:i=>D_[i]==='b',ipucu:'Önce uzun çizgi, sonra sağda göbek olanı ara.',olay:async(i,g)=>{zipla(g);C(daire(180+(i%3)*270+58,260+(i/3|0)*240-92,132),'turuncu');await soyle('Buldun!')}});await soyle('Bunun göbeği sağda. Öbürünün göbeği solda.');temizle();
-  K.gunes(500,220,3);await sor({s:'Doğru yazılmış olan hangisi?',sik:['güneş','günes','ğüneş'],ipucu:'Şeker gibi kuyruklu bir harfle bitiyor.',acik:'Güneş! Kuyruğunu unutmadın.'});temizle();
+  K.gunes(500,220,3);await sor({s:'Doğru yazılmış olan hangisi?',sik:['güneş','günes','çüneş'],ipucu:'Şeker gibi kuyruklu bir harfle bitiyor.',acik:'Güneş! Kuyruğunu unutmadın.'});temizle();
   semsiye(500,230,3.2);await sor({s:'Bu resim hangi harfle başlar?',sik:['ş','s','ç'],ipucu:'Sus der gibi söyle: şemsiye.',acik:'Doğru! Şemsiye, şeker, şapka.'})},
  ozet:['ç  b  g  c  ş','c – ç,  s – ş: kuyruğa dikkat','b: göbek sağda, d: solda'],son:'Kuyruğu ve göbeğin yönünü unutma. Kelimeyi onlar değiştirir.',
  merak:[['b ile d’yi nasıl karıştırmam?',async()=>{C(dogru(250,360,750,360),'kahve',null,{k:14});hz('b',250,350,2,'mavi',16);hz('d',640,350,2,'pembe',16);C(dogru(362,300,640,300),'gri',null,{k:5});K.cocuk(500,250,.9);await soyle('Yan yana koyunca bir yatak gibi durur. Başı uzun çizgi, sonu uzun çizgi. Yatak kelimesini değil, bu resmi aklında tut!')}]]});

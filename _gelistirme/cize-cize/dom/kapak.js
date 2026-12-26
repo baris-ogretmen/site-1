@@ -1,0 +1,14 @@
+/* Kapak: tarayıcısız. node kapak.js <çıktı.png> */
+const fs=require('fs'),{JSDOM}=require('jsdom'),{Resvg}=require('@resvg/resvg-js');const S='/home/claude/site-1/_gelistirme/cize-cize/',oku=p=>fs.readFileSync(p,'utf8');
+const w=new JSDOM(oku(S+'iskelet.html').replace(/<script>[\s\S]*<\/script>/,''),{url:'https://x.test/',runScripts:'outside-only'}).window;w.matchMedia=()=>({matches:true});w.SVGElement.prototype.getBBox=()=>({width:0});
+w.eval([oku(S+'motor.js'),oku(S+'kalip.js'),`globalThis.DEFS=()=>{desenKur();return[...document.querySelectorAll('svg[aria-hidden] defs')].map(e=>e.innerHTML).join('')};globalThis.Z=y=>RENK[y].zemin;globalThis.P=y=>{const v=mini(()=>{
+ if(y==='boya'){K.gunes(70,265,.9);K.agac(300,330,1.5,{m:1});K.elma(290,300,.42);K.elma(330,275,.42);dizi('kus',2,95,400,140,.95);dizi('elma',2,85,500,140,.85);C(dogru(95,440,90,462)+dogru(235,440,228,462),'yesil');K.ev(330,490,.95)}
+ if(y==='tebesir'){Y(582,272,'3 × 4 = 12',48,'sari');for(let i=0;i<3;i++)for(let j=0;j<4;j++)C(daire(440+j*42,340+i*42,13),'pembe','pembe',{k:4});C(daire(690,390,64),'mavi','mavi');C(egri([[650,360],[680,350],[700,375],[675,400],[655,390]],true),'yesil','yesil');C(egri([[705,405],[735,395],[738,425],[712,435]],true),'yesil','yesil');K.gunes(775,262,.5);Y(560,535,'hello!',50,'yesil')}
+ if(y==='isik'){C(cokgen([[840,480],[1010,480],[1010,330]]),'mavi','mavi',{k:7});Y(920,512,'a',36,'sari');Y(1036,405,'b',36,'sari');Y(900,390,'c',36,'pembe');C(daire(1115,340,16),'turuncu','turuncu');for(const d of[0,60,120])grup(()=>C(oval(0,0,66,24),'yesil',null,{k:4}),{x:1115,y:340,d});Y(1105,480,'H_{2}O',54,'ak')}
+ },y,'0 0 1200 630');return v.innerHTML};`].join('\n'));
+const c={boya:'0,0 480,0 360,630 0,630',tebesir:'480,0 876,0 756,630 360,630',isik:'876,0 1200,0 1200,630 756,630'};let g='',cl='';
+for(const y in c){cl+=`<clipPath id="c-${y}"><polygon points="${c[y]}"/></clipPath>`;g+=`<g clip-path="url(#c-${y})"><rect width="1200" height="630" fill="${w.Z(y)}"/>${w.P(y)}</g>`}
+const t=(x,y,b,f,m,a='middle')=>`<text x="${x}" y="${y}" font-size="${b}" fill="${f}" text-anchor="${a}" font-family="Playpen,Playpen-pp-latin" font-weight="700">${m}</text>`;
+let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs>${w.DEFS()}${cl}</defs>${g}<rect width="1200" height="205" fill="#22345C"/>${t(600,112,108,'#FFE07A','Çize Çize')}${t(600,170,34,'#fff','Kendi kendine çizilen 953 ders · Anaokulu–8. sınıf')}<rect y="566" width="1200" height="64" fill="#22345C"/>${t(24,608,25,'#fff','Matematik · Türkçe · Fen · Sosyal · Din · İngilizce','start')}${t(1176,608,24,'#FFE07A','baris-ogretmen.github.io/site-1','end')}</svg>`;
+s=s.replace(/class="yazi"/g,'font-family="Playpen,Playpen-pp-math,Playpen-pp-latin" font-weight="700"');
+fs.writeFileSync(process.argv[2],new Resvg(s,{fitTo:{mode:'width',value:1200},font:{fontDirs:[__dirname+'/ttf'],loadSystemFonts:false}}).render().asPng());

@@ -57,6 +57,7 @@ Bu notu okuyan Claude: Barış Öğretmen'in eğitim sitesi ve yönetici paneli 
 
 - **2. Yazılı Provası (22 Aralık 2026):** `yazili-provasi.html`, kaynak `_gelistirme/yazili-provasi/` (icerik/*.json soru bankası, iskelet.json = MEB senaryo tablosu, cekirdek/ekran/roller.js, stil.css). HTML elle düzeltilmez: JSON ya da JS düzeltilir → `python3 arac/denetle.py` (yolları içinde) → `python3 kur.py`. Bağlantı: `?sinif=6`, `?d=7-fen&s=2`, `?sn=5-mat.3,5-fen.2`. 7. sınıf Türkçe kılavuzu yayımlanınca 7-tur.json `sen` alanı güncellenecek.
 
+- **Çize Çize 2 (26 Aralık 2026):** 953 ders, Maarif konularının tamamı (konular/*.json); tarayıcısız deneme `_gelistirme/cize-cize/dom/`.
 - **Çize Çize (22 Aralık 2026):** `oyunlar/cize-cize.html`, kaynak `_gelistirme/cize-cize/` (BENIOKU.md). HTML elle düzeltilmez; `python3 kur.py`.
 
 - **Uyanan Meydan (23 Aralık 2026):** `oyunlar/uyanan-meydan.html`, kaynak `_gelistirme/uyanan-meydan/` (BENIOKU.md). HTML elle düzeltilmez; `python3 kur.py`.

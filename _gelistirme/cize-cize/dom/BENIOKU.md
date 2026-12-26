@@ -1,0 +1,2 @@
+Tarayıcısız deneme (tarayıcı kurulmaz): bir klasöre kopyala, `npm i jsdom @resvg/resvg-js svg-path-bounds`; yollar /home/claude/site-1 ve /home/claude/arac varsayar.
+- dene.js: dersleri oynatır, taşma/çakışma/okunuş denetler, sahne levhası PNG · hepsi.sh: bütün dosyalar · sayfa.js: kurulu HTML'in menüsünü gezer · kapak.js: kapak · font.py/temel.py: ek yazı tipi parçaları (ABeeZee'ye ğ ş İ eklendi).
