@@ -85,7 +85,7 @@ let kno=0;
 function Y(x,y,m,b=44,r='ak',o={}){
  const g=el('g',{},taban());g._t={x:0,y:0,s:1,d:0};
  const t=el('text',{x,y:y+b*.35,'font-size':b,fill:RENK[T.yuzey][r],'text-anchor':o.hiza==='sol'?'start':o.hiza==='sag'?'end':'middle',class:o.temel?'yazi temel':'yazi'},g);
- t.textContent=String(m).replace(/\{ad\}/g,T.ad||'');
+ m=String(m).replace(/\{ad\}/g,T.ad||'');if(/[_^]\{/.test(m)){/* alt/üst simge: H_{2}O, 10^{5} */let kay=0;for(const q of m.split(/([_^]\{[^}]*\})/)){if(!q)continue;const u=/^[_^]\{/.test(q),e=u?(q[0]==='^'?-b*.36:b*.2):0,s=el('tspan',{dy:n1(e-kay)},t);if(u)s.setAttribute('font-size','62%');s.textContent=u?q.slice(2,-1):q;kay=e}}else t.textContent=m;
  const en=o.en||960/T.olcek;let B;const olc=()=>{try{B=t.getBBox();if(B.width>en){t.setAttribute('font-size',b*en/B.width);B=t.getBBox()}}catch(e){}};olc();
  if(T.hizli)return g;
  g.style.opacity=0;
@@ -115,23 +115,26 @@ function nota(f,t=0,s=.16,v=.07){if(!T.ses||!ac())return;const o=AC.createOscill
 const sDogru=()=>[523,659,784,1047].forEach((f,i)=>nota(f,i*.09,.25)),sTik=()=>nota(620,0,.07,.04),sYok=()=>{nota(300,0,.16,.05);nota(250,.13,.2,.05)};
 let gur,gurS=0;function cizSesi(){if(!T.ses||!AC||AC.state!=='running')return;const n=AC.currentTime;if(n<gurS)return;gurS=n+.09;if(!gur){gur=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate);const d=gur.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)}
  const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=gur;f.type='bandpass';f.frequency.value=T.yuzey==='tebesir'?3400:T.yuzey==='boya'?1700:5200;f.Q.value=.8;g.gain.value=T.yuzey==='isik'?.012:.03;b.connect(f).connect(g).connect(AC.destination);b.start(n,0,.11)}
-let trSes=null;const SS=window.speechSynthesis;
-const sesBul=()=>{try{const v=SS.getVoices().filter(v=>/^tr/i.test(v.lang));trSes=v.find(x=>/enhanced|premium|natural|online|google/i.test(x.name))||v[0]||null}catch(e){}};if(SS){sesBul();try{SS.addEventListener('voiceschanged',sesBul)}catch(e){}}
-function tekSoyle(m){return new Promise(r=>{let bit=false,z;const son=k=>{if(bit)return;bit=true;clearTimeout(z);if(T.sozBitir===son)T.sozBitir=null;r(k)};T.sozBitir=son;
+let trSes=null,erSes=null,enSes=null; /* erSes: Din Kültürü derslerinde yalnız erkek ses kullanılır */const SS=window.speechSynthesis;
+const sesBul=()=>{try{const h=SS.getVoices(),v=h.filter(v=>/^tr/i.test(v.lang));erSes=v.find(x=>/cem\b|tolga|ahmet|\bmale|erkek|emre|-ama-|-ama$|-tmc-|-tmc$/i.test(x.name+' '+x.voiceURI))||null;const n=h.filter(v=>/^en/i.test(v.lang));enSes=n.find(x=>/enhanced|premium|natural|online|google/i.test(x.name)&&/gb|us/i.test(x.lang))||n.find(x=>/gb|us/i.test(x.lang))||n[0]||null;trSes=v.find(x=>/enhanced|premium|natural|online|google/i.test(x.name))||v[0]||null}catch(e){}};if(SS){sesBul();try{SS.addEventListener('voiceschanged',sesBul)}catch(e){}}
+function tekSoyle(m,dil){const ses=dil==='en'?enSes:T.din?erSes:trSes;return new Promise(r=>{let bit=false,z;const son=k=>{if(bit)return;bit=true;clearTimeout(z);if(T.sozBitir===son)T.sozBitir=null;r(k)};T.sozBitir=son;
  const okuma=m.length*66+700;
- if(!T.ses||!SS||(!trSes&&SS.getVoices().length)){z=setTimeout(()=>son('ok'),okuma);return}
- try{SS.cancel();const u=T._u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';if(trSes)u.voice=trSes;u.rate=T.g<2?.88:.97;const t0=performance.now();u.onend=()=>{const e=performance.now()-t0;e<m.length*18?z=setTimeout(()=>son('ok'),okuma):son('ok')};u.onerror=()=>{if(!bit){clearTimeout(z);z=setTimeout(()=>son('ok'),okuma)}};SS.speak(u);z=setTimeout(()=>son('ok'),m.length*120+3500)}catch(e){z=setTimeout(()=>son('ok'),okuma)}})}
+ if(!T.ses||!SS||(T.din&&!erSes)||(!ses&&dil!=='en'&&SS.getVoices().length)){z=setTimeout(()=>son('ok'),okuma);return}
+ try{SS.cancel();const u=T._u=new SpeechSynthesisUtterance(m);u.lang=dil==='en'?'en-GB':'tr-TR';if(ses)u.voice=ses;u.rate=dil==='en'?.82:T.g<2?.88:.97;const t0=performance.now();u.onend=()=>{const e=performance.now()-t0;e<m.length*18?z=setTimeout(()=>son('ok'),okuma):son('ok')};u.onerror=()=>{if(!bit){clearTimeout(z);z=setTimeout(()=>son('ok'),okuma)}};SS.speak(u);z=setTimeout(()=>son('ok'),m.length*120+3500)}catch(e){z=setTimeout(()=>son('ok'),okuma)}})}
 const sus=()=>{try{SS&&SS.cancel()}catch(e){}};
-async function oku(m){const no=T.no;for(;;){while(T.dur){if(no!==T.no)throw IPTAL;await kare()}if(no!==T.no)throw IPTAL;const r=await tekSoyle(m);if(no!==T.no)throw IPTAL;if(r!=='dur')return}}
+/* {en:apple} parçaları İngilizce sesle okunur */
+async function oku(m){for(const q of m.split(/(\{en:[^}]*\})/)){if(!q.trim()||/^[\s.,;:!?…]+$/.test(q))continue;const e=/^\{en:/.test(q);await okuTek(e?q.slice(4,-1):q,e?'en':'tr');if(T.atla)return}}
+async function okuTek(m,dil){const no=T.no;for(;;){while(T.dur){if(no!==T.no)throw IPTAL;await kare()}if(no!==T.no)throw IPTAL;const r=await tekSoyle(m,dil);if(no!==T.no)throw IPTAL;if(r!=='dur')return}}
 /* [görünen|okunan] yazımı: altyazıda "½", seste "bir bölü iki" */
-const gorunen=m=>m.replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$1').replace(/,? ?\{ad\}/g,a=>T.ad?a.replace('{ad}',T.ad):''),okunan=m=>m.replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$2').replace(/,? ?\{ad\}/g,a=>T.ad?a.replace('{ad}',T.ad):'');
+const US='⁰¹²³⁴⁵⁶⁷⁸⁹',AS='₀₁₂₃₄₅₆₇₈₉',simge=(q,u)=>[...q].map(c=>c==='-'||c==='−'?(u===US?'⁻':'₋'):c==='+'?(u===US?'⁺':'₊'):/\d/.test(c)?u[+c]:c).join('');
+const gorunen=m=>m.replace(/\{en:([^}]*)\}/g,'$1').replace(/\^\{([^}]*)\}/g,(_,q)=>simge(q,US)).replace(/_\{([^}]*)\}/g,(_,q)=>simge(q,AS)).replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$1').replace(/,? ?\{ad\}/g,a=>T.ad?a.replace('{ad}',T.ad):''),okunan=m=>m.replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$2').replace(/,? ?\{ad\}/g,a=>T.ad?a.replace('{ad}',T.ad):'');
 async function soyle(m){const a=$('#altyazi');a.textContent=gorunen(m);a.classList.remove('yeni');void a.offsetWidth;a.classList.add('yeni');
  T.atla=false;await Promise.all([oku(okunan(m)),bekle()]);await akis(T.atla?0:180,()=>{});T.atla=false}
 /* ---- etkileşim ---- */
 const panel=()=>$('#panel');
 function kapan(){const p=panel();p.textContent='';p.className='';T.svg.onpointerdown=T.svg.onpointermove=T.svg.onpointerup=T.svg.onpointercancel=null;T.svg.classList.remove('tut')}
 const dug=(m,s,f)=>{const b=document.createElement('button');b.type='button';b.className=s;if(m instanceof Node)b.append(m);else b.textContent=m;b.onclick=f;return b};
-function bekleSec(kur){const no=T.no;return new Promise((r,x)=>{T.kir=()=>x(IPTAL);let bitti=false;const bit=v=>{if(bitti||no!==T.no)return;bitti=true;T.kir=T.gec=null;kapan();r(v)};const z=performance.now();T.gec=()=>{if(performance.now()-z>600)bit(null)};kur(bit)})}
+function bekleSec(kur){const no=T.no;return new Promise((r,x)=>{T.kir=()=>x(IPTAL);T.atla=false;let bitti=false;const bit=v=>{if(bitti||no!==T.no)return;bitti=true;T.kir=T.gec=null;kapan();r(v)};const z=performance.now();T.gec=()=>{if(performance.now()-z>600)bit(null)};kur(bit)})}
 const svgNokta=e=>{const p=T.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(T.svg.getScreenCTM().inverse())};
 const gorevYaz=m=>{const d=document.createElement('p');d.className='gorev';d.textContent=gorunen(m);panel().append(d);$('#altyazi').textContent='';sus();const no=T.no;oku(okunan(m)).catch(()=>{});return d};
 /* kaydırıcı: tahtadaki çizimi parmakla sürüklemek de aynı işi yapar */
