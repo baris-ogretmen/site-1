@@ -1,5 +1,5 @@
 // node test/tam.js : tek dosyayı jsdom + napi canvas ile baştan sona oynar (ARAC: npm klasörü)
-const A=process.env.ARAC||'/home/claude/arac/node_modules/';const{JSDOM,VirtualConsole}=require(A+'jsdom');const nc=require(A+'@napi-rs/canvas');const fs=require('fs'),path=require('path');
+const A=process.env.ARAC?process.env.ARAC.replace(/\/*$/,"/"):'/home/claude/arac/node_modules/';const{JSDOM,VirtualConsole}=require(A+'jsdom');const nc=require(A+'@napi-rs/canvas');const fs=require('fs'),path=require('path');
 const CIK=process.env.CIK||'/tmp/manset';fs.mkdirSync(CIK,{recursive:true});
 for(const[p,n]of[['@fontsource/anton/files/anton-latin-400-normal.woff2','Anton'],['@fontsource/anton/files/anton-latin-ext-400-normal.woff2','Anton'],...[700,900].flatMap(w=>['latin','latin-ext'].map(s=>[`@fontsource/nunito/files/nunito-${s}-${w}-normal.woff2`,'Nunito']))])try{nc.GlobalFonts.registerFromPath(A+p,n)}catch(e){}
 const html=fs.readFileSync(path.join(__dirname,'../../../oyunlar/manset.html'),'utf8');

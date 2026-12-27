@@ -3,11 +3,15 @@
 Barış Öğretmen'in "Robotik ve YZ bülteni" haberlerini oynanır görevlere çeviren tek dosya oyun: `oyunlar/manset.html`.
 Akış: haber oku → 3 turluk görev → doğru manşeti seç → gazeteyi bas (PNG / yazdır). Ayrıca sorusuz Serbest Atölye.
 
-## Yeni bülten eklemek (oyun koduna dokunmadan)
-1. `bultenler/YYYY-AA-GG.json` dosyası ekle; en kolayı son bülteni kopyalamak. En yeni tarih oyunda en üstte çıkar.
-2. Her haberi önce asıl kaynağında oku. `yayin` alanına haberin gerçek tarihini yaz (bültenin tarihini değil).
-3. `python3 kur.py` çalıştır: eksik alanı, iki doğru manşeti, tekrar eden `id`'yi kendisi yakalar.
-4. `node test/tam.js` ile bütün turlar oynanır (ARAC=jsdom ve @napi-rs/canvas olan node_modules/).
+**Haftalık yapılışın tamamı tek yerde:** `claude-ortak/haftalik/MANSET.md` (haber bulma, yazma, kontrol, yayın, kayıt). Önce onu oku.
+
+## Dosyalar
+- `bultenler/YYYY-AA-GG.json`: sayılar (tek veri kaynağı).
+- `kur.py`: `oyunlar/manset.html`, `yapay-zeka-manseti.html` ve `veri/manset.json` dosyalarını üretir. Üretilenler elle düzeltilmez.
+- `sayfa.py, sayfa.css, sayfa.js`: Yapay Zekâ Manşeti bölümü. `#2026-12-27` bir sayıyı, `#haber-id` bir haberi açar.
+- `konu.js`: konu resimleri; yeni çizimden sonra `node test/resim.js` → `gorseller/manset/`.
+- `yayin.py`: site kartını haftalık yeniler. `test/kapak.js`, `test/sayfakapak.js`: kapaklar.
+- Oyun `?haber=ID` ile tek haberi, `?sayi=YYYY-AA-GG` ile bir sayıyı açar.
 
 Haber alanları: `id, motor, veri, tur (1–3), baslik, kolay (1–4. sınıf metni), tam (5–8), kaynak, adres, yayin, bilgi (aklında kalsın), mansetler (3 tane: biri ok, ikisi nedenli)`.
 
@@ -20,6 +24,7 @@ Haber alanları: `id, motor, veri, tur (1–3), baslik, kolay (1–4. sınıf me
 | örüntü, kural, sınıflama | `radar` | `{}` |
 | arama, kaynak güveni | `kaynak` | `{}` |
 | görsel üretme, istem yazma | `istem` | `{}` |
+| oyuna uymayan haber | `oku` | `{}`, `"tur":0` |
 
 Yeni pano ve kaynak soruları `icerik/havuz.json` içindedir (`d`: 0=1–2, 1=3–4, 2=5–6, 3=7–8. sınıf).
 qrcode ve ZGIRIS dosyaları `../uyanan-meydan/dis/` klasöründen gömülür.
