@@ -1,0 +1,10 @@
+from sunk import ac
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':1280,'height':720});g.route('**/fonts.g*',lambda r:r.abort());g.goto(ac()+'?cocuk=0');g.wait_for_selector('#yukle',state='detached')
+    g.evaluate("""()=>{requestAnimationFrame=()=>0;document.body.innerHTML='<canvas id="k" width="1280" height="720" style="position:fixed;inset:0;width:1280px;height:720px"></canvas><div style="position:fixed;left:0;right:0;bottom:0;height:176px;background:#fff8ea;border-top:8px solid #e8731c;padding:16px 40px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:74px;font-weight:900;line-height:1">Leylek Postası</div><div style="font-size:26px;margin-top:8px">Hayvanını seç, yolunu kodla, mektubu ulaştır!</div></div><div style="text-align:right;font-size:24px;line-height:1.35">Robotik ve Kodlama<br>Anaokulu – 8. sınıf<br><span style="color:#b04a00">baris-ogretmen.github.io/site-1</span></div></div>';
+     const g=document.getElementById('k').getContext('2d'),W=1280,H=560;const S=[['kir',0,440,'leylek'],['orman',400,900,'aslan'],['deniz',840,1290,'caretta']];
+     S.forEach(([bg,a,b,h],i)=>{kayit.hayvan=h;kayit.vakit=0;g.save();g.beginPath();g.moveTo(i?a+40:0,0);g.lineTo(i<2?b+0:W,0);g.lineTo(i<2?b-40:W,H);g.lineTo(i?a:0,H);g.closePath();g.clip();const L=duzen(620,H);g.save();g.translate(a-60,0);zemin(g,620,H,{kir:250,orman:560,deniz:200}[bg],L);isik(g,620,H,4000);g.restore();L.u={leylek:395,aslan:392,caretta:430}[h];const z=evre;evre=h==='leylek'?1:h==='aslan'?4:1;
+       if(h==='leylek'){L.yy=520;hayvanCiz(g,192,L,H,900,null,1,{kosar:true});}else if(h==='aslan'){L.yy=505;hayvanCiz(g,628,L,H,0,null,1,{});}else{L.yy=530;hayvanCiz(g,1068,L,H,900,null,1,{kosar:true});}g.restore();});
+     g.strokeStyle='#fff8ea';g.lineWidth=9;[[440,400],[880,840]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,-5);g.lineTo(y,H+5);g.stroke();});}""")
+    g.screenshot(path='Leylek_Postasi_Kapak.png');b.close()
