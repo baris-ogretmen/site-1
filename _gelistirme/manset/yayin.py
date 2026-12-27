@@ -8,4 +8,4 @@ i=m['tarih']+'-manset-sayi'
 if any(x.get('id')==i for x in l):print('bu sayı için istek zaten var:',i)
 else:
     l.append({'id':i,'tur':'guncelle','koleksiyon':'projeler','belge':'manset20261227','alanlar':{'altBaslik':'Yeni sayı: '+m['ad']+' · 7 görev oyunu · 1–8. sınıf','tarih':{'__zaman__':'simdi'}},'not':'Haftalık Yapay Zekâ Manşeti (Barış, 27 Ara 2026)'})
-    open(p,'w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=2 if '\n  ' in open(p,encoding='utf-8').read()[:400] else None)+'\n');print('eklendi:',i)
+    open(p,'w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,indent=1)+'');print('eklendi:',i)
