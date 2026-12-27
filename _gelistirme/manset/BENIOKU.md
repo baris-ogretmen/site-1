@@ -3,7 +3,7 @@
 Barış Öğretmen'in "Robotik ve YZ bülteni" haberlerini oynanır görevlere çeviren tek dosya oyun: `oyunlar/manset.html`.
 Akış: haber oku → 3 turluk görev → doğru manşeti seç → gazeteyi bas (PNG / yazdır). Ayrıca sorusuz Serbest Atölye.
 
-**Haftalık yapılışın tamamı tek yerde:** `claude-ortak/haftalik/MANSET.md` (haber bulma, yazma, kontrol, yayın, kayıt). Önce onu oku.
+**Haftalık yapılışın tamamı tek yerde:** Barış'ın Claude proje klasöründe `/mnt/project-files/haftalik-tarifler/MANSET.md` (haber bulma, yazma, kontrol, yayın, kayıt). Önce onu oku. Erişemiyorsan aşağıdaki alanlar ve `python3 kur.py` → `node test/tam.js` → bağımsız kaynak kontrolü → `python3 yayin.py` sırası yeter.
 
 ## Dosyalar
 - `bultenler/YYYY-AA-GG.json`: sayılar (tek veri kaynağı).

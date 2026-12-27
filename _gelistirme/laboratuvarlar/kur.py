@@ -1,5 +1,5 @@
 import sys
-zg=open('/home/claude/claude-ortak/projeler/zipzip-harfler/zg.html',encoding='utf-8').read()
+zg=open('zg.html',encoding='utf-8').read()
 kv='<script id="kvkk-soyad-koruma">'+open('/home/claude/aa/kvkk_soyad.js',encoding='utf-8').read()+'</script>' if '<script' not in open('/home/claude/aa/kvkk_soyad.js',encoding='utf-8').read()[:300] else open('/home/claude/aa/kvkk_soyad.js',encoding='utf-8').read()
 don=open('/home/claude/site-1/_gelistirme/arac/siteye_don_parca.html',encoding='utf-8').read()
 css=open('kabuk.css',encoding='utf-8').read();kj=open('kabuk.js',encoding='utf-8').read()
