@@ -1,0 +1,22 @@
+/* GAZETE: çocuğun bastığı haberler A4 sayfaya dizilir (1240×1754). Her haberin tarihi ve kaynağı yanında yazar. */
+const TARIH=s=>{const[y,a,g]=s.split('-').map(Number);return`${g} ${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][a-1]} ${y}`};
+const fotoBellek={};
+function fotoKoy(id,ciz){const c=document.createElement('canvas');c.width=480;c.height=300;const x=c.getContext('2d');try{x.save();ciz(x,480,300);x.restore()}catch(e){console.error(e);return}try{const u=c.toDataURL('image/jpeg',.72);const im=new Image();im.src=u;fotoBellek[id]=im;ls.koy(KA+'_foto_'+id,u)}catch(e){}}
+function fotoAl(id){if(fotoBellek[id])return fotoBellek[id];const u=ls.al(KA+'_foto_'+id);if(!u)return null;const im=new Image();im.src=u;fotoBellek[id]=im;return im}
+function fotoHazir(l){return Promise.all(l.map(h=>{const i=fotoAl(h.id);return!i||i.complete?0:new Promise(z=>{i.onload=i.onerror=z;setTimeout(z,1500)})}))}
+function fotoCiz(c,h,x,y,w,b){const i=fotoAl(h.id);c.save();kutu(c,x,y,w,b,4);c.clip();if(i&&i.width){const s=Math.max(w/i.width,b/i.height);c.drawImage(i,x+(w-i.width*s)/2,y+(b-i.height*s)/2,i.width*s,i.height*s)}else{c.fillStyle='#d8dde6';c.fillRect(x,y,w,b);tram(c,x,y,w,b,'rgba(20,33,61,.22)',16);manset(c,x+w/2,y+b*.96,b/235,{yuz:'mutlu'})}c.restore();c.strokeStyle=R.ink;c.lineWidth=4;c.strokeRect(x,y,w,b)}
+const SAYFA_HABER=5;
+function sayfaCiz(c,hb,no,top,kim,duz){const W=1240,H=1754,M=64;c.fillStyle='#fffdf7';c.fillRect(0,0,W,H);
+ c.fillStyle=R.mercan;c.fillRect(0,0,W,26);tram(c,0,26,W,40,'rgba(255,75,62,.55)',14,(x,y)=>1-y);
+ yaz(c,'MANŞET',W/2,146,150,{f:'Anton',k:400});c.fillStyle=R.ink;c.fillRect(M,232,W-2*M,6);c.fillRect(M,284,W-2*M,3);
+ yaz(c,'Yapay zekâ ve robotik gazetesi',M,261,25,{h:'left'});yaz(c,`Sayfa ${no} / ${top}`,W-M,261,25,{h:'right'});if(kim)yaz(c,`Hazırlayan: ${kim}`,W/2+60,261,25,{en:420});
+ let y=310;const a=hb[0];if(a){const ml=(()=>{c.save();c.font='400 74px Anton';const s=satirla(c,a.manset,W-2*M);c.restore();return s})();const p=ml.length>2?58:74;y=paragraf(c,a.manset,M,y,W-2*M,p,{f:'Anton',k:400,a:1.2});y+=14;const fw=620,fh=388;fotoCiz(c,a,M,y,fw,fh);const x=M+fw+34,w=W-M-x;let z=paragraf(c,duz?a.tam:a.kolay,x,y-6,w,duz?25:32,{a:1.33});if(duz?z<y+300:z<y+330){c.save();c.font='800 25px Nunito';c.restore();}kaynakYaz(c,a,M,y+fh+10,W-2*M);y+=fh+62}
+ const g=(W-2*M-40)/2,kal=hb.slice(1),sat=Math.ceil(kal.length/2),hh=(H-y-96)/2;c.fillStyle=R.ink;if(kal.length)c.fillRect(M,y,W-2*M,3);
+ kal.forEach((h,i)=>{const x=M+(i%2)*(g+40),yy=y+22+Math.floor(i/2)*hh;const fw=212,fh=134;let s=(()=>{c.save();c.font='400 36px Anton';const l=satirla(c,h.manset,g);c.restore();return l.length>2?31:36})();let z=paragraf(c,h.manset,x,yy,g,s,{f:'Anton',k:400,a:1.24})+8;fotoCiz(c,h,x,z,fw,fh);
+  const m=h.kolay,b=21.5;c.save();c.font=`700 ${b}px Nunito`;const k1=[];let kal_=m.split(/\s+/),sn=[];const ar=b*1.3,n1=Math.floor((fh+6)/ar);let cur='';const it=en=>{let t='';while(kal_.length){const d=t?t+' '+kal_[0]:kal_[0];if(c.measureText(d).width>en&&t)break;t=d;kal_.shift()}return t};for(let q=0;q<n1&&kal_.length;q++)k1.push(it(g-fw-20));c.fillStyle=R.ink;c.textAlign='left';k1.forEach((t,q)=>c.fillText(t,x+fw+20,z+b-2+q*ar));let zz=z+Math.max(fh+8,n1*ar);while(kal_.length&&zz+ar<yy+hh-58){c.fillText(it(g),x,zz+b-2);zz+=ar}c.restore();kaynakYaz(c,h,x,Math.max(zz,z+fh+8)+4,g)});
+ if(kal.length>1){c.fillStyle='rgba(20,33,61,.3)';c.fillRect(W/2-1,y+26,2,H-y-130)}
+ if(!kal.length){const h=a;if(h){kutu(c,M,y+20,W-2*M,190,18);dolu(c,'#fff3cf',R.ink,4);yaz(c,'Aklında kalsın',M+34,y+62,34,{h:'left',f:'Anton',k:400});paragraf(c,h.bilgi,M+34,y+84,W-2*M-68,32)}manset(c,W/2,H-150,3,{yuz:'mutlu',sag:2.3});tram(c,M,H-560,W-2*M,400,'rgba(255,197,61,.35)',22,(x,y)=>y)}
+ else if(sat===1){const yy=y+22+hh;kutu(c,M,yy,W-2*M,hh-60,18);dolu(c,'#fff3cf',R.ink,4);yaz(c,'Aklında kalsın',M+300,yy+52,36,{h:'left',f:'Anton',k:400});let z=yy+76;for(const h of hb.slice(0,3))z=paragraf(c,'• '+h.bilgi,M+300,z,W-2*M-340,25)+10;manset(c,M+150,yy+hh-86,1.5,{yuz:'mutlu',sag:2.2})}
+ c.fillStyle=R.ink;c.fillRect(0,H-58,W,58);yaz(c,'baris-ogretmen.github.io/site-1',M,H-28,25,{h:'left',r:'#fff'});yaz(c,'Haber özetleri kaynaklarından hazırlandı; fotoğraflar oyundan.',W-M,H-28,21,{h:'right',r:'#fff',k:700})}
+function kaynakYaz(c,h,x,y,w){yaz(c,`Kaynak: ${h.kaynak} · ${h.yayin}`,x,y+13,18,{h:'left',k:700,r:'#4a5670',en:w})}
+function sayfala(l){const s=[];for(let i=0;i<l.length;i+=SAYFA_HABER)s.push(l.slice(i,i+SAYFA_HABER));return s}
