@@ -15,7 +15,7 @@ let KA='zirve_manset_kayit';const AYA='zirve_manset_ayar';
 const ayar=Object.assign({ses:1,muzik:0,oku:1,sade:0},(()=>{try{return JSON.parse(ls.al(AYA))||{}}catch(e){return{}}})());
 const ayarYaz=()=>ls.koy(AYA,JSON.stringify(ayar));
 let kayit={surum:1,duzey:null,haber:{},atolye:{}};
-function kayitOku(){for(const k of[KA,KA+'_yedek']){try{const d=JSON.parse(ls.al(k));if(d&&typeof d.surum==='number'){return Object.assign({surum:1,duzey:null,haber:{},atolye:{}},d)}}catch(e){}}return{surum:1,duzey:null,haber:{},atolye:{}}}
+function kayitOku(){for(const k of[KA,KA+'_yedek']){try{const d=JSON.parse(ls.al(k));if(d&&typeof d.surum==='number'&&d.haber&&typeof d.haber==='object'){for(const h in d.haber){const q=d.haber[h];if(!q||typeof q!=='object')delete d.haber[h];else if(!Array.isArray(q.y))q.y=[]}if(!d.atolye||typeof d.atolye!=='object')d.atolye={};return Object.assign({surum:1,duzey:null},d)}}catch(e){}}return{surum:1,duzey:null,haber:{},atolye:{}}}
 function kayitYaz(){const e=ls.al(KA);if(e){try{JSON.parse(e);ls.koy(KA+'_yedek',e)}catch(x){}}ls.koy(KA,JSON.stringify(kayit))}
 addEventListener('pagehide',()=>kayitYaz());document.addEventListener('visibilitychange',()=>{if(document.hidden)kayitYaz()});
 /* ---- ses: yumuşak sinüs/üçgen, tiz törpüsü, kompresör ---- */
