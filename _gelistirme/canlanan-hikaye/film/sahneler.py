@@ -63,12 +63,12 @@ def c_sofra(t,u,s):
     p=pl('sofra'); P=p.bak(dx=-.12+.24*u,dz=.10+.15*u,zoom=1.18+.30*sm(u,.1,1),px=-130+430*sm(u,.05,1),py=20); return toz(P,t,150,14,guc=.42,by=(.1,.9)),dict(pozlama=1.12,isilti=.10)
 def c_baba(t,u,s):
     """Ebû Tâlib evin önünde, düşünceli"""
-    p=pl('ev'); k=yukle('baba5'); dz=.35*u; P=p.bak(dx=-.05,dz=dz,zoom=1.62,px=-1.15*p.f/6.4,py=-60); P=cv2.GaussianBlur(P,(0,0),2.2); x,y,z=850+10*gur(t*.2),1610+60*u,1.42+.08*u
-    y_,c_=baba_yama(t); n=math.sin(t*1.5); K=k.ciz(x,y,1.18*z,{**c_,'bbas':(.03+.05*sm(t,s+1.2,s+2.6)+.008*gur(t*.6),0,2.5*sm(t,s+1,s+2.6)),'bkol':(.01*n,0,0),'kol1':(.16,0,6)},{**y_,'bgoz':max(y_['bgoz'],.0)},nefes=n*.6); return toz(koy(P,K,ton=(.95,.98,1.0)),t,60,16,guc=.25),{}
-def cift3(P,p,t,x,y,b,dik=0.,konus=(0,-1),bak_=0.,sd=0,gol=1,uz=0):
+    p=pl('ev'); k=yukle('baba5'); dz=.35*u; P=p.bak(dx=-.05,dz=dz,zoom=1.62,px=-1.15*p.f/6.4,py=-60); P=cv2.GaussianBlur(P,(0,0),2.2); x,y,z=850+10*gur(t*.2),1610+175*u,1.42+.24*u
+    y_,c_=baba_yama(t); n=math.sin(t*1.5); K=k.ciz(x,y,1.18*z,{**ruz(t,.6),**c_,'bbas':(.03+.05*sm(t,s+1.2,s+2.6)+.03*math.sin((t-s)*1.15)*sm(t,s,s+1),0,2.5*sm(t,s+1,s+2.6)),'bkol':(.01*n,0,0),'kol1':(.16,0,6)},{**y_,'bgoz':max(y_['bgoz'],.0)},nefes=n*.6); return toz(koy(P,K,ton=(.95,.98,1.0)),t,60,16,guc=.25),{}
+def cift3(P,p,t,x,y,b,dik=0.,konus=(0,-1),bak_=0.,sd=0,gol=1,uz=0,jest=0.,kafa=0.,inis=0.):
     """baba ile Ali el ele; dik=1 doğrulmuş, 0 eğilmiş"""
     k=yukle('cift3'); kk=kon(t,*konus,5); n=math.sin(t*1.45+sd); a=dik*.46
-    poz={'bust':(a+.006*n,0,0),'bbas':(-a*.35+.02*gur(t*.55,sd)+bak_+kk*.012,0,kk*1.5),'cene':(0,0,kk*3.2),'abas':(-.02+.03*gur(t*.42,sd+7),0,-1.5*n*.4),'akol':(a*.55,0,-a*18),'bkol':(-a*.5+.015*n,0,0),'betek':(.006*n,0,0),'aetek':(.012*gur(t*.7,4),0,0)}
+    poz={'bust':(a+.006*n,0,0),'bbas':(-a*.35+.02*gur(t*.55,sd)+bak_+kk*.012,0,kk*1.5),'cene':(0,0,kk*3.2),'abas':(-.02+kafa+.03*gur(t*.42,sd+7),0,-1.5*n*.4+inis),'akol':(a*.55,0,-a*18),'bkol':(-a*.5+.015*n+jest*(.20+.05*math.sin(t*4.2)),0,-9*jest),'betek':(.006*n,0,0),'aetek':(.012*gur(t*.7,4),0,0)}
     K=k.ciz(x,y,b,poz,{'agoz':kirp(t,sd+3)},nefes=n*.45)
     if gol: P=golge(P,K,y,(-.85,.20),.42,7); 
     for (ax,ay,r) in((255,1176,42),(350,1160,42),(540,1150,62),(672,1186,66)): P=temas(P,x+(ax-(k.o[0]+k.w/4))*b,y+(ay-1196)*b,r*b,r*b*.17,.55)
@@ -82,9 +82,9 @@ def c_egil(t,u,s):
     """babası eğilir, göz göze gelir"""
     p=pl('ev'); dz=.75*sm(u,0,1); P=p.bak(dx=.25*(1-u),dz=dz,zoom=1.05,py=25); d=1-sm(t,A(2,0)+.4,A(2,0)+3.6); x,y,z=tasi(p,830,858,6.4,.25*(1-u),0,dz,1.05); P=cift3(P,p,t,x,y,.735*z,dik=d); return toz(P,t,60,16,guc=.25),{}
 def c_babayuz(t,u,s):
-    p=pl('ev'); P=p.bak(dx=.05,dz=.5+.2*u,zoom=2.0,px=60,py=-120); P=cv2.GaussianBlur(P,(0,0),4); b=1.72+.12*u; P=cift3(P,p,t,790-60*u,1720+60*u,b,konus=(A(2,1),E(2,1)),gol=0); return toz(P,t,50,16,guc=.25),{}
+    p=pl('ev'); P=p.bak(dx=.05,dz=.5+.2*u,zoom=2.0,px=60,py=-120); P=cv2.GaussianBlur(P,(0,0),4); b=1.66+.30*u; ko=(A(2,1),E(2,1)); P=cift3(P,p,t,800-70*u,1690+190*u,b,konus=ko,gol=0,bak_=.035*math.sin((t-s)*1.45),jest=icinde2(t,A(2,1)+.7,A(2,1)+2.6,.7)+.8*icinde2(t,A(2,1)+3.4,E(2,1)-.1,.7)); return toz(P,t,50,16,guc=.25),{}
 def c_aliyuz(t,u,s):
-    p=pl('ev'); P=p.bak(dx=-.08,dz=.5+.25*u,zoom=2.0,px=-.62*p.f/6.4,py=0); P=cv2.GaussianBlur(P,(0,0),4); b=1.92+.16*u; P=cift3(P,p,t,1310+20*u,1395+75*u,b,konus=(A(2,2),E(2,2)),gol=0); return toz(P,t,50,16,guc=.25),{}
+    p=pl('ev'); P=p.bak(dx=-.08,dz=.5+.25*u,zoom=2.0,px=-.62*p.f/6.4,py=0); P=cv2.GaussianBlur(P,(0,0),4); b=1.84+.36*u; P=cift3(P,p,t,1290+60*u,1360+165*u,b,konus=(A(2,2),E(2,2)),gol=0,kafa=.05*math.sin((t-s)*1.2)+.05*icinde2(t,A(2,2)+3.2,A(2,2)+4.1,.4),inis=4*icinde2(t,A(2,2)+3.2,A(2,2)+4.1,.4)); return toz(P,t,50,16,guc=.25),{}
 def c_ikili(t,u,s):
     p=pl('ev'); dz=.5-.5*u; P=p.bak(dx=-.2+.5*u,dz=dz,zoom=1.08,py=25); x,y,z=tasi(p,830,868,6.4,-.2+.5*u,0,dz,1.08); P=cift3(P,p,t,x,y,.76*z,konus=(A(2,3),E(2,3)),bak_=.03*math.sin(t*1.1)); return toz(P,t,60,16,guc=.25),{}
 _an={}
@@ -111,7 +111,7 @@ def bohcakoy(P,kd,x,y,b,dy,t,**k):
 def uclu(P,p,t,cx,y,b,q=1.,konus=(0,-1),deveX=265,aliBak=0.,kpoz=None):
     kd=yukle('deve'); L,dyd=yurudeve(t,q); yd=y-52*b/.8; KD=kd.ciz(cx+deveX*b/.8,yd+dyd,.70*b/.8,L,{'goz':kirp(t,9,3.0)}); P=golge(P,KD,yd,(.75,.22),.40,7)
     k=yukle('cift5'); w,yy=yuru5(t,q); y_,c_=baba_yama(t,*konus); n=math.sin(t*1.5)
-    w['bbas']=(w['bbas'][0]+(.05 if konus[1]>konus[0] else 0)+y_['bagiz']*.012,0,w['bbas'][2]+y_['bagiz']); w['abas']=(w['abas'][0]+aliBak,0,w['abas'][2]); w.update(c_); w['akol']=(.10*math.sin(t*1.9),0,0)
+    w['bbas']=(w['bbas'][0]+(.05 if konus[1]>konus[0] else 0)+y_['bagiz']*.012,0,w['bbas'][2]+y_['bagiz']); w['abas']=(w['abas'][0]+aliBak,0,w['abas'][2]); w.update(c_); w['akol']=(.10*math.sin(t*1.9),0,0); w.update(ruz(t))
     if kpoz: w.update(kpoz)
     K=k.ciz(cx-60*b/.8,y+yy,b,w,{**y_,'agoz':kirp(t,5)},don=.004*math.sin(t*5.4)*q); P=golge(P,K,y,(.75,.22),.44,7,bol=[(0,cx-180*b/.8,y-6),(cx-180*b/.8,W,y)])
     bx=cx+(kd.o[0]*0)+deveX*b/.8
@@ -144,13 +144,27 @@ def c_evimiz(t,u,s):
     """'bizim evimizde büyüdü': yalnız ev görünür, kimse yok"""
     p=pl('ev'); P=p.bak(dx=.6-1.0*u,dz=-.1+1.1*u,zoom=1.06,py=10); g=P.mean(2,keepdims=True); P=P*.72+g*np.float32([.62,.82,1.02])*.30; return toz(P,t,34,12,guc=.30),dict(isilti=.34,vin=.5,ton=(.94,1,1.05))
 def c_ogul(t,u,s):
-    p=pl('yol'); P=p.bak(dx=-.9,dz=1.4-.6*(t-s),zoom=1.9,py=-150); P=cv2.GaussianBlur(P,(0,0),3.4); k=yukle('cift5'); w,yy=yuru5(t,.8); y_,c_=baba_yama(t,A(3,4),E(3,5)); w.update(c_); w['bbas']=(.05+y_['bagiz']*.014+.02*math.sin(t*1.3),0,1+y_['bagiz']); b=1.95; K=k.ciz(610,1815+yy*2,b,w,{**y_,'agoz':kirp(t,5)}); return toz(koy(P,K,ton=(.95,.98,1.0)),t,50,50,guc=.22,by=(.6,1)),{}
+    """baba anlatır; araya onu dinleyen Ali girer; baba daha yakından sürdürür"""
+    p=pl('yol'); k=yukle('cift5'); k1,k2=A(3,5)-.45,A(3,5)+1.5; w,yy=yuru5(t,.8); y_,c_=baba_yama(t,A(3,4),E(3,5)); w.update(c_); w.update(ruz(t,1.25)); kz=1 if t<k1 else 0
+    if t<k1: v=sg(t,s,k1); dz,zo,px,py,bl=1.4-.5*(t-s),1.7,-70*v,-120,2.8; b=1.62+.20*v; x,y=700-20*v,1530+165*v; bas_=.04+.075*sm(t,s+1.0,s+2.0)-.05*sm(t,E(3,4)-.3,E(3,4)+.3)
+    elif t<k2: v=sg(t,k1,k2); dz,zo,px,py,bl=.6-.5*(t-k1),2.2,110+60*v,-150,4.2; b=2.55+.16*v; x,y=1360+10*v,1590+70*v; bas_=.05
+    else: v=sg(t,k2,E(3,5)+.4); dz,zo,px,py,bl=1.6-.5*(t-k2),2.2,60-90*v,-190,4.4; b=2.15+.16*v; x,y=880-14*v,1980+120*v; bas_=.02+.05*math.sin((t-k2)*1.9)
+    P=p.bak(dx=-.9,dz=dz,zoom=zo,px=px,py=py); P=cv2.GaussianBlur(P,(0,0),bl); w['bbas']=(bas_+y_['bagiz']*.014+.015*math.sin(t*1.3),0,1.5+y_['bagiz']); on=sm(t,A(3,5)+.2,A(3,5)+.6)*(1-sm(t,A(3,5)+.6,A(3,5)+1.1)); w['abas']=(-.05+.03*math.sin(t*1.1)+.05*on,0,-1.5+4*on)
+    K=k.ciz(x,y+yy*2,b,w,{**y_,'agoz':kirp(t,5,2.6)}); P=koy(P,K,ton=(.95,.98,1.0)); P=kumruzgar(P,t,560,900,.13,420); return toz(P,t,60,60,guc=.24,by=(.5,1)),{}
 def c_emin(t,u,s):
     """bütün Mekke ona El-Emîn der: şehir ve yazı"""
     p=pl('mekke'); P=p.bak(dx=1.4-2.6*u,dy=.9*u,dz=.5+2.5*u,zoom=1.13); P=kumruzgar(P,t,600,900,.16,260); a=sm(t,A(3,6)+.9,A(3,6)+2.2)*(1-sm(t,s+u*0+(E(3,6)+1.6),E(3,6)+2.3)); P*=1-.18*a*np.clip(1.2-np.linspace(0,1,H)[:,None,None]*2.2,0,1).astype(np.float32); return yazkoy(P,yazi('El-Emîn',150,(255,226,150)),W/2,175,a,.94+.06*sm(t,A(3,6)+.9,A(3,6)+4)),{}
 def c_isim(t,u,s):
-    """Ali ismi kendi kendine tekrarlar"""
-    p=pl('yol'); P=p.bak(dx=.5,dz=2.0-.5*(t-s),zoom=1.7,py=-120); P=cv2.GaussianBlur(P,(0,0),3); k=yukle('ali4'); f=t*1.22; r=math.sin(2*math.pi*f)*.8; b=2.0+.10*u; n=math.sin(t*1.6); K=k.ciz(800,1330-abs(r)*9+60*u,b,{'abas':(-.03+.035*math.sin(t*.9)+r*.012,0,-abs(r)),'k1':(r*.06,0,0),'k2':(r*.06,0,0),'aetek':(r*.03,r*3,0),'govde':(-r*.012,0,0)},{'agoz':max(kirp(t,5,3.1),icinde2(t,A(4,1)+1.2,E(4,1)+.5,.25)*.98)},nefes=n*.5); P=koy(P,K,ton=(.95,.98,1.0)); return toz(P,t,60,40,guc=.24,by=(.62,1)),{}
+    """Ali ismi kendi kendine tekrarlar: yürürken, sonra yakından gülümserken"""
+    p=pl('yol'); k=yukle('ali4'); c=A(4,1)-.3; yak=t>=c; f=t*1.22; r=math.sin(2*math.pi*f)*(.45 if yak else 1); n=math.sin(t*1.6); a1,a2=adim(f,11),adim(f+.5,11)
+    if not yak: v=sg(t,s,c); P=p.bak(dx=.5+.5*v,dz=2.4-.62*(t-s),zoom=1.35,px=-60*v,py=-60); P=cv2.GaussianBlur(P,(0,0),1.9); b=1.22+.34*v; x,y=700+70*v,905+250*v
+    else: v=sg(t,c,E(4,1)+.8); P=p.bak(dx=.9,dz=.5-.4*(t-c),zoom=2.0,px=60-120*v,py=-160); P=cv2.GaussianBlur(P,(0,0),3.8); b=2.25+.20*v; x,y=850-20*v,1440+95*v
+    w={'abas':(-.03+.06*math.sin(t*1.05)+r*.014,0,-abs(r)),'k1':(r*.09,0,0),'k2':(r*.09,0,0),'aetek':(r*.035,r*3.5,0),'govde':(-r*.014,0,0),'a1':(0,0,a1[0],a1[1]),'a2':(0,0,a2[0],a2[1])}
+    K=k.ciz(x,y-abs(r)*7*b/2,b,w,{'agoz':max(kirp(t,5,3.1),icinde2(t,A(4,1)+.9,E(4,1)+.3,.25)*.98)},nefes=n*.5)
+    if not yak:
+        P=golge(P,K,y,(.75,.22),.42,8); 
+        for q in(-24,26): P=temas(P,x+q*b,y-4,24*b,5*b,.45)
+    P=koy(P,K,ton=(.95,.98,1.0)); P=kumruzgar(P,t,600,900,.18,400); return toz(P,t,60,40,guc=.24,by=(.55,1)),{}
 def yaprakgolge(P,t,guc=.36):
     if not hasattr(yaprakgolge,'d'):
         r=np.random.RandomState(4); g=np.zeros((700,1200),np.uint8)
@@ -159,20 +173,24 @@ def yaprakgolge(P,t,guc=.36):
             for q in range(-13,14): L=60*(1-abs(q)/15); d=a+q*.10; cv2.line(g,(int(x),int(y)),(int(x+math.cos(d)*L*2.0),int(y+math.sin(d)*L*2.0)),255,3,cv2.LINE_AA)
         yaprakgolge.d=cv2.GaussianBlur(g,(0,0),3.2).astype(np.float32)/255
     a=.03*math.sin(t*.8); M=np.float32([[1.7*math.cos(a),-math.sin(a),-220+16*math.sin(t*.9)],[math.sin(a),1.55*math.cos(a),-90+9*math.sin(t*1.3)]]); m=cv2.warpAffine(yaprakgolge.d,M,(W,H)); return P*(1-guc*m[...,None]*np.float32([.75,.9,1.0]))
-def golgede(K,t):
+def golgede(K,t,guc=.30):
     """yaprak gölgesi kişilerin üstüne de düşer"""
     if K is None: return K
-    x,y,I=K; T=np.ones((H,W,3),np.float32); T=yaprakgolge(T,t,.30)[y:y+I.shape[0],x:x+I.shape[1]]; J=I.copy(); J[...,:3]*=T; return (x,y,J)
+    x,y,I=K; T=np.ones((H,W,3),np.float32); T=yaprakgolge(T,t,guc)[y:y+I.shape[0],x:x+I.shape[1]]; J=I.copy(); J[...,:3]*=T; return (x,y,J)
 def hurmalik(t,u,dx,dz,zoom,cx,y,b,konB=(0,-1),konA=(0,-1),bul=0,py=20,deve=1,gul=0):
     p=pl('hurma'); P=p.bak(zoom=zoom*(1+dz*.10),px=dx*90,py=py); P=cv2.GaussianBlur(P,(0,0),bul) if bul else P
     if deve: kd=yukle('deve'); L,dy=yurudeve(t*.0+.2,.0); L['bas']=(.04*math.sin(t*.7),0,3*math.sin(t*.5)); L['boyun']=(.03*math.sin(t*.45),0,0); L['kuyruk']=(math.sin(t*1.9)*.3,0,0); s_=b/.78; xd=cx+455*s_; yd=y-105*s_; KD=kd.ciz(xd,yd,.60*s_,L,{'goz':kirp(t,9,2.6)}); P=golge(P,KD,yd,(.7,.2),.36,7); P=bohcakoy(P,kd,xd,yd,.60*s_,0,.2,ton=(.90,.90,.90),sis=.05,bul=bul*.5); P=koy(P,golgede(KD,t),sis=.06,bul=bul*.5)
-    k=yukle('cift5'); y_,c_=baba_yama(t,*konB); ka=kon(t,*konA,8); n=math.sin(t*1.4); w=dict(c_); w['bbas']=(.055+.02*math.sin(t*.8)+y_['bagiz']*.012+gul*.04*math.sin(t*2.6),0,1+y_['bagiz']); w['abas']=(-.045*sm(ka,0,.2)-.02+.02*gur(t*.5,3),0,-1.0-ka*1.2); w['akol']=(-.18*(konA[0]<t<konA[1])*math.sin(t*3.2)+.03*n,0,-4*(konA[0]<t<konA[1])); w['bkol']=(.012*n,0,0); w['aetek']=(.012*gur(t*.6,2),0,0); w['betek']=(.006*n,0,0)
+    k=yukle('cift5'); y_,c_=baba_yama(t,*konB); ka=kon(t,*konA,8); n=math.sin(t*1.4); w=dict(c_); w['bbas']=(.055+.02*math.sin(t*.8)+y_['bagiz']*.012+gul*.04*math.sin(t*2.6),0,1+y_['bagiz']); ks=icinde2(t,konA[0]-.3,konA[1]+.4,.5) if konA[1]>konA[0] else 0; w['abas']=(-.045*ks-.02+.03*gur(t*.5,3)+.02*ks*math.sin(t*2.1),0,-1.0-1.2*ks); w['akol']=(-.18*(konA[0]<t<konA[1])*math.sin(t*3.2)+.03*n,0,-4*(konA[0]<t<konA[1])); w['bkol']=(.012*n,0,0); w['aetek']=(.012*gur(t*.6,2),0,0); w['betek']=(.006*n,0,0); w.update(ruz(t,.7))
+    if konB[0]<t<konB[1]+.4: w['bbas']=(w['bbas'][0]+.045*math.sin((t-konB[0])*1.7),0,w['bbas'][2])
     K=k.ciz(cx-60*b/.8,y,b,w,{**y_,'agoz':kirp(t,5),'aagiz':ka},nefes=n*.45); P=golge(P,K,y,(.75,.20),.40,8,bol=[(0,cx-180*b/.8,y-6),(cx-180*b/.8,W,y)])
     for (ax,ay,r) in((293,1160,30),(368,1150,30),(494,1165,44),(590,1167,44)): P=temas(P,cx-60*b/.8+(ax-(k.o[0]+k.w/4))*b,y+(ay-1168)*b,r*b*1.2,r*b*.2,.5)
-    P=koy(P,golgede(K,t),ton=(.95,.99,1.0)); return toz(P,t,90,12,guc=.34,renk=(.6,.85,1.)),{}
+    P=koy(P,golgede(K,t,.07 if b>2.3 else .30),ton=(.95,.99,1.0)); return toz(P,t,90,12,guc=.34,renk=(.6,.85,1.)),{}
 def c_hurma(t,u,s): return hurmalik(t,u,-1.6+1.9*sm(u,0,1),.2+.7*u,1.06,820-30*u,868,.70+.03*u)
-def c_sor(t,u,s): return hurmalik(t,u,-.8,1.4+.3*u,1.7,1250+20*u,1610+70*u,1.92+.12*u,konA=(A(4,4),E(4,4)),bul=2.6,py=-90,deve=0)
-def c_gul(t,u,s): return hurmalik(t,u,.5,1.4+.2*u,1.7,560,1850+20*u,1.92+.06*u,konB=(A(4,6),E(4,7)),bul=2.6,py=-120,deve=0,gul=1)
+def c_sor(t,u,s):
+    c=A(4,4)-.2
+    if t<c: v=sg(t,s,c); return hurmalik(t,u,-.8+.3*v,1.4+.4*v,1.7,1230-20*v,1600+70*v,1.92+.10*v,bul=2.6,py=-90,deve=0)
+    v=sg(t,c,E(4,4)+.7); return hurmalik(t,u,.6-.5*v,2.2+.5*v,2.0,1290+15*v,1590+95*v,2.45+.20*v,konA=(A(4,4),E(4,4)),bul=3.6,py=-60,deve=0)
+def c_gul(t,u,s): return hurmalik(t,u,.9-.8*u,1.4+.5*u,1.7,640-30*u,1800+90*u,1.84+.18*u,konB=(A(4,6),E(4,7)),bul=2.6,py=-120,deve=0,gul=1)
 def c_gul2(t,u,s): return hurmalik(t,u,.4-.7*u,.9-.6*u,1.2,810,930,.92,konB=(A(4,6),E(4,7)),bul=.8,py=0)
 def c_zip(t,u,s):
     """kumda bir sağa bir sola zıplar"""
@@ -184,7 +202,7 @@ def c_zip(t,u,s):
         kk=(K[0]+int(h*.75),K[1]+int(h),K[2]); hh=min(kk[2].shape[0],H-kk[1]); ww=min(kk[2].shape[1],W-kk[0]); 
         if hh>10 and ww>10: P=golge(P,(kk[0],kk[1],kk[2][:hh,:ww]),y,(.75,.20),.34,9)
     # ayak izleri
-    for j in range(i+1): xx=(640 if j%2==0 else 930); P=temas(P,xx-kx*.4-24+((j*37)%30),y+6+(j*13)%16,20,5,.30); P=temas(P,xx-kx*.4+26+((j*53)%26),y+2+(j*11)%16,20,5,.30)
+    for j in range(i+1): xx=(640 if j%2==0 else 930); P=temas(P,xx-kx*.4-24+((j*37)%30),y+6+(j*13)%16,20,5,.15); P=temas(P,xx-kx*.4+26+((j*53)%26),y+2+(j*11)%16,20,5,.15)
     P=koy(P,K,ton=(.95,.99,1.02)); P=kumsicra(P,t,x0-kx*.4,y,(f-.16)*T); P=kumsicra(P,t,x1-kx*.4,y,(f-.90)*T,1.2); P=kumsicra(P,t,x0-kx*.4,y,(f+.10)*T,1.2); return toz(P,t,60,40,guc=.22,by=(.6,1)),dict(ton=(.97,1,1.02))
 def kumsicra(P,t,x,y,a,g=1.):
     if a<0 or a>.9: return P
@@ -206,7 +224,7 @@ def c_ani(t,u,s):
     P,o=c_anne(t,.45+.35*u,s-1.2); g=P.mean(2,keepdims=True); P=P*.6+g*np.float32([.70,.88,1.03])*.42; return P,dict(isilti=.4,vin=.55)
 def c_saril(t,u,s):
     """Ebû Tâlib oğlunu kucaklar"""
-    p=pl('ova'); a5=A(5,5); yak=sm(t,a5+.1,a5+1.9); sar=sm(t,a5+.9,a5+2.4); ger=sm(t,A(5,7),E(5,8)+1); dz=.4+.8*sm(u,.05,.6); zo=1.10; P=p.bak(dx=.4-.5*u,dz=dz,zoom=zo); 
+    p=pl('ova'); a5=A(5,5); yak=sm(t,a5+.1,a5+1.9); sar=sm(t,a5+.9,a5+2.4); ger=sm(t,A(5,7),E(5,8)+1); dz=.4+.25*u; zo=1.10; P=p.bak(dx=.4-.5*u,dz=dz,zoom=zo); 
     zk=1+.55*sm(t,a5+1.4,A(5,6)+2.5); y=850+330*(zk-1)*1.0; b=.98*zk; kb=yukle('baba7'); ka=yukle('ali7'); n=math.sin(t*1.25); bx=640-60*(zk-1); ax=(1010-290*yak*1.0); ax=W/2+(ax-W/2)*zk+(bx-640)
     sal=math.sin(t*1.15)*.010*sar
     f=t*1.4; r=math.sin(2*math.pi*f)*(1-yak)*(yak>0.02)
@@ -223,6 +241,24 @@ def c_saril(t,u,s):
         x0,y0,I=KB; M=onkol(kb,bx,yb_,b,{**bend,'kol':(.16*sar,2*sar,84*sar)},n); 
         if M is not None: xx,yy,J=M; P=koy(P,(xx,yy,J*sm(sar,0,.35)),ton=(.95,.98,1.0))
     return toz(P,t,60,30,guc=.22,by=(.6,1)),dict(ton=(.96,1,1.03))
+def c_kucak(t,u,s):
+    """yakın plan: Ali'nin başı babasının göğsünde, babanın kolu onu sarar"""
+    a5=A(5,5); q=sm(t,s-.3,s+1.5); ok=.5-.5*math.cos(t*1.7); n=math.sin(t*1.25); sal=.012*math.sin(t*.9)*q
+    p=pl('ova'); P=p.bak(dx=.5-.5*u,dz=1.3+.5*u,zoom=1.75,py=-110); P=cv2.GaussianBlur(P,(0,0),3.4)
+    yk=t>=A(5,7)-.2; b=2.10+.16*sg(t,s,A(5,7)-.2); bx=700; y=1625+(b-2.10)*560
+    if yk: b=2.74+.16*sg(t,A(5,7)-.2,A(5,9)-.7); bx=600; y=2025+(b-2.74)*700; P=cv2.GaussianBlur(p.bak(dx=.2-.3*u,dz=1.9+.4*u,zoom=2.2,py=-170),(0,0),4.4)
+    kb=yukle('babasar'); ka=yukle('alisar')
+    kol=(.10*(1-q)+.010*ok,0,14*(1-q)); poz={**({}),'bust':(.15*q+sal,0,0),'bbas':(.16*q+.012*math.sin(t*.8),2*q,6*q),'kol':kol,'bilek':(.10+.16*q-.10*ok,0,0),'cene':(0,0,3.2*max(kon(t,*Z[5,j],2) for j in(6,7,8)))}; ym={'bgoz':max(kirp(t,2,4.1),.0,sm(t,A(5,7)-.2,A(5,7)+.6)*(1-sm(t,E(5,8)-.2,E(5,8)+.5)))}
+    im0=kb.im; kb.im=uzakel(kb,1.); KB=kb.ciz(bx,y,b,poz,ym,nefes=n*.5); kb.im=im0
+    ax,ay,ab,adon=AL; KA=ka.ciz(bx+(ax+48*(1-q))*b,y+ay*b,b*ab,{'abas':(-.10*q+.01*n,0,0)},{'agoz':sm(t,s+.75,s+.87)},f=-1,don=adon*q+sal,nefes=n*.6)
+    im=kb.im; onkol(kb,0,0,b,poz,n); kb.im=kb.kolim; KK=kb.ciz(bx,y,b,poz,nefes=n*.5); kb.im=im
+    ton=(.95,.98,1.0); P=koy(P,KB,ton=ton)
+    if KA is not None and KK is not None: # kolun ve başın Ali'ye düşen yumuşak gölgesi
+        x0,y0,I=KK; g=np.zeros((H,W),np.float32); g[y0:y0+I.shape[0],x0:x0+I.shape[1]]=I[...,3]; g=cv2.GaussianBlur(np.roll(g,(16,8),(0,1)),(0,0),11); xa,ya,J=KA; J=J.copy(); J[...,:3]*=1-.38*g[ya:ya+J.shape[0],xa:xa+J.shape[1],None]*np.float32([.8,.9,1.]); KA=(xa,ya,J)
+        gg=np.zeros((H,W),np.float32); gg[ya:ya+J.shape[0],xa:xa+J.shape[1]]=J[...,3]; gg=cv2.GaussianBlur(gg,(0,0),14); M=np.zeros((H,W),np.float32); xb,yb,Q=KB; M[yb:yb+Q.shape[0],xb:xb+Q.shape[1]]=Q[...,3]; P*=1-.35*(gg*M)[...,None]*np.float32([.8,.9,1.])
+    P=koy(P,KA,ton=ton); P=koy(P,KK,ton=ton)
+    return toz(P,t,60,30,guc=.22,by=(.6,1)),dict(ton=(.95,1,1.05),isilti=.24)
+AL=(-93,-112,.77,-.05)
 def uzakel(k,a):
     if not hasattr(k,'um'): m=np.zeros((k.h,k.w),np.uint8); cv2.fillPoly(m,[np.int32(k.T([(352,722),(450,712),(450,756),(396,752),(376,750),(352,748)]))],255); k.um=cv2.GaussianBlur(m,(0,0),1.2).astype(np.float32)[...,None]/255
     return k.im*(1-k.um*a)
@@ -233,12 +269,11 @@ def onkol(k,x,y,b,poz,n):
     e=k.im; k.im=k.kolim
     try: return k.ciz(x,y,b,poz,nefes=n*.5)
     finally: k.im=e
-def c_hepburada(t,u,s): return c_saril(t,.5+.5*u,s)
 def c_nefes(t,u,s):
     """derin nefes; ışık ile gölge yan yana"""
-    p=pl('ova'); P=p.bak(dx=-.5+.8*u,dz=.4+.8*u,zoom=1.35,py=-40); P=cv2.GaussianBlur(P,(0,0),1.6); k=yukle('ali4'); a=A(5,9); ne=arc_(t,a+.1,a+3.6); w=math.sin(t*1.1); b=1.42+.10*u; K=k.ciz(800,1215+40*u,b,{'govde':(0,0,-7*ne,1+.045*ne),'abas':(-.05*ne+.012*w+.07*icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5),0,-7*ne+4*icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5)),'k1':(.05*ne,0,-5*ne),'k2':(-.05*ne,0,-5*ne),'aetek':(.02*gur(t*.8,2),0,0)},{'agoz':max(kirp(t,5),icinde2(t,a+.5,a+2.4,.3)),'huzun':icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5)}); P=golge(P,K,1215,(.75,.2),.3,8); P=koy(P,K,ton=(.95,.99,1.02))
+    p=pl('ova'); P=p.bak(dx=-.5+.8*u,dz=.4+.8*u,zoom=1.35 if t<A(5,10)-.35 else 1.8,py=-40 if t<A(5,10)-.35 else -120); P=cv2.GaussianBlur(P,(0,0),1.6 if t<A(5,10)-.35 else 3.2); k=yukle('ali4'); a=A(5,9); ne=arc_(t,a+.1,a+3.6); w=math.sin(t*1.1); yk=t>=A(5,10)-.35; b=2.02+.16*sg(t,A(5,10)-.35,E(5,11)+1.5) if yk else 1.32+.22*sg(t,s,A(5,10)-.35); yn=(1345+75*(b-2.02)/.16) if yk else 1170+90*(b-1.32)/.22; K=k.ciz(800,yn,b,{'govde':(0,0,-7*ne,1+.045*ne),'abas':(-.05*ne+.012*w+.07*icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5),0,-7*ne+4*icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5)),'k1':(.05*ne,0,-5*ne),'k2':(-.05*ne,0,-5*ne),'aetek':(.02*gur(t*.8,2),0,0)},{'agoz':max(kirp(t,5),icinde2(t,a+.5,a+2.4,.3)),'huzun':icinde2(t,A(5,10)+1.5,E(5,10)+.55,.5)}); P=golge(P,K,yn,(.75,.2),.3,8); P=koy(P,K,ton=(.95,.99,1.02))
     # hem sevinç hem hüzün: ışık ile bulut gölgesi aynı anda üstünde
-    q=sm(t,A(5,10)-.4,A(5,10)+2.2); gx=np.linspace(0,1,W,dtype=np.float32)[None,:,None]+.10*np.sin(np.linspace(0,3,H,dtype=np.float32))[:,None,None]; m=1/(1+np.exp(-(gx-(1.25-.72*q-.05*math.sin(t*.5)))*16)); yy=np.clip((np.linspace(0,1,H,dtype=np.float32)[:,None,None]-.36)/.16,.30,1); P=P*(1-m*.42*yy*np.float32([.55,.85,1.0]))+P*(1-m)*q*yy*np.float32([.0,.02,.05]); return toz(P,t,60,30,guc=.24,by=(.62,1)),dict(ton=(.98,1,1.02))
+    q=sm(t,A(5,10)-.4,A(5,10)+2.2); gx=np.linspace(0,1,W,dtype=np.float32)[None,:,None]+.10*np.sin(np.linspace(0,3,H,dtype=np.float32))[:,None,None]; m=1/(1+np.exp(-(gx-(1.25-.72*q-.05*math.sin(t*.5)))*16)); yy=np.clip((np.linspace(0,1,H,dtype=np.float32)[:,None,None]-.20)/.60,.35,1); P=P*(1-m*.42*yy*np.float32([.82,.93,1.0]))+P*(1-m)*q*yy*np.float32([.0,.02,.05]); return toz(P,t,60,30,guc=.24,by=(.62,1)),dict(ton=(.98,1,1.02))
 def arc_(t,a,b): return math.sin(math.pi*sg(t,a,b))**1.2
 KX=930
 def kapi_(t,u,dx,dz,zoom,py,x,y,b,poz=None,aralik=0.,titre=0.,bul=0,sadece=False):
@@ -288,10 +323,10 @@ SIRA=[(0,c_baslik,0),(A(1,0)-1.0,c_mekke,.9),(A(1,1)-.35,c_kitlik,.6),(A(1,3)-.5
  (A(2,0)-.9,c_egil,.7),(A(2,1)-.1,c_babayuz,0),(A(2,2)-.2,c_aliyuz,0),(A(2,3)-.2,c_ikili,.4),(A(2,4)-.5,c_anne,.5),(A(2,5)-.4,c_merak,.5),
  (A(3,0)-1.0,c_yol,.9),(A(3,1)-.4,c_deve,.4),(A(3,2)-.3,c_anlat,.4),(A(3,3)+2.4,c_evimiz,.5),(A(3,4)-.2,c_ogul,.5),(A(3,6)-.5,c_emin,.6),
  (A(4,0)-.9,c_isim,.8),(A(4,2)-.6,c_hurma,.8),(A(4,3)-.1,c_sor,0),(A(4,5)-.3,c_gul,0),(A(4,7)-.1,c_gul2,.4),
- (A(5,0)-.8,c_zip,.8),(A(5,2)-.3,c_kalp,.3),(A(5,3)-.1,c_dur,.2),(A(5,4)+1.9,c_ani,.5),(A(5,5)-.6,c_saril,.5),(A(5,9)-.7,c_nefes,.7),
+ (A(5,0)-.8,c_zip,.8),(A(5,2)-.3,c_kalp,.3),(A(5,3)-.1,c_dur,.2),(A(5,4)+1.9,c_ani,.5),(A(5,5)-.6,c_saril,.5),(A(5,5)+1.0,c_kucak,.0),(A(5,9)-.7,c_nefes,.7),
  (A(6,0)-1.4,c_kapi,.9),(A(6,1)-.3,c_oksa,.3),(A(6,2)-.3,c_vur,.3),(A(6,4)-.3,c_ayak,.4),(A(6,5)-.4,c_aralan,.4),(A(6,6)-.4,c_soru,.5),(KAPANIS-.2,c_son,.8)]
-KARART={'c_evimiz','c_emin','c_anne','c_ani','c_sofra','c_son','c_baba','c_yol','c_isim','c_hurma','c_zip','c_saril','c_kapi'}
-KES={'c_eltut','c_egil','c_ikili','c_deve','c_anlat','c_gul2','c_kalp','c_dur','c_nefes','c_oksa','c_vur','c_ayak','c_aralan','c_soru'} # aynı mekân: doğrudan kesme
+KARART={'c_evimiz','c_emin','c_anne','c_ani','c_sofra','c_son','c_baba','c_yol','c_isim','c_hurma','c_zip','c_saril','c_kapi','c_nefes'}
+KES={'c_kucak','c_eltut','c_egil','c_ikili','c_deve','c_anlat','c_gul2','c_kalp','c_dur','c_oksa','c_vur','c_ayak','c_aralan','c_soru'} # aynı mekân: doğrudan kesme
 SIRA=[(a,f,0 if f.__name__ in KES else g) for a,f,g in SIRA]
 def cekim(i,t):
     s,f,_=SIRA[i]; e=SIRA[i+1][0]+SIRA[i+1][2] if i+1<len(SIRA) else SON; P,o=f(t,kis((t-s)/(e-s)),s); return bitir(P,t,**o)
