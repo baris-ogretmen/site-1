@@ -2,6 +2,8 @@
 Her yayında çalışır, yapay zekâ kullanmaz. Sınıfı hiç yazılmamış kartta, başlık/alt başlık/açıklama sınıf aralığını AÇIKÇA söylüyorsa sınıfları ekler.
 Emin olamadıklarını veri/bolum-raporu.json'a yazar; günlük Claude görevi onlara bakar. Hiçbir bölümü silmez."""
 import json, re, datetime
+# Barış "sadece şu bölümde dursun" dedi: bunlara sınıf eklenmez, rapora da yazılmaz
+SABIT = {"WnSx969cToE2sHOi3K2m"}  # Hayalet Satranç · yalnız Satranç (27 Ara 2026)
 YED, IST, RAP = "veri/icerik-yedek.json", "veri/claude-istekleri.json", "veri/bolum-raporu.json"
 ANA = r"(?:anaokulu(?:ndan)?|okul öncesi(?:nden)?|3 yaş(?:tan)?)"
 def aralik(t):
@@ -19,7 +21,7 @@ def calis():
     yapildi, bakilacak = [], []
     for kol in ("projeler", "kaynaklar"):
         for k, v in y.get(kol, {}).items():
-            if k.startswith("_") or not isinstance(v, dict) or v.get("arsivlendi"): continue
+            if k in SABIT or k.startswith("_") or not isinstance(v, dict) or v.get("arsivlendi"): continue
             K = bolumler(v)
             if "Bana Özel" in K or sinifli(K): continue
             S = aralik(" · ".join(str(v.get(q) or "") for q in ("baslik", "altBaslik", "aciklama")))
