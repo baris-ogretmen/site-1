@@ -102,6 +102,9 @@ if (sayi < 50) throw new Error('Çok az içerik üretildi (' + sayi + ') — ver
   }
 
 })();
+// 4) Google'dan gelenler sayacı (31 Ara 2026, Barış'ın isteği): üretilen her sayfaya google-sayac.js eklenir.
+for (const p of Object.keys(dosyalar)) if (p.endsWith('.html') && !dosyalar[p].includes('google-sayac.js'))
+  dosyalar[p] = dosyalar[p].replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/site-1/google-sayac.js" async></script></body>');
 // Değişiklik var mı? (yalnız tarih satırları farklıysa yazma)
 const tarihsiz = s => s.replace(/<lastmod>[^<]*<\/lastmod>/g, '').replace(/© \d{4}/g, '');
 let degisen = 0;

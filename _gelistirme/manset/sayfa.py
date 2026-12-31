@@ -34,7 +34,8 @@ def uret(bul,yazi):
 <main>{''.join(ss)}<p class="not">Haberler asıl kaynağında okunup çocuklar için kısaltıldı. Kaynakların çoğu İngilizcedir. Resimler çizimdir.</p></main>
 <nav><a class="n" href="index.html" id="site"><span>🏠</span>Site</a><button class="n" type="button" id="eski"><span>◀</span>Eski sayı</button><button class="n" type="button" id="yeni"><span>▶</span>Yeni sayı</button><button class="n" type="button" id="uz" aria-pressed="false"><span>🔎</span><b>Ayrıntılı</b></button><a class="n o" href="oyunlar/manset.html"><span>🎮</span>Oyunu aç</a></nav>
 <script>
-{js}</script></body></html>
+{js}</script><script src="/site-1/google-sayac.js" async></script>
+</body></html>
 '''
     open(os.path.join(K,'yapay-zeka-manseti.html'),'w',encoding='utf-8').write(o)
     json.dump({"tarih":t['tarih'],"ad":t['ad'],"sayi":n,"mansetler":[h['baslik'] for h in t['haberler']]},open(os.path.join(K,'veri/manset.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
