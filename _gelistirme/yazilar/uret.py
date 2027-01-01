@@ -5,7 +5,7 @@ SIRA = [  # (no, kısa ad, belge id ya da None=yakında)
  (1,'Dirilten Eğitim','Wfg2fsDuvhdJ7wMx13rH'),(2,'Nebevi Eğitim Modeli','POXJB8GBaLEutQdL80Ey'),
  (3,'Tevhid','FTYXLq97Le3lmkGaM7tq'),(4,'Merhamet','c0xKd73v9sLhsShdnuh1'),(5,'Muhabbet','2diO22reRcmCqOjoxYpe'),(6,'Adalet','GoQcW6JSjYtPs00HP5Yr'),(7,'Vefa','saSdYKTIv07tVPMH93Nt'),
  (8,'Uyku Ahlakı','MkoSFYm1y80nCTQc8BgI'),(9,'Helal Lokma','ijhQA1wWOHtkvS8ivegl'),(10,'Bir İnsan İnşa Etmek','0peZokHH5QmG7PdrvXHR'),(11,'Çocuk Gördüğünü Yapar','PU3WknnXFwzXEu5K3WPP'),
- (12,"Evler Dâru'l-Erkam",'es6YGMaSyJjxwN6aT0DW'),(13,'Düşünen Çocuk',None)]
+ (12,"Evler Dâru'l-Erkam",'es6YGMaSyJjxwN6aT0DW'),(13,'Düşünen Çocuk',None),(14,'Kalbi Doyan Çocuk',None)]
 SERI = {1:'Asli Kodlarımıza Dönüş',2:'Evde Nebevi Eğitim',3:"Dâru'l-Erkam İlkeleri"}
 def seri_of(n): return 1 if n<=7 else (2 if n<=11 else 3)
 
@@ -81,6 +81,7 @@ R = {
  'camgobegi':dict(c1='#0891b2',c2='#0e7490',koyu='#164e63',bg1='#ecfeff',bg2='#cffafe',bg3='#f0f9ff',cer='#67e8f9'),
  'limon': dict(c1='#65a30d',c2='#4d7c0f',koyu='#365314',bg1='#f7fee7',bg2='#ecfccb',bg3='#fefce8',cer='#bef264'),
  'kahve': dict(c1='#8b5e34',c2='#6f4422',koyu='#3f2414',bg1='#fdf8f3',bg2='#f3e6d8',bg3='#fffbeb',cer='#d6b48c'),
+ 'eflatun':dict(c1='#a21caf',c2='#86198f',koyu='#4a044e',bg1='#fdf4ff',bg2='#fae8ff',bg3='#fff7ed',cer='#f0abfc'),
  'kirmizi':dict(c1='#dc2626',c2='#b91c1c',koyu='#7f1d1d',bg1='#fef2f2',bg2='#fee2e2',bg3='#fff7ed',cer='#fca5a5'),
 }
 cikti = {}
@@ -210,5 +211,17 @@ cikti[_id12]=yazi(12,r,"Evler <br>Dâru'l-Erkam Olabilir",
  (a2(r,'Eve geliyoruz','aklımız bazen işte kalıyor'),a2(r,'Çok anlatıyoruz','dinlemeye sıra gelmiyor'),'NASİHATİ','SOHBETİ','çoğaltalım.'),
  "İslam'ın ilk okulu bir evdi; çocuğumuzun ilk okulu da evimizdir.",
  "Buhârî, Ezân 44 (no. 676) · TDV İslâm Ansiklopedisi, “Dârülerkam” · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam: Vahyin Nüzul Sürecinde Şahsiyet Eğitimi</i>, Siyer Yayınları · Romeo, R. R., Leonard, J. A., Robinson, S. T., West, M. R., Mackey, A. P., Rowe, M. L. ve Gabrieli, J. D. E. (2018). Beyond the 30-million-word gap: Children's conversational exposure is associated with language-related brain function. <i>Psychological Science</i>, 29(5), 700–710.")
+# 13
+r=R['eflatun']
+_id13=[x for x in SIRA if x[0]==13][0][2] or 'YENI-13'
+cikti[_id13]=yazi(13,r,"Düşünen Çocuk: <br>Cevap Vermeden Önce Sormak",
+ p(f'“Anne, ay neden bizi takip ediyor?” Gün içinde böyle çok soru duyarız; bazen hemen cevaplar, bazen “sonra” deriz. Oysa soru, {v(r,"düşünen aklın kapıyı çalmasıdır.")} Peygamberimiz (s.a.v) de öğretirken zaman zaman önce soru sorardı. Bir gün yanındakilere şöyle dedi:')+
+ kutu(r,'📜 Hadis-i Şerif','“Ağaçlardan bir ağaç vardır ki yaprağını dökmez; o, Müslümana benzer. Söyleyin bana, o hangi ağaçtır?”','Buhârî, İlim 4 (no. 61) · Müslim, Münâfikîn 63 (no. 2811)',
+      '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Herkes düşündü, tahminler söyledi. Cevap hurma ağacıydı.</div>')+
+ p(f'Orada yaşı küçük biri de vardı: Abdullah b. Ömer. Cevabı bilmiş ama büyüklerin yanında söylemeye çekinmişti. Sonradan babasına anlatınca Hz. Ömer, {v(r,"cevabı orada söylemesinin kendisini çok sevindireceğini")} belirtti (Buhârî, İlim 50). Kur\'an da bilmeye değer verir: “(…) Hiç bilenlerle bilmeyenler bir olur mu? (…)” (Zümer, 9)')+
+ p(f'Bilim ne diyor? Okul öncesi çocukların “neden” ve “nasıl” soruları incelendiğinde, çocukların gerçek bir açıklama alınca konuyu sürdürdüğü, açıklama alamayınca soruyu yeniden sorduğu ya da kendi açıklamasını ürettiği görüldü (Frazier vd., 2009). Bu bulgu, çocukların çoğu kez gerçekten {v(r,"anlamak için sorduğunu")} düşündürüyor. Her sorunun cevabını bilmek zorunda değiliz. “Sence neden?” deyip birkaç saniye bekleyebilir, sonra kısa ve doğru bir açıklama yapabiliriz. Bilmiyorsak “Birlikte bakalım” deriz.'),
+ (a2(r,'Cevaplıyoruz','sormaya sıra gelmiyor'),a2(r,'Acele ediyoruz','bazen beklemeyi unutuyoruz'),'YALNIZ CEVABI','MERAKI','da çoğaltalım.'),
+ 'Çocuğa verdiğimiz her cevap bir bilgi, ona sorduğumuz her iyi soru bir yolculuktur.',
+ "Buhârî, İlim 4 (no. 61) ve İlim 50 (no. 131) · Müslim, Münâfikîn 63 (no. 2811) · Zümer 39/9 (Diyanet İşleri Meali) · Muhammed Emin Yıldırım, <i>Nebevî Eğitim Modeli Dâru'l-Erkam: Vahyin Nüzul Sürecinde Şahsiyet Eğitimi</i>, Siyer Yayınları · Frazier, B. N., Gelman, S. A. ve Wellman, H. M. (2009). Preschoolers' search for explanatory information within adult–child conversation. <i>Child Development</i>, 80(6), 1592–1611.")
 json.dump(cikti, open(sys.argv[1] if len(sys.argv)>1 else 'yazilar.json','w'), ensure_ascii=False, indent=1)
 print(len(cikti),'yazı üretildi')

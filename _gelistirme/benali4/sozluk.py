@@ -106,6 +106,21 @@ SOZ = {
    ('Emek', "Bir iş için harcanan çaba.")],
   [('Siyer', "Peygamberimizin hayatını anlatan bilgiler ve kitaplar.")],
  ],
+ 'ben-ali-9.html': [
+  [('Mescid', "Müslümanların birlikte namaz kıldığı yer."),
+   ('Vakit', "Bir işin yapılacağı zaman. Her namazın kendi vakti vardır.")],
+  [('İstişare', "Bir karar vermeden önce başkalarına danışmak, fikirlerini sormak.")],
+  [('Bilâl', "Bilâl-i Habeşî: Peygamberimizin müezzini, yani ezan okuyan kişi."),
+   ('Habeşistan', "Afrika'da bir ülke. Bugünkü Etiyopya ve çevresi."),
+   ('Köle', "Özgürlüğü elinden alınmış, başkasının emrinde çalışmak zorunda bırakılmış insan.")],
+  [('Abdullah', "Abdullah b. Zeyd: Medineli bir sahabi. Rüyasında ezanın sözlerini gördü."),
+   ('Gür', "Güçlü çıkan, uzaktan duyulan ses.")],
+  [('Ezan', "Namaz vaktinin geldiğini haber veren çağrı. Günde beş kez okunur."),
+   ('Kurtuluş', "İyiliğe, huzura ve mutluluğa kavuşmak."),
+   ('Hamdolsun', "“Allah'a şükürler olsun” demek.")],
+  [('Müezzin', "Ezanı okuyan kişi."),
+   ('Ufuk', "Gökyüzü ile yerin birleşiyor gibi göründüğü çizgi.")],
+ ],
 }
 CSS = """        .sozluk { align-self:flex-end; margin-top:auto; max-width:92%; background:#fffbeb; border:2px dashed #fbbf24; border-radius:16px; padding:10px 14px; font-size:.92rem; line-height:1.45; color:#78350f; }
         .sozluk b.sz-bas { display:block; font-size:.85rem; color:#b45309; margin-bottom:4px; }

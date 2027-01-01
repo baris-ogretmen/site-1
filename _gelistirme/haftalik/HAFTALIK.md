@@ -103,3 +103,10 @@ Görsel kuralı: Hz. Peygamber, sahabe, melek ASLA çizilmez; yazı/put yok. Nim
 - Not: Firecrawl kredisi bu turda bitmişti (ana oturum); meal lafzı kuranmealleri.net / ajanın kuranvemeali.com kontrolüyle doğrulandı.
 - Seri kalıbı (Barış'ın tercihi, incelemede değiştirilmez): '(Uzun yazılar okunmadığı için kısa kesilmiştir.)' satırı, kapaktaki 'Nebevi Eğitim Modeline Uygun', (s.a.v) kullanımı.
 - ⏳ Yarım kalanlar: yok.
+
+## 1 Ocak 2027 (Cuma; 09:47 görevi kullanım sınırında durdu, iş aynı gün elle tamamlandı)
+- **BU HAFTANIN KİTABI VE YAZISI YAPILDI, tekrar yazma.**
+- Yazı 13 · Düşünen Çocuk: Cevap Vermeden Önce Sormak (istek 2027-01-01-a01, seriSira 13, renk R['eflatun'] #a21caf). Buhârî İlim 4 (61) ve 50 (131) + Zümer 9 + Frazier, Gelman, Wellman 2009.
+- Kitap: Ben Ali 9 – Medine'de İlk Ezan (ben-ali-9.html, istek 2027-01-01-k01, sira 10, renk petrol yeşili #0f766e→#134e4a; ali50–55; _gelistirme/benali9/ciz.py + sayfa.py; kapak artık HTML: benali9/kapak.html). Değer: birlik, istişare, vakte saygı.
+- SIRADAKİ YAZI: 14 · 'Kalbi Doyan Çocuk' (Seri 3, ruhî eğitim basamağı; çalışma başlığı; renk yeni). SIRADAKİ KİTAP: Ben Ali 10 – 'Sade Bir Yuva' (Ali ile Fâtıma'nın evi, 2. yıl; değer: yardımlaşma, sadelik; teaser 'İşleri birlikte yapalım!' — bu söz Peygamberimize söyletilmez; Buhârî 3705/5361 yatarken tesbih hadisi adaydır, önce doğrula; ev işi bölüşümü rivayetlerinin sıhhatine ayrıca bak).
+- Pedagojik dersler (yeni): 'güneşe bakarak' yazma (çocuk güneşe bakar); ezan anlamı verirken 'sözlerinin anlamı' de; küçük çocuktan sabah kalkması beklenmez; 'hiç üzülmedi' gibi duygu silen cümle yok; '(s.a.v)' eki kelimeye gelir: 'Peygamberimizin (s.a.v)'.
