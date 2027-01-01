@@ -14,7 +14,7 @@ D=lambda k,t:f'                <span class="diyalog">{k}: "{t}"</span>\n'
 PEY=K('Peygamberimiz (s.a.v)')
 kart=[
 ('ali50.jpg',"Gündüz Medine'de sade kerpiç mescid, hurma ağaçları ve yerde uzayan gölgeler",
- P(f"{I('Ali')} yirmi iki yaşlarında bir gençti. Medine'deki {V('mescid')} bitmişti. Müslümanlar burada birlikte namaz kılıyordu.")+
+ P(f"{I('Ali')} yirmi iki yaşlarında bir gençti. Onun da {V('kerpiç')} taşıdığı {V('mescid')} artık bitmişti. Mekke'den gelenler ile Medineliler burada yan yana, kardeşçe namaz kılıyordu.")+
  P(f"Ama küçük bir sorun vardı. O zamanlar evlerde bugünkü gibi saatler yoktu. Herkes namaz {V('vaktini')} gölgelere bakarak tahmin ediyordu. Bu yüzden kimi çok erken geliyor, kimi geç kalıyordu.")+
  D(I('Medineli bir komşu'),'Ali kardeşim, hurma ağaçlarını suluyordum. Namaz vaktini fark etmemişim!')+
  D(I('Ali'),'Keşke hepimize aynı anda haber veren bir şey olsa.')),
@@ -26,7 +26,7 @@ kart=[
 ('ali52.jpg',"Mescidin açık kapısından sokağa uzanan güneşli yol",
  P(f"{I('Ömer')} de bir fikir söyledi: \"Namaza çağıracak birini göndersek olmaz mı?\"")+
  P(f"Bu fikir güzeldi. {PEY} {I('Bilâl')}'e seslendi: \"Kalk Bilâl, namaz için seslen!\"")+
- P(f"Bilâl'in ailesi {V('Habeşistan')}'dan gelmişti. Mekke'de zor günler geçirmiş, {V('kölelikten')} kurtulup özgür olmuştu. Sesi çok güzel ve gürdü.")+
+ P(f"Bilâl'in ailesi {V('Habeşistan')}'dan gelmişti. Ali'nin ağabeyi {I('Cafer')} de o sırada Habeşistan'daydı. Bilâl, Mekke'de zor günler geçirmiş, {V('kölelikten')} kurtulup özgür olmuştu. Sesi çok güzel ve gürdü.")+
  D(I('Ali'),'Bilâl seslenince herkes duyar. Peki, hangi sözlerle çağıracak?')),
 ('ali53.jpg',"Gece: açık bir pencere, yıldızlar, hilal ve pencerenin yanında bir minder ile kandil",
  P(f"Medineli {I('Abdullah')} bu işi çok düşünüyordu. Bir gece uyudu ve bir rüya gördü. Rüyasında biri ona çok güzel sözler öğretti.")+
@@ -43,7 +43,8 @@ kart=[
  P("Ali ile annesi bu güzel sesle uyandı.")+
  D(A('Annesi Fâtıma'),'Oğlum, Bilâl yine tam vaktinde. Bizim için ne kadar sabırla bekliyor.')+
  D(I('Ali'),"Evet anneciğim. Peygamberimiz, ezanı duyunca müezzinin sözlerini tekrar etmemizi söyledi. Haydi, birlikte söyleyelim.")+
- P('Ali ezanın sözlerini usulca tekrar etti. Kapılar birer birer açıldı, komşular gülümseyerek selamlaştı. İçinden şöyle dedi: <i>"Bu güzel sesi duyan komşular mescidde buluşuyor!"</i>')),
+ P('Ali ezanın sözlerini usulca tekrar etti. Kapılar birer birer açıldı, komşular gülümseyerek selamlaştı ve birlikte mescide yürüdü.')+
+ P('Ali\'nin aklına çocukluğu geldi. Küçükken babasıyla Peygamberimizin kapısına gelmiş, kapıya "Tak, tak, tak" diye vurmuştu. O gün bir kapı sevgiyle açılmıştı. Ali gülümsedi ve düşündü: <i>"Bu sabah bütün kapılar birlikte açıldı!"</i>')),
 ]
 kh=''
 for img,alt,t in kart:

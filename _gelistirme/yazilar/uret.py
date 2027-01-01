@@ -215,6 +215,7 @@ cikti[_id12]=yazi(12,r,"Evler <br>Dâru'l-Erkam Olabilir",
 r=R['eflatun']
 _id13=[x for x in SIRA if x[0]==13][0][2] or 'YENI-13'
 cikti[_id13]=yazi(13,r,"Düşünen Çocuk: <br>Cevap Vermeden Önce Sormak",
+ p(f'Geçen yazıda, evin okulunun önce sohbette başladığını söylemiştik. Bu yazıda o sohbetin en güzel yerine bakıyoruz: {v(r,"çocuğun sorusuna.")}')+
  p(f'“Anne, ay neden bizi takip ediyor?” Gün içinde böyle çok soru duyarız; bazen hemen cevaplar, bazen “sonra” deriz. Oysa soru, {v(r,"düşünen aklın kapıyı çalmasıdır.")} Peygamberimiz (s.a.v) de öğretirken zaman zaman önce soru sorardı. Bir gün yanındakilere şöyle dedi:')+
  kutu(r,'📜 Hadis-i Şerif','“Ağaçlardan bir ağaç vardır ki yaprağını dökmez; o, Müslümana benzer. Söyleyin bana, o hangi ağaçtır?”','Buhârî, İlim 4 (no. 61) · Müslim, Münâfikîn 63 (no. 2811)',
       '\n        <div style="margin-top:10px;font-size:.92rem;color:#334155;line-height:1.55;">Herkes düşündü, tahminler söyledi. Cevap hurma ağacıydı.</div>')+

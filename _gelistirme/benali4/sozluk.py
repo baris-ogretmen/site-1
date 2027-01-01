@@ -108,6 +108,7 @@ SOZ = {
  ],
  'ben-ali-9.html': [
   [('Mescid', "Müslümanların birlikte namaz kıldığı yer."),
+   ('Kerpiç', "Çamurla saman karıştırılıp güneşte kurutularak yapılan, pişirilmemiş tuğla."),
    ('Vakit', "Bir işin yapılacağı zaman. Her namazın kendi vakti vardır.")],
   [('İstişare', "Bir karar vermeden önce başkalarına danışmak, fikirlerini sormak.")],
   [('Bilâl', "Bilâl-i Habeşî: Peygamberimizin müezzini, yani ezan okuyan kişi."),
