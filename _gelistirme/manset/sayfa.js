@@ -6,7 +6,7 @@ var SK=[].slice.call(document.querySelectorAll('.sek button')),OK=E('okul'),kad=
 /* kademe görünümü: bütün sayılardan o kademenin haberleri */
 function kademe(g,yaz){kad=g;document.body.classList.toggle('ok',!!g);SK.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.g===g);if(b.dataset.g===g)b.parentNode.scrollLeft=b.offsetLeft-40});OK.hidden=!g;var l=OK.querySelector('.l');l.innerHTML='';sus();if(!g){goster(i,yaz);return}
 S.forEach(function(s){s.hidden=true});E('eski').disabled=E('yeni').disabled=true;var n=0;S.forEach(function(s){[].forEach.call(s.querySelectorAll('.h[data-k~="'+g+'"]'),function(a){var c=a.cloneNode(true);c.removeAttribute('id');c.classList.remove('ilk');l.appendChild(c);n++})});
-OK.querySelector('b').textContent=SK.find(function(b){return b.dataset.g===g}).textContent;OK.querySelector('i').textContent=n+' haber';if(yaz){try{history.replaceState(null,'','#'+g)}catch(e){}scrollTo(0,Math.max(0,OK.offsetTop-90))}}
+OK.querySelector('b').textContent=SK.find(function(b){return b.dataset.g===g}).textContent;OK.querySelector('i').textContent=n+' haber';if(yaz){try{history.replaceState(null,'','#'+g)}catch(e){}scrollTo(0,Math.max(0,OK.offsetTop-115))}}
 SK.forEach(function(b){b.onclick=function(){if(!b.dataset.g)i=0;kademe(b.dataset.g,1)}});
 function adres(){var h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(SK.some(function(b){return h&&b.dataset.g===h})){kademe(h);return}if(kad)kademe('');if(!h){goster(0);return}var k=S.findIndex(function(s){return s.dataset.t===h});if(k>=0){goster(k);return}var a=E(h),s=a&&a.closest('.sayi');if(s){goster(S.indexOf(s));a.scrollIntoView()}else goster(0)}
 E('eski').onclick=function(){goster(i+1,1)};E('yeni').onclick=function(){goster(i-1,1)};
