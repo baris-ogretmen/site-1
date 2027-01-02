@@ -37,7 +37,7 @@ def uret(bul,yazi):
 {css}</style></head><body>
 <header><h1>Yapay Zekâ Manşeti</h1><p>Her pazar yeni sayı. Hepsi gerçek haber, kaynağı yanında.</p></header>
 <div class="sek" role="group" aria-label="Hangi haberler?"><button type="button" data-g="" aria-pressed="true">📰 Sayılar</button>{''.join(f'<button type="button" data-g="{a}" aria-pressed="false">{i} {c}</button>' for a,i,c in KADEME)}</div>
-<main><section id="okul" hidden><h2><b></b><span>27 Aralık haftasından bugüne okul haberleri, en yenisi başta</span><i></i></h2><div class="l"></div></section>{''.join(ss)}<p class="not">Haberler asıl kaynağında okunup çocuklar için kısaltıldı. Kaynakların çoğu İngilizcedir. Resimler çizimdir.</p></main>
+<main><section id="okul" hidden><h2><b></b><span>27 Aralık haftasından bugüne okul haberleri, en yeni sayı başta</span><i></i></h2><div class="l"></div></section>{''.join(ss)}<p class="not">Haberler asıl kaynağında okunup çocuklar için kısaltıldı. Kaynakların çoğu İngilizcedir. Resimler çizimdir.</p></main>
 <nav><a class="n" href="index.html" id="site"><span>🏠</span>Site</a><button class="n" type="button" id="eski"><span>◀</span>Eski sayı</button><button class="n" type="button" id="yeni"><span>▶</span>Yeni sayı</button><button class="n" type="button" id="uz" aria-pressed="false"><span>🔎</span><b>Ayrıntılı</b></button><a class="n o" href="oyunlar/manset.html"><span>🎮</span>Oyunu aç</a></nav>
 <script>
 {js}</script><script src="/site-1/google-sayac.js" async></script>
