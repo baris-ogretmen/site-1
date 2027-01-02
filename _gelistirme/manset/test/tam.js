@@ -18,11 +18,12 @@ if(require.main===module){let top=0;const bek=ms=>new Promise(r=>setTimeout(r,ms
      else if(m==='kaynak'){let n=0;while(_.evre==='damga'&&n++<20)_.vur(_.ka[_.sc].tur);_.tart(_.ka.map((q,i)=>q.iyi?i:-1).filter(i=>i>=0));_.tartKontrol()}
      else if(m==='istem'){_.ciplak();_.al.forEach(a=>_.ist[a]=_.hedef[a]);_.uret()}
      else if(m==='radar'){const L=MOTOR.radar._.hepsi(_.ks);_.gec.push(...L.slice(0,6).map(o=>({o,e:_.q.f(o)})));_.sinav();_.cev(_.sor.map(o=>_.q.f(o)));_.kontrol()}
+     else if(m==='bes'){let n=0;while(E('ileri').hidden&&n++<9){const s=_.su();if(n===1){const y=_.P.find(b=>_.pr[+b.dataset.i].c!==s);_.dokun(y)}_.dokun(_.P.find(b=>_.pr[+b.dataset.i].c===s))}}
      else if(m==='balik'){_.tl.forEach(t=>{_.koy(t);_.etiket(MOTOR.balik._.T_[t].canli)});_.egit();if(_.son.dogru<7)console.error('balik zayıf '+_.son.dogru);_.bitir()}
      else if(m==='hareket'){if(_.evre==='temizle'){_.ornek().filter(q=>q.bozuk).forEach(q=>_.at(q))}else for(const s of _.sn)for(let i=0;i<2;i++){_.sec(s.id);_.isle(_.uret(s.id))}[...document.querySelectorAll('#alt .basla')].pop().click();let n=0;while(E('ileri').hidden&&n++<60)_.isle(_.uret(_.G().id));window.__n=n}return 1})()`);
     adim(m==='yol'?160:30);if(t===1)o.png('#sahne canvas',`${ek}-${d}-${h}-son`);const il=!w.document.getElementById('ileri').hidden;if(!il)hata.push(`BİTMEDİ d${d} ${h} t${t} ${m}`);if(m==='hareket'&&e('__n')>9)hata.push(`hareket ${e('__n')} deneme d${d} t${t}`);if(!e(`!!mo.k.foto`))hata.push('foto yok '+h);top++}
    e(`git('masa',masa,'${h}')`);e(`mo._.D[mo._.l.findIndex(q=>!q.ok)].click();mo._.D[mo._.l.findIndex(q=>q.ok)].click()`);if(w.document.getElementById('ileri').hidden)hata.push('masa '+h);if(!e(`!!fotoAl('${h}')`))hata.push('gazete resmi yok '+h);w.document.getElementById('ileri').click();adim(70);if(h===id[0])o.png('#sahne canvas',`${ek}-${d}-baski`)}
   e("git('gazetem',gazetem)");await bek(10);if(ek==='yatay'){e("sayfaCiz($('.gsayfa').getContext('2d'),sayfala(HAB.filter(basildi).map(h=>Object.assign({},h,{manset:HK(h.id).m})))[0],1,2,'Örnek',duzey()>1)");o.png('.gsayfa','gazete-'+d)}
   for(let i=0;i<5;i++)for(let s=0;s<3;s++){e(`git('serbest',serbest,{i:${i},n:7,s:${s}})`);adim(3);if(d===2)o.png('#sahne canvas',`${ek}-serbest-${i}-${s}`)}
-  for(let i=0;i<8;i++)e('geri()');e('menu();ayarlar();qr();yardim();sinifSec()');console.log(ek,d,hata.length?hata.slice(0,6):'temiz');w.close()}
+  for(const q of['anaokulu','ilkokul','ortaokul','lise']){e(`git('okul',okul,'${q}')`);if(!w.document.querySelectorAll('.habK').length)hata.push('okul boş '+q)}for(let i=0;i<8;i++)e('geri()');e('menu();ayarlar();qr();yardim();sinifSec()');console.log(ek,d,hata.length?hata.slice(0,6):'temiz');w.close()}
  console.log('tur:',top)})()}

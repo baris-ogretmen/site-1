@@ -9,7 +9,7 @@ Akış: haber oku → 3 turluk görev → doğru manşeti seç → gazeteyi bas 
 - `bultenler/YYYY-AA-GG.json`: sayılar (tek veri kaynağı).
 - `kur.py`: `oyunlar/manset.html`, `yapay-zeka-manseti.html` ve `veri/manset.json` dosyalarını üretir. Üretilenler elle düzeltilmez.
 - `sayfa.py, sayfa.css, sayfa.js`: Yapay Zekâ Manşeti bölümü. `#2026-12-27` bir sayıyı, `#haber-id` bir haberi açar.
-- `konu.js`: konu resimleri; yeni çizimden sonra `node test/resim.js` → `gorseller/manset/`.
+- `konu.js`: konu resimleri; yeni çizimden sonra `python3 kur.py --oyun` → `node test/resim.js` → `gorseller/manset/` → `python3 kur.py`.
 - `yayin.py`: site kartını haftalık yeniler. `test/kapak.js`, `test/sayfakapak.js`: kapaklar.
 - Oyun `?haber=ID` ile tek haberi, `?sayi=YYYY-AA-GG` ile bir sayıyı açar.
 
@@ -24,7 +24,10 @@ Haber alanları: `id, motor, veri, tur (1–3), baslik, kolay (1–4. sınıf me
 | örüntü, kural, sınıflama | `radar` | `{}` |
 | arama, kaynak güveni | `kaynak` | `{}` |
 | görsel üretme, istem yazma | `istem` | `{}` |
-| oyuna uymayan haber | `oku` | `{}`, `"tur":0` |
+| öteki bütün haberler | `bes` (5N1K soruları) | `{}`, `"tur":1` |
+
+**v3 alanları (3 Ocak 2027'den beri zorunlu):** `n5` [[soru, kolay metinde birebir ve bir kez geçen parça], …] en az 3; `sozcuk` {ad, anlam}; `konus` (sınıfta konuşma sorusu). Okul haberinde `kademe`: ["anaokulu","ilkokul","ortaokul","lise"] içinden uyanlar; bu haberler hem sayfadaki kademe sekmelerinde hem oyunun Okul Haberleri ekranında kendiliğinden birikir. Kademe yalnız 21 Aralık 2026 ve sonrası yayınlanan haberlere verilir (Barış, 2 Oca 2027). `oku` motoru eski uyum için duruyor.
+
 
 Yeni pano ve kaynak soruları `icerik/havuz.json` içindedir (`d`: 0=1–2, 1=3–4, 2=5–6, 3=7–8. sınıf).
 qrcode ve ZGIRIS dosyaları `../uyanan-meydan/dis/` klasöründen gömülür.

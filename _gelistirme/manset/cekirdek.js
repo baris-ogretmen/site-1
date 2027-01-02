@@ -1,6 +1,6 @@
 'use strict';
 /* MANŞET · çekirdek: kayıt, ses, okuma, çizim yardımcıları */
-const SURUM=2,SITE='https://baris-ogretmen.github.io/site-1/',ADRES=SITE+'oyunlar/manset.html';
+const SURUM=3,SITE='https://baris-ogretmen.github.io/site-1/',ADRES=SITE+'oyunlar/manset.html';
 const R={ink:'#14213d',mercan:'#ff4b3e',sari:'#ffc53d',kagit:'#f4f3ee',gri:'#d5d9d3',mavi:'#2563eb',yesil:'#16a34a',kirmizi:'#dc2626',sariYon:'#facc15',turuncu:'#f97316',deniz:'#0e7490'};
 const $=(s,k)=>(k||document).querySelector(s),$$=(s,k)=>[...(k||document).querySelectorAll(s)];
 const kacis=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
